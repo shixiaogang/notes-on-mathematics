@@ -94,7 +94,7 @@
 
 ### 3.1.5 图的表示
 
-边列表、邻接表、邻接矩阵和关联矩阵支持不同的访问与计算操作。比较它们的存储、查询、遍历和转换成本，图算子与图谱留到[卷九的图信号处理部分](../09-state-evolution-and-observation/03-graph-signal-processing.md)。
+边列表、邻接表、邻接矩阵和关联矩阵支持不同的访问与计算操作。比较它们的存储、查询、遍历和转换成本，图算子与图谱留到[卷十的图信号处理部分](../10-state-evolution-and-observation/03-graph-signal-processing.md)。
 
 #### 3.1.5.1 边列表
 

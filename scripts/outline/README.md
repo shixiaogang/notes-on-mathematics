@@ -1,5 +1,9 @@
-# 十卷计划结构清单
+# 十一卷计划结构清单
 
-`math-ten-part-files-manifest.json`登记待执行十卷计划的目标结构的卷、部分、章目和文件路径。正文已迁入卷一至卷七，实际卷目以`tex/volumes.json`为准。
+`math-ten-part-files-manifest.json`登记待执行十一卷计划的目标结构的卷、部分、章目和文件路径。正文已迁入卷一至卷七，实际卷目以`tex/volumes.json`为准。
 
-在仓库根目录运行`python3 scripts/check_outline.py`可进行只读检查。改变十卷计划的章目或文件组织时，同步本清单和`plans/ten-volume-migration/README.md`；检查工具不生成或改写大纲。
+在仓库根目录运行`python3 scripts/check_outline.py`可进行只读检查。改变十一卷计划的章目或文件组织时，同步本清单和`plans/ten-volume-migration/README.md`；检查工具不生成或改写大纲。
+
+检查工具不限制每项大纲的句数，允许按论述需要展开多个自然段；仍检查内容非空、层级、编号、章目一致性及本地链接，篇幅提示不作为错误。
+
+文件名保留原十卷计划的历史路径；清单现记录11卷、48部分、220章，卷数由清单内容确定。

@@ -91,9 +91,6 @@ def check(root=ROOT):
                 if level >= 3:
                     expanded = relative.name == "03-linear-equations-and-optimization.md" and "\n\n" in body
                     overview = body.split("\n\n", 1)[0] if expanded else body
-                    sentences = len(re.findall(r"[。！？]", overview))
-                    if not 1 <= sentences <= 2:
-                        errors.append(f"Overview requires 1–2 sentences ({sentences}): {location}")
                     if len(overview) > 240:
                         warnings.append(f"Long overview ({len(overview)} characters): {location}")
                     if expanded and not re.search(r"^1\. ", body, re.M):

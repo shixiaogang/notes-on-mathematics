@@ -192,8 +192,19 @@ class OutlineHierarchyTests(unittest.TestCase):
             for error in report["errors"]
         ), report)
 
-    def test_checks_subsubsection_overview(self):
-        for body in ("", "第一句。第二句。第三句。"):
+    def test_accepts_multiple_sentences_and_paragraphs(self):
+        body = "先说明研究问题。再说明适用条件。\n\n最后说明方法与结论的关系。"
+        report = self.check([
+            ("## 1.1 第一章", "说明本章内容。"),
+            ("### 1.1.1 第一节", body),
+            ("#### 1.1.1.1 第一小节", body),
+            ("##### 1.1.1.1.1 子项", body),
+            ("### 1.1.2 本章小结", "总结本章内容。"),
+        ])
+        self.assert_valid(report)
+
+    def test_rejects_empty_subsubsection_overview(self):
+        for body in ("", " \n\n "):
             with self.subTest(body=body):
                 report = self.check([
                     ("## 1.1 第一章", "说明本章内容。"),
@@ -203,14 +214,10 @@ class OutlineHierarchyTests(unittest.TestCase):
                     ("### 1.1.2 本章小结", "总结本章内容。"),
                 ])
                 self.assertTrue(any(
-                    "Overview requires 1–2 sentences" in error
+                    "Empty outline item" in error
                     and "1.1.1.1.1" in error
                     for error in report["errors"]
                 ), report)
-                if not body:
-                    self.assertTrue(any(
-                        "Empty outline item" in error for error in report["errors"]
-                    ), report)
 
 
 if __name__ == "__main__":

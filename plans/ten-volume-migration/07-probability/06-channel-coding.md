@@ -4,7 +4,7 @@
 
 研究对象与主要问题：给定有噪信道和资源限制，怎样通过选择输入与添加冗余，使消息能够以尽可能高的速率可靠传输。
 
-主要依赖7.11的条件分布、7.17—7.18的散度和互信息，以及第五部分的信源编码。7.23建立离散信道的容量及其编码意义，7.24在每码字功率约束下处理高斯信道，7.25研究有限纠错构造并连接信源压缩与信道传输；有反馈、状态或记忆的信道须另设条件，过程理论回用卷九。
+主要依赖7.11的条件分布、7.17—7.18的散度和互信息，以及第五部分的信源编码。7.23建立离散信道的容量及其编码意义，7.24在每码字功率约束下处理高斯信道，7.25研究有限纠错构造并连接信源压缩与信道传输；有反馈、状态或记忆的信道须另设条件，过程理论回用卷十。
 
 整理依据：[原概率分布正文](../../../tex_bak/04-manifolds-distributions-and-inference/02-probability-distributions/part.tex)与[原概率分布细纲](../source-outline/04-geometry-distributions-and-inference/13-probability-distributions.md)。容量与编码定理核对[MIT信息论讲义](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf)、[MIT线性纠错码讲义](https://math.mit.edu/~goemans/18310S15/Hamming-code-notes.pdf)及[容量计算讲义](https://www.cs.cmu.edu/~aarti/Class/10704_Fall16/lec18.pdf)；本部分对数以2为底，信息量以bit计，容量与码率注明每次信道使用的单位。
 
