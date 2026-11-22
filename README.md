@@ -2,10 +2,10 @@
 
 中文 LaTeX 数学笔记，采用 `tufte-book` 版式与暖黄色主题。
 
-十一卷重组计划正在分批实施：卷一至卷七已按新大纲迁入正文，共32个部分、154章；卷八至卷十一暂未编写和构建。迁移前的五卷正文与旧正文提要保存在 [tex_bak/](tex_bak/README.md)，仅作迁移来源。
+十一卷重组计划正在分批实施：卷一至卷七已按新大纲迁入正文，共33个部分、162章；卷八至卷十一暂未编写和构建。迁移前的五卷正文与旧正文提要保存在 [tex_bak/](tex_bak/README.md)，仅作迁移来源。
 
 - **[大纲总入口](outlines/README.md)**：查看与现行正文一致的结构和内容提要。
-- **[十一卷重组计划](plans/ten-volume-migration/README.md)**：完整保留已确定的11卷、48个部分、220章的分工与内容，并附逐部分细纲与实施安排；这是当前唯一进行中的计划。
+- **[十一卷重组计划](plans/ten-volume-migration/README.md)**：完整保留已确定的11卷、49个部分、226章的分工与内容，并附逐部分细纲与实施安排；这是当前唯一进行中的计划。
 - **[当前正文大纲](outlines/current/README.md)**：与已迁入的卷一至卷七正文对应。
 - **[工作计划索引](plans/README.md)**：登记十一卷重组这一项待执行计划及其状态。
 
@@ -22,15 +22,9 @@ python3 scripts/check_outline.py  # 校验十一卷计划章纲与本地链接
 make test
 ```
 
-成品位于 `target/`，每卷独立出版。已出版卷的结构以 `tex/volumes.json` 为准；本轮未来卷拆分的编号将在下一次正文与成品同步时切换。
+运行 `./build.sh all` 编译目录中登记的各卷，PDF 输出到本地 `target/`。后续运行 `./build.sh build` 增量编译，运行 `./build.sh check-target` 校验成品。使用 `git config --local core.hooksPath .githooks` 启用提交检查。
 
-| 卷 | 内容 | PDF |
-| --- | --- | --- |
-| 一 | 集合与一元微积分 | [阅读](target/vol1-sets-and-univariate-calculus.pdf) |
-| 二 | 向量、矩阵与多元微积分 | [阅读](target/vol2-vectors-matrices-and-multivariate-calculus.pdf) |
-| 三 | 图 | [阅读](target/vol3-graphs.pdf) |
-
-各卷 PDF 使用 Git LFS 保存。克隆后运行 `git lfs install --skip-repo`、`git lfs pull` 获取完整成品，并用 `git config --local core.hooksPath .githooks` 启用提交检查。
+已出版卷的结构以 `tex/volumes.json` 为准；未来卷拆分的编号在正文与成品同步时切换。
 
 ## 目录与维护
 

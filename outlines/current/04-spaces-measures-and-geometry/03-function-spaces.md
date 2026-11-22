@@ -1,22 +1,22 @@
 # 卷4《函数空间与流形》：函数空间大纲
 
-所属：卷四《函数空间与流形》第三部分“函数空间”（第10—23章）。卷入口：[volume.tex](../../../tex/04-spaces-measures-and-geometry/volume.tex)；部分入口：[part.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/part.tex)。以下按 `volume.tex → part.tex → 章 → 节 → 小节 → paragraph` 的实际层级记录当前正文；章号在卷内连续，本部分为第10—23章。目标结构依据[十卷计划的本部分细纲](../../../plans/ten-volume-migration/04-spaces-measures-and-geometry/03-function-spaces.md)。
+所属：卷四《函数空间与流形》第三部分“函数空间”（第11—24章）。卷入口：[volume.tex](../../../tex/04-spaces-measures-and-geometry/volume.tex)；部分入口：[part.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/part.tex)。以下按 `volume.tex → part.tex → 章 → 节 → 小节 → paragraph` 的实际层级记录当前正文；章号在卷内连续，本部分为第11—24章。目标结构依据[十卷计划的本部分细纲](../../../plans/ten-volume-migration/04-spaces-measures-and-geometry/03-function-spaces.md)。
 
 ## 部分主线与导读
 
-部分主线：本部分把整个函数当作无限维空间中的向量。第10—13章建立共同结构：对照有限维线性代数说明无限项展开与闭球不紧，加入范数研究完备性与Lᵖ空间，加入内积研究Hilbert空间、正交投影与正交展开，并用有限覆盖衡量函数类的大小；第14—20章研究表示与作用：Fourier与小波分别按频率和尺度给函数建立坐标，线性泛函研究标量观测及弱收敛，线性算子研究函数之间的变换、伴随、紧性与基本定理，算子谱与奇异系统给出展开，算子方程讨论可解性与稳定恢复，函数逼近在误差与表示预算下比较各种方案；第21—23章按问题选取空间：Sobolev空间控制导数与边界，Besov空间区分不同尺度上的变化，再生核Hilbert空间由离散点值观测函数。一般拓扑与度量判据回用第一部分，积分工具回用第二部分；拟合损失与正则化的选择留待机器学习笔记的回归内容讨论，给定目标后的优化求解归卷五。
+部分主线：本部分把整个函数当作无限维空间中的向量。第11—14章建立共同结构：对照有限维线性代数说明无限项展开与闭球不紧，加入范数研究完备性与Lᵖ空间，加入内积研究Hilbert空间、正交投影与正交展开，并用有限覆盖衡量函数类的大小；第15—21章研究表示与作用：Fourier与小波分别按频率和尺度给函数建立坐标，线性泛函研究标量观测及弱收敛，线性算子研究函数之间的变换、伴随、紧性与基本定理，算子谱与奇异系统给出展开，算子方程讨论可解性与稳定恢复，函数逼近在误差与表示预算下比较各种方案；第22—24章按问题选取空间：Sobolev空间控制导数与边界，Besov空间区分不同尺度上的变化，再生核Hilbert空间由离散点值观测函数。一般拓扑与度量判据回用第一部分，积分工具回用第二部分；拟合损失与正则化的选择留待机器学习笔记的回归内容讨论，给定目标后的优化求解归卷五。
 
 部分导读（`\BookPartGuide`）的自然段：
 
 1. 以信号、温度分布、回归函数与方程解为例，指出函数有无穷多个坐标、误差度量的选择影响收敛结论；说明本部分把函数当作无限维向量，研究空间结构及表示、观测、变换与逼近。
 
-2. 说明第10—13章建立共同结构：对照有限维说明无限展开的收敛条件与闭球不紧，分别加入范数与内积研究完备性、Lᵖ空间、正交投影与展开，再问函数类能否用有限代表表覆盖、需要多少代表。
+2. 说明第11—14章建立共同结构：对照有限维说明无限展开的收敛条件与闭球不紧，分别加入范数与内积研究完备性、Lᵖ空间、正交投影与展开，再问函数类能否用有限代表表覆盖、需要多少代表。
 
-3. 说明第14—20章研究表示与作用：Fourier与小波分别按频率与尺度建立坐标，泛函研究标量观测，算子把观测推广为变换，谱与奇异系统分析算子并讨论算子方程的可解与稳定恢复，函数逼近在误差与预算下比较逼近方式。
+3. 说明第15—21章研究表示与作用：Fourier与小波分别按频率与尺度建立坐标，泛函研究标量观测，算子把观测推广为变换，谱与奇异系统分析算子并讨论算子方程的可解与稳定恢复，函数逼近在误差与预算下比较逼近方式。
 
-4. 说明第21—23章按问题选空间：控制导数与边界用Sobolev空间，区分不同尺度局部变化用Besov空间，由离散点值观测用再生核Hilbert空间；交代一般判据回用第一部分、积分工具回用第二部分，拟合损失与正则化的选择留待机器学习回归讨论，一般优化求解归卷五。
+4. 说明第22—24章按问题选空间：控制导数与边界用Sobolev空间，区分不同尺度局部变化用Besov空间，由离散点值观测用再生核Hilbert空间；交代一般判据回用第一部分、积分工具回用第二部分，拟合损失与正则化的选择留待机器学习回归讨论，一般优化求解归卷五。
 
-## 第10章 函数作为无限维向量
+## 第11章 函数作为无限维向量
 
 正文入口：[01-functions-as-vectors.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors.tex)，章内依次输入[01-linear-operations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/01-linear-operations.tex)、[02-dimension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/02-dimension.tex)、[03-infinite-expansions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/03-infinite-expansions.tex)、[04-closed-ball-noncompact.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/04-closed-ball-noncompact.tex)、[05-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/05-summary.tex)。
 
@@ -30,9 +30,9 @@
 
 4. 第四段说明四节的衔接：逐点运算对应逐分量运算，比较定义域点数与空间维数，无限维后讨论无穷和，最后处理单位球中可有无穷多彼此远离的点。
 
-5. 第五段划定范围：本章只建立线性结构并指出困难，范数、完备性与$L^p$在第11章，内积与正交展开在第12章，函数类的有限代表在第13章。
+5. 第五段划定范围：本章只建立线性结构并指出困难，范数、完备性与$L^p$在第12章，内积与正交展开在第13章，函数类的有限代表在第14章。
 
-### 10.1 函数的线性运算
+### 11.1 函数的线性运算
 
 正文：[01-linear-operations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/01-linear-operations.tex)
 
@@ -100,15 +100,15 @@
 
 3. 说明乘积和导数须单独交代定义域与值域，在$P_2$上把求导写成$3\times3$矩阵。
 
-4. 代入$(2,-1,3)$得$(-1,6,0)$，并指出乘固定函数在采样点上是对角矩阵；这类映射是第17章的线性算子，可微性的推广由第7章的弱导数承担。
+4. 代入$(2,-1,3)$得$(-1,6,0)$，并指出乘固定函数在采样点上是对角矩阵；这类映射是第18章的线性算子，可微性的推广由第8章的弱导数承担。
 
-### 10.2 函数空间的维数
+### 11.2 函数空间的维数
 
 正文：[02-dimension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/02-dimension.tex)
 
 1. 重述维数是张成所需的最少方向数，提醒只有输入集合有限时点数才等于$\mathbb K^X$的维数，一般函数空间的维数可以远小于点数。
 
-#### 10.2.1 有限维函数空间
+#### 11.2.1 有限维函数空间
 
 1. 从有限输入集合进入，函数由$m$个取值确定，期望$\mathbb K^X$与$\mathbb K^m$是同一空间的两种写法。
 
@@ -140,7 +140,7 @@
 
 7. 构造$\ell_0,\ell_1,\ell_2$使取值列成为坐标，并验证$p=2\ell_0+4\ell_1+12\ell_2$。
 
-#### 10.2.2 无限维函数空间
+#### 11.2.2 无限维函数空间
 
 1. 由$\mathbb R^1\subset\mathbb R^2\subset\cdots$的延续类比，定义无限维，并用卷二的线性无关个数上界说明其含义。
 
@@ -166,13 +166,13 @@
 
 4. 把常数列与$e^x$并列，指出要表示它们只能借助无穷和。
 
-### 10.3 无限展开
+### 11.3 无限展开
 
 正文：[03-infinite-expansions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/03-infinite-expansions.tex)
 
 1. 对比有限维的精确表示，把无限维的问题分成有限组合覆盖什么、部分和在什么意义下收敛两个问题，用数列分开研究。
 
-#### 10.3.1 代数基与级数表示
+#### 11.3.1 代数基与级数表示
 
 1. 说明把只允许有限组合的基的要求原样用于无限维，并引出定义。
 
@@ -206,7 +206,7 @@
 
 8. 由半径$\tfrac12$开球两两不交导出矛盾，结论是可数级数表示要求空间可分。
 
-#### 10.3.2 展开的收敛
+#### 11.3.2 展开的收敛
 
 1. 提出逐项比较与统一比较两种接近方式，用$N=\max\{N_1,\ldots,N_d\}$说明二者在$\mathbb K^d$中等价。
 
@@ -236,9 +236,9 @@
 
 5. 说明在$\mathbb R$上逐点收敛但每个$N$的统一误差为无穷大，二者结论不同。
 
-6. 把逐点、一致、积分三种误差分开，指向第11、12及第20章。
+6. 把逐点、一致、积分三种误差分开，指向第11、12及第21章。
 
-### 10.4 无限维闭球不紧
+### 11.4 无限维闭球不紧
 
 正文：[04-closed-ball-noncompact.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/04-closed-ball-noncompact.tex)
 
@@ -248,7 +248,7 @@
 
 3. 说明本节要证明这是所有无限维赋范空间的性质，并回顾范数与诱导距离。
 
-4. 指向卷二第3章与第11章，说明本节只用公理和距离的语言。
+4. 指向卷二第3章与第12章，说明本节只用公理和距离的语言。
 
 ###### paragraph：有限维子空间是闭集
 
@@ -280,7 +280,7 @@
 
 1. 用Riesz引理逐个构造单位向量$e_{n+1}$。
 
-2. 说明序列线性无关，并由式`eq:fvec-separated-sequence`两两距离至少$\tfrac12$；第11章构造不等价范数还会用到它。
+2. 说明序列线性无关，并由式`eq:fvec-separated-sequence`两两距离至少$\tfrac12$；第12章构造不等价范数还会用到它。
 
 3. 引出闭球不紧的定理。
 
@@ -304,9 +304,9 @@
 
 6. 由逐点极限在$1$处不连续证明$x^n$没有一致收敛子列。
 
-7. 对比两种失败：鼓包的逐点极限在空间内但一致距离不降，$x^n$的逐点极限跑出空间；恢复紧性的条件见第3章和第13章。
+7. 对比两种失败：鼓包的逐点极限在空间内但一致距离不降，$x^n$的逐点极限跑出空间；恢复紧性的条件已在第5章讨论。
 
-### 10.5 本章小结
+### 11.5 本章小结
 
 正文：[05-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/01-functions-as-vectors/05-summary.tex)
 
@@ -320,31 +320,31 @@
 
 5. 总结两个困难：级数依赖误差，闭球不紧不需要完备。
 
-6. 把两个困难分别指向第11章和第12章，并提醒无限维中需要额外的紧性条件或更弱的收敛概念。
+6. 把两个困难分别指向第12章和第13章，并提醒无限维中需要额外的紧性条件或更弱的收敛概念。
 
-## 第11章 赋范空间
+## 第12章 赋范空间
 
 正文入口：[02-normed-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces.tex)，章内依次输入[01-norms.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/01-norms.tex)、[02-banach-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/02-banach-spaces.tex)、[03-continuous-function-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/03-continuous-function-spaces.tex)、[04-lp-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/04-lp-spaces.tex)、[05-linfty-space.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/05-linfty-space.tex)、[06-convergence-of-sequences.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/06-convergence-of-sequences.tex)、[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/07-summary.tex)。
 
-章职责与主线：本章沿用上一章把函数看作无限维向量的类比，用范数规定函数之间的距离，并研究类比在哪里失效。先把范数公理用于函数，由采样向量的最大分量和加权和得到一致范数与积分范数，说明无限维上存在不等价范数；再定义Banach空间，证明紧集上的连续函数在一致范数下完备而在积分范数下不完备；接着在几乎处处等价类上建立$L^p$与$L^\infty$，证明Young、Hölder、Minkowski不等式和完备性；最后比较逐点、一致、$L^p$与依测度收敛，用一致可积性连接依测度收敛与$L^1$收敛。内积结构、包含映射与稠密性逼近分别留给第12、17、20章。
+章职责与主线：本章沿用上一章把函数看作无限维向量的类比，用范数规定函数之间的距离，并研究类比在哪里失效。先把范数公理用于函数，由采样向量的最大分量和加权和得到一致范数与积分范数，说明无限维上存在不等价范数；再定义Banach空间，证明紧集上的连续函数在一致范数下完备而在积分范数下不完备；接着在几乎处处等价类上建立$L^p$与$L^\infty$，证明Young、Hölder、Minkowski不等式和完备性；最后比较逐点、一致、$L^p$与依测度收敛，用一致可积性连接依测度收敛与$L^1$收敛。内积结构、包含映射与稠密性逼近分别留给第13、18、21章。
 
 1. 章首第一段以$x^2$近似$x$的误差给出最大误差$\tfrac14$与积分误差$\tfrac16$，说明两种误差回答不同问题，收敛要先说清用哪种误差。
 
 2. 第二段接上一章的向量类比，说明本章把有限维的范数搬到函数上，并预告不等价范数和无极限的柯西列两处差别。
 
-3. 第三段说明11.1规定函数的大小与收敛、11.2问柯西列的极限是否在空间内。
+3. 第三段说明12.1规定函数的大小与收敛、12.2问柯西列的极限是否在空间内。
 
-4. 第四段说明11.3至11.6的分工：连续函数的完备与不完备，$L^p$与$L^\infty$为积分极限找去处，比较各种收敛方式。
+4. 第四段说明12.3至12.6的分工：连续函数的完备与不完备，$L^p$与$L^\infty$为积分极限找去处，比较各种收敛方式。
 
-5. 第五段说明对第2、3、5、6章的依赖和对第12、17、20章的分工。
+5. 第五段说明对第3、5、6、7章的依赖（其中映射列的一致收敛来自第5章）和对第13、18、21章的分工。
 
-### 11.1 范数
+### 12.1 范数
 
 正文：[01-norms.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/01-norms.tex)
 
 1. 以给函数差规定大小引入，说明把卷二的范数公理用到整个函数上。
 
-#### 11.1.1 函数的范数
+#### 12.1.1 函数的范数
 
 1. 说明函数的范数衡量整个函数的大小，引出定义`def:nspace-norm`。
 
@@ -378,7 +378,7 @@
 
 3. 上确界可能无穷，归纳配范数须核验封闭性、有限性、正定性。
 
-#### 11.1.2 范数与收敛
+#### 12.1.2 范数与收敛
 
 1. 由范数得到距离并验证三角不等式，说明赋范空间都是度量空间。
 
@@ -402,7 +402,7 @@
 
 5. 回用卷二有限维范数等价的结论，指出其证明依赖单位球面的紧性，无限维须另作判断。
 
-#### 11.1.3 范数不等价
+#### 12.1.3 范数不等价
 
 1. 用$\mathbb R^n$上平均值与最大分量的比较说明常数$n$不可改进。
 
@@ -410,7 +410,7 @@
 
 ###### paragraph：用代数基构造
 
-1. 取第10章的单位列，说明按方向压缩的想法。
+1. 取第11章的单位列，说明按方向压缩的想法。
 
 2. 把单位列扩充为代数基，写出元素的有限表示，选择公理的证明请读者查阅集合论教材。
 
@@ -436,7 +436,7 @@
 
 2. 说明无限维中的收敛必须连同范数陈述。
 
-### 11.2 Banach空间
+### 12.2 Banach空间
 
 正文：[02-banach-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/02-banach-spaces.tex)
 
@@ -444,11 +444,11 @@
 
 2. 用$\mathbb Q$中$\sqrt2$的小数近似类比，说明空缺取决于集合和范数，引出定义`def:nspace-banach`。
 
-3. 说明定义是第2章的完备性，有限维自动成立，无限维须逐个证明。
+3. 说明定义是第3章的完备性，有限维自动成立，无限维须逐个证明。
 
 ###### paragraph：闭子空间判据
 
-1. 借第2章的闭子集结论，引出定理`thm:nspace-closed-subspace`并给出证明。
+1. 借第3章的闭子集结论，引出定理`thm:nspace-closed-subspace`并给出证明。
 
 2. 说明两个方向的分工。
 
@@ -472,7 +472,7 @@
 
 3. 说明本章采用在更大函数集合上直接定义范数的路线。
 
-### 11.3 连续函数空间
+### 12.3 连续函数空间
 
 正文：[03-continuous-function-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/03-continuous-function-spaces.tex)
 
@@ -496,7 +496,7 @@
 
 ###### paragraph：完备性
 
-1. 回用第3章的两个结论，引出定理`thm:nspace-ck-complete`并证明。
+1. 回用第5章的两个结论，引出定理`thm:nspace-ck-complete`并证明。
 
 2. 说明证明中候选极限、共同阈值、连续性各有出处，紧性只保证最大值有限。
 
@@ -526,7 +526,7 @@
 
 8. 说明极限是阶跃函数，引出下一节扩大成员并取等价类。
 
-### 11.4 $L^p$空间
+### 12.4 $L^p$空间
 
 正文：[04-lp-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/04-lp-spaces.tex)
 
@@ -608,7 +608,7 @@
 
 10. 算$\lVert g_n-\mathbf 1_{(1/2,1]}\rVert_1=\tfrac1{2n}$，说明取等价类的用意，计数测度下得到$\ell^p$完备。
 
-### 11.5 $L^\infty$空间
+### 12.5 $L^\infty$空间
 
 正文：[05-linfty-space.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/05-linfty-space.tex)
 
@@ -632,7 +632,7 @@
 
 4. 证明连续函数两者一致，并说明本质上界不控制每个代表。
 
-5. 计数测度下得到$\ell^\infty$（式`eq:nspace-ellinfty`），说明它与第10章不可分性的联系。
+5. 计数测度下得到$\ell^\infty$（式`eq:nspace-ellinfty`），说明它与第11章不可分性的联系。
 
 ###### paragraph：范数公理
 
@@ -648,7 +648,7 @@
 
 2. 由式`eq:nspace-esssup-attained`一步证明。
 
-3. 说明它与第16章线性泛函的联系。
+3. 说明它与第17章线性泛函的联系。
 
 ###### paragraph：完备性
 
@@ -660,17 +660,17 @@
 
 4. 计数测度下得到$\ell^\infty$完备。
 
-### 11.6 函数列的收敛
+### 12.6 函数列的收敛
 
 正文：[06-convergence-of-sequences.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/06-convergence-of-sequences.tex)
 
 1. 列举几种收敛并用向量语言类比。
 
-2. 指出函数列的收敛方式只在附加条件下互推，说明与第6章的衔接。
+2. 指出函数列的收敛方式只在附加条件下互推，说明与第7章的衔接。
 
 3. 固定测度空间与函数列。
 
-#### 11.6.1 逐点、一致与$L^p$收敛
+#### 12.6.1 逐点、一致与$L^p$收敛
 
 1. 回顾三种收敛的含义。
 
@@ -686,7 +686,7 @@
 
 1. 有限测度下得到式`eq:nspace-uniform-to-lp`，以$h_n=\tfrac1n\mathbf 1_{[0,n]}$说明测度无限时失败。
 
-2. 由Hölder不等式得到不同指数的比较（式`eq:nspace-lp-inclusion`），指向第17章。
+2. 由Hölder不等式得到不同指数的比较（式`eq:nspace-lp-inclusion`），指向第18章。
 
 ###### paragraph：三个对照序列
 
@@ -702,7 +702,7 @@
 
 6. 写出打字机序列的几乎处处收敛子列。
 
-#### 11.6.2 依测度收敛
+#### 12.6.2 依测度收敛
 
 1. 说明依测度收敛只问超差区域多大，并用向量语言类比。
 
@@ -730,7 +730,7 @@
 
 2. 说明证明思路及其与定理`thm:nspace-lp-ae-subsequence`的关系。
 
-#### 11.6.3 一致可积性
+#### 12.6.3 一致可积性
 
 1. 说明窄尖峰的积分躲在小区域中，需要比共同上界更弱的条件。
 
@@ -770,7 +770,7 @@
 
 3. 说明$L^1$收敛的序列一致可积，证明请读者查阅测度论教材。
 
-### 11.7 本章小结
+### 12.7 本章小结
 
 正文：[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/02-normed-spaces/07-summary.tex)
 
@@ -792,7 +792,7 @@
 
 9. 说明后续章节的分工。
 
-## 第12章 内积空间
+## 第13章 内积空间
 
 正文入口：[03-inner-product-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces.tex)，章内依次输入[01-inner-products.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/01-inner-products.tex)、[02-hilbert-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/02-hilbert-spaces.tex)、[03-l2-space.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/03-l2-space.tex)、[04-orthogonal-projection.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/04-orthogonal-projection.tex)、[05-orthonormal-bases.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/05-orthonormal-bases.tex)、[06-orthogonal-expansions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/06-orthogonal-expansions.tex)、[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/07-summary.tex)。
 
@@ -802,13 +802,13 @@
 
 2. 以$[-1,1]$上用常数近似$x^2$（最佳常数$\tfrac13$，误差与常数垂直）和用多项式逼近阶跃函数两个问题说明点积对函数的用处。
 
-3. 说明结构部分：12.1推广内积并说明哪些范数不来自内积，12.2定义Hilbert空间，12.3用$L^2$与$\ell^2$给出实例。
+3. 说明结构部分：13.1推广内积并说明哪些范数不来自内积，13.2定义Hilbert空间，13.3用$L^2$与$\ell^2$给出实例。
 
-4. 说明几何部分：12.4证明最近点存在唯一并即正交投影，12.5说明无限维中的“基”，12.6用内积系数写出无限展开。
+4. 说明几何部分：13.4证明最近点存在唯一并即正交投影，13.5说明无限维中的“基”，13.6用内积系数写出无限展开。
 
 5. 划定范围：泛函的内积表示与投影算子、三角函数系和小波的完备性、截断误差与光滑性、点值连续的函数空间分别归后面相应各章。
 
-### 12.1 内积
+### 13.1 内积
 
 正文：[01-inner-products.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/01-inner-products.tex)
 
@@ -872,7 +872,7 @@
 
 4. 说明反方向成立，实情形内积由式`eq:ipspace-polarization`给出，证明篇幅较长、指向Jordan--von Neumann定理，本章只用正方向。
 
-### 12.2 Hilbert空间
+### 13.2 Hilbert空间
 
 正文：[02-hilbert-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/02-hilbert-spaces.tex)
 
@@ -902,11 +902,11 @@
 
 5. 指出两个例子都缺极限点，与有理数列逼近$\sqrt2$同类，$\ell^2$与$L^2$将把这些极限收进来。
 
-### 12.3 $L^2$空间
+### 13.3 $L^2$空间
 
 正文：[03-l2-space.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/03-l2-space.tex)
 
-1. 承接上一节缺少的极限，指出$L^2$的完备性已由第11章建立，只需定义内积并核对诱导范数。
+1. 承接上一节缺少的极限，指出$L^2$的完备性已由第12章建立，只需定义内积并核对诱导范数。
 
 ###### paragraph：$L^2$内积
 
@@ -922,7 +922,7 @@
 
 2. 说明等价类使正定性成立，它承认了单点没有权重。
 
-3. 核对诱导范数就是$L^2$范数，引用第11章的完备性。
+3. 核对诱导范数就是$L^2$范数，引用第12章的完备性。
 
 4. 陈述$L^2$是Hilbert空间（定理`thm:ipspace-l2-hilbert`）。
 
@@ -944,9 +944,9 @@
 
 3. 计算复指数的内积，$j=k$时为$2\pi$，$j\neq k$时由原函数周期性为零。
 
-4. 得到$\{e^{\mathrm ikx}/\sqrt{2\pi}\}$两两正交且单位长度，其完备性留给第14章。
+4. 得到$\{e^{\mathrm ikx}/\sqrt{2\pi}\}$两两正交且单位长度，其完备性留给第15章。
 
-### 12.4 正交投影
+### 13.4 正交投影
 
 正文：[04-orthogonal-projection.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/04-orthogonal-projection.tex)
 
@@ -998,7 +998,7 @@
 
 3. 由勾股定理得$\lVert P_Mf\rVert\leq\lVert f\rVert$。
 
-4. 由正交刻画读出$P_M$的线性，作为算子的研究留给第17章。
+4. 由正交刻画读出$P_M$的线性，作为算子的研究留给第18章。
 
 ###### paragraph：向常数投影
 
@@ -1030,7 +1030,7 @@
 
 2. 指出正交刻画用到线性子空间，闭凸集要换成变分不等式，投影也非线性，指向卷五。
 
-### 12.5 正交基
+### 13.5 正交基
 
 正文：[05-orthonormal-bases.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/05-orthonormal-bases.tex)
 
@@ -1084,7 +1084,7 @@
 
 5. 用偶次Legendre多项式遗漏奇函数说明无穷多方向也可能不够。
 
-6. 说明全体Legendre多项式的完备性来自第20章的两个逼近结论。
+6. 说明全体Legendre多项式的完备性来自第21章的两个逼近结论。
 
 7. 把两个结论结合，用$\lVert g-p\rVert_2\leq\sqrt2\sup\lvert g-p\rvert$证明多项式在$L^2$中稠密。
 
@@ -1100,7 +1100,7 @@
 
 5. 以实数集上可数支撑平方可和函数为例说明不可分空间存在，本章只处理可数情形。
 
-### 12.6 正交展开
+### 13.6 正交展开
 
 正文：[06-orthogonal-expansions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/06-orthogonal-expansions.tex)
 
@@ -1176,7 +1176,7 @@
 
 3. 由误差公式逐项算出$0.5$、$0.28125$、约$0.195$。
 
-4. 读配图比较$\operatorname{sgn}$与$\lvert x\rvert$的误差数值，说明一般关系归第20章。
+4. 读配图比较$\operatorname{sgn}$与$\lvert x\rvert$的误差数值，说明一般关系归第21章。
 
 5. 配图`fig:ipspace-legendre-truncation`：(a)部分和$s_1,s_5,s_{15}$，(b)两函数的截断误差。
 
@@ -1188,7 +1188,7 @@
 
 3. 说明点态收敛要有点值并受范数控制，指向后续各章。
 
-### 12.7 本章小结
+### 13.7 本章小结
 
 正文：[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/03-inner-product-spaces/07-summary.tex)
 
@@ -1204,41 +1204,41 @@
 
 6. 总结完备正交系、判据、可分性和正交展开，以及点态收敛的边界。
 
-7. 指出这些结构为第16、14、15、20章提供依据。
+7. 指出这些结构为第17、15、16、21章提供依据。
 
-## 第13章 函数类的有限覆盖
+## 第14章 函数类的覆盖数
 
-正文入口：[04-function-class-covers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers.tex)，章内依次输入[01-finite-cover-problem.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/01-finite-cover-problem.tex)、[02-arzela-ascoli.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/02-arzela-ascoli.tex)、[03-cover-construction.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/03-cover-construction.tex)、[04-finite-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/04-finite-representations.tex)、[05-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/05-summary.tex)。
+正文入口：[04-function-class-covers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers.tex)，章内依次输入[01-covering-numbers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/01-covering-numbers.tex)、[02-lipschitz-covers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/02-lipschitz-covers.tex)、[03-finite-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/03-finite-representations.tex)、[04-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/04-summary.tex)。
 
-章职责与主线：本章沿用第10章把函数看作无限维向量的类比，研究能否用同一份有限代表表在给定精度内覆盖一类函数，以及需要多少代表。主线是把无穷多个坐标压缩成有限个有效坐标：先用覆盖数表述问题并以立方体计数作参照，说明只限制范数不够；取值列路线用Arzelà–Ascoli判据回答能否覆盖，再在$[0,1]^d$的Lipschitz类上用网格量化给出度量熵上下界；系数列路线由有限维统一逼近构造覆盖。全章只给确定性结论，有限表示的构造留给第20章。
+章职责与主线：本章研究能否用同一份有限代表表在给定精度内覆盖一类函数，以及需要多少代表。第5章的Arzelà--Ascoli定理已回答能否覆盖，本章把“有限”细化为“多少”：沿第11章“函数是无限维向量”的类比，用覆盖数表述问题并以立方体计数作参照；取值列路线在$[0,1]^d$的Lipschitz类上用网格量化给出度量熵上下界；系数列路线由有限维统一逼近构造覆盖。全章只给确定性结论，有限表示的构造留给第21章。
 
 1. 第一段以预先造一张有限函数表、使类中每个函数都能查到最大误差不超过$0.1$的一行进入，提出是否存在、需要多少行的问题。
 
-2. 第二段回用第10章的类比，把函数表看作有限个向量、查表看作找最近的向量，指出有限维立方体的方块数是每坐标取值数的$n$次方，坐标数趋于无穷时这个数也趋于无穷。
+2. 第二段回顾第5章的Arzelà--Ascoli定理回答有限覆盖何时存在，再提出怎样构造代表表并估计它的大小。
 
-3. 第三段把问题改写为怎样的共同限制能把无穷多个坐标压缩成有限个，并给出两条路线：取值列上相邻坐标互相牵制，系数列上靠后的坐标足够小。
+3. 第三段回用第11章的类比，把函数表看作有限个向量，指出坐标数趋于无穷时立方体计数失效，并给出取值列与系数列两条路线。
 
-4. 第四段依次说明四节的分工，并划定本章只作确定性计数，有限表示的构造留给第20章。
+4. 第四段依次说明三节的分工，并划定本章只作确定性计数，有限表示的构造留给第21章。
 
-### 13.1 有限覆盖问题
+### 14.1 有限覆盖问题
 
-正文：[01-finite-cover-problem.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/01-finite-cover-problem.tex)
+正文：[04-covering-numbers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/01-covering-numbers.tex)
 
-1. 指出函数表问题的三个要素是函数类、误差距离与精度，并说明本节依次写成覆盖数、以立方体作参照、比较两种要求、说明范数界不够。
+1. 指出函数表问题的三个要素是函数类、误差距离与精度，并说明本节依次写成覆盖数、以立方体作参照、比较两种要求与两种距离。
 
-###### paragraph：函数类与覆盖数
+#### 14.1.1 覆盖数与度量熵
 
-1. 引入函数类$\mathcal F$及其所在的度量空间$(E,\rho)$，单列一致距离与$L^1$距离两种误差标准，说明它们分别用于$C(K)$与$L^1[0,1]$。
+1. 引入函数类$\mathcal F$及其所在的度量空间$(E,\rho)$，单列一致距离与$L^1$距离两种误差标准，说明前者用于$C(K)$，后者是积分距离，本章只用于分段常值函数并按卷一的黎曼积分理解，一般的$L^1[0,1]$在第12章建立。
 
-2. 把表的一行解释为$E$中的函数，表能服务整类即每个成员落在某行的闭球内，并写出第2章覆盖数的定义式`eq:fcover-covering-number`，无有限覆盖时记为无穷。
+2. 把表的一行解释为$E$中的函数，表能服务整类即每个成员落在某行的闭球内，并写出第3章覆盖数的定义式`eq:fcover-covering-number`，无有限覆盖时记为无穷。
 
 3. 引入度量熵，用$N=1024$需要$10$位的例子说明度量熵是在精度$\varepsilon$下识别成员所需的信息量。
 
-4. 区分行可取类外函数与行必须是类中成员两种约定，写出第2章的不等式`eq:fcover-center-change`。
+4. 区分行可取类外函数与行必须是类中成员两种约定，写出第3章的不等式`eq:fcover-center-change`。
 
 5. 重述右侧不等式的机制：删去不与类相交的球、在余下的球中以成员替换中心，用三角不等式单列半径翻倍的估计，说明更换中心不增加行数。
 
-###### paragraph：从立方体到函数
+#### 14.1.2 从立方体到函数
 
 1. 在$\mathbb R^n$中单列最大分量距离，说明它是一致距离在有限下标上的版本，半径$\varepsilon$的闭球是边长$2\varepsilon$的小立方体。
 
@@ -1254,9 +1254,9 @@
 
 7. 解释图：一致距离只看最坏坐标，一小段越出管道即不在球内。
 
-8. 指出式`eq:fcover-cube`的右端随$n$趋于无穷，不能直接套用，真正的问题是无穷多个坐标能否只用有限个决定到精度$\varepsilon$。
+8. 指出式`eq:fcover-cube`的右端随$n$趋于无穷，不能直接套用；提出怎样从有限位置的取值控制整条曲线的误差，并据此选择位置和取值数。
 
-###### paragraph：挑选近似与统一精度
+#### 14.1.3 挑选近似与统一精度
 
 1. 对单个$f\in C[0,1]$，由一致连续取$m$并连接节点值得到折线。
 
@@ -1266,7 +1266,7 @@
 
 4. 说明前者对$C[0,1]$总成立，有限类可列全部成员，困难出在所需节点数随成员无界的无限类。
 
-###### paragraph：距离的选择
+#### 14.1.4 距离的选择
 
 1. 用两个向量只在一个坐标相差$1$时最大分量差与平均分量差的对比，引入距离选择的影响。
 
@@ -1280,111 +1280,17 @@
 
 6. 总结积分距离允许误差集中在小测度集上而一致距离不允许，这是两种答案的分界。
 
-###### paragraph：范数界不能保证有限覆盖
+7. 预告两条计数路线：14.2节沿取值列利用相邻坐标的牵制，14.3节沿系数列利用统一逼近。
 
-1. 把范数上界读作把每个坐标限制在$[-M,M]$，回用第10章由Riesz引理得到的两两距离至少$1/2$的单位向量列。
+### 14.2 Lipschitz函数类的覆盖数
 
-2. 由此推出半径小于$1/4$的闭球不能有限覆盖闭单位球，并按比例推广到半径$R$的闭球。
+正文：[05-cover-construction.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/02-lipschitz-covers.tex)
 
-3. 回用第10章的鼓包$\varphi_n$，单列$\lVert\varphi_n-\varphi_l\rVert_\infty=1$，说明它们在闭单位球内却没有半径小于$1/2$的有限覆盖。
-
-4. 配图`fig:fcover-tents-on-grid`：(a)鼓包$\varphi_1$至$\varphi_{14}$与节点$j/8$，(b)放大$[0,1/8]$，$n\geq8$的鼓包在节点上全为$0$。
-
-5. 由图说明失败原因：$n\geq m$时鼓包支撑落在$[0,1/m]$内，节点上全为零，与零函数记录相同而一致距离为$1$。
-
-6. 指出斜率$2n(n+1)$无界，并用向量语言说明每个鼓包像标准单位向量$e_n$一样占据自己的坐标，彼此没有牵制。
-
-7. 预告两个补救方向：13.2要求共同的连续性尺度，让相邻坐标互相牵制；13.4要求全类贴近同一有限维子空间，让靠后的坐标足够小。
-
-### 13.2 Arzelà–Ascoli判据
-
-正文：[02-arzela-ascoli.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/02-arzela-ascoli.tex)
-
-1. 承接鼓包例子陈述本节判据的内容，并固定$C(K)$为实值或复值连续函数配一致距离。
-
-###### paragraph：一致有界与等度连续
-
-1. 用向量语言说明类中函数需要在幅度与变化两方面共同受限，引出幅度约束；紧接定义`def:fcover-uniformly-bounded`（一致有界）。
-
-2. 指出一致有界即含于一致范数球，相当于把所有坐标限制在同一区间，回到鼓包说明仅此不够。
-
-3. 回用第3章的等度连续及紧定义域上半径可与位置无关的结论，写出统一形式`eq:fcover-uniform-equicontinuity`。
-
-4. 用向量语言解释该式：下标相近的坐标取值也相近，尺度对全类相同，知道一个坐标附近就大致确定。
-
-5. 说明共同Lipschitz常数给出最常见的等度连续族，取$\delta=\varepsilon/L$。
-
-6. 记鼓包峰值点$c_n$与半宽$w_n$，单列$\lvert\varphi_n(c_n)-\varphi_n(c_n+w_n)\rvert=1$，证明鼓包族不等度连续，并回指$x^n$在$1$处同样如此。
-
-###### paragraph：判据与证明
-
-1. 回忆$C(K)$完备和完备空间中相对紧等价于全有界这两件事；紧接定理`thm:fcover-arzela-ascoli`。
-
-2. 概述证明核心是有限化：有限个位置加有限个取值块只留下有限种记录，把无穷多个坐标压缩成有限个。
-
-3. 设定手算例子：$K=[0,1]$，$L=M=1$的Lipschitz类，五个位置和四个取值块，记录是各位置函数值所在的块号。
-
-4. 配图`fig:fcover-finite-record`：$f(x)=x^2/2-1/4$与$g(x)=x/2-0.35$在五个位置上落在相同的块，记录都是$(2,2,2,3,3)$。
-
-5. 由三角不等式单列记录相同的两个成员差不超过$1/8+1/2+1/8=3/4$，说明三项的来源。
-
-6. 由至多$4^5=1024$种记录得到半径$3/4$的有限覆盖，并比较图中实际差$1/10$，引出一般证明。
-
-7. 证明由1推出2：取$\delta$对应$\varepsilon/4$并在紧空间取有限点。
-
-8. 把取值集合分成直径不超过$\varepsilon/4$的有限小块，实值用区间，复值用正方形。
-
-9. 定义$f$的记录，记录种数有限，每种实际出现的记录取一个成员作代表。
-
-10. 用三角不等式单列证明同记录成员差小于$3\varepsilon/4$，得到有限的$\varepsilon$覆盖。
-
-11. 由2推出1的一致有界部分：取有限$1$覆盖，单列范数上界。
-
-12. 由2推出1的等度连续部分：取$\varepsilon/3$覆盖，有限个函数共用一个$\delta$。
-
-13. 用三角不等式单列$\lvert f(x)-f(y)\rvert<\varepsilon$，完成等度连续的证明。
-
-14. 2与3等价由$C(K)$完备及相对紧判据得到。
-
-15. 紧性部分：紧蕴含闭，相对紧且闭则等于闭包。
-
-16. 解释充分性构造可以计数，结构与式`eq:fcover-cube`相同，坐标个数换成位置数$p$。
-
-17. 解释必要性：有限个函数共用一个$\delta$，一致距离把它传给全类。
-
-###### paragraph：相对紧性与闭性
-
-1. 指出定理末句把紧性分成闭包紧与闭性两部分，以下各举一例。
-
-2. $\mathcal F_{L,M}$的两个不等式在一致极限下保持，因而闭，从而紧。
-
-3. 考察$\lvert f\rvert\leq1$、$\lvert f'\rvert\leq1$的连续可微函数类，由中值定理知其相对紧，并单列函数列$g_n$。
-
-4. 核对$g_n$属于该类，分子有理化单列$g_n$与折线的差不超过$1/n$。
-
-5. 得出$g_n$一致收敛到不可导的$\lvert x-1/2\rvert$，这一类闭包紧而自身不紧。
-
-6. 配图`fig:fcover-closure-translate`：(a)$g_n$（$n=2,4,10$）收敛到$\lvert x-1/2\rvert$，(b)$\mathbb R$上的平移族。
-
-###### paragraph：定义域紧性的作用
-
-1. 回到证明中用有限点控制定义域这一步，用坐标语言说明紧定义域保证只有有限片彼此远离的下标区域。
-
-2. 在$\mathbb R$上取平移族$\varphi_n(x)=\varphi(x-3n)$。
-
-3. 全族一致有界且共用Lipschitz常数，但两两一致距离为$1$，半径小于$1/2$的闭球至多含一个成员，覆盖数为无穷。
-
-4. 由图说明相邻坐标的牵制只在同一片区域内部起作用，管不到无穷远处。
-
-### 13.3 有限覆盖的构造
-
-正文：[03-cover-construction.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/03-cover-construction.tex)
-
-1. 说明判据只回答存在，引出$[0,1]^d$上的Lipschitz类$\mathcal F^d_{L,M}$（式`eq:fcover-lipschitz-class`），并给出欧氏Lipschitz常数的换算。
+1. 从Arzelà--Ascoli定理保证有限覆盖存在转向用网格量化构造代表，引出$[0,1]^d$上的Lipschitz类$\mathcal F^d_{L,M}$（式`eq:fcover-lipschitz-class`），并给出欧氏Lipschitz常数的换算。
 
 2. 把总误差$\varepsilon$拆成位置离散化与取值量化两份预算，Lipschitz界控制前者，幅值界决定后者的刻度数。
 
-#### 13.3.1 网格误差与取值误差
+#### 14.2.1 网格误差与取值误差
 
 ###### paragraph：网格与多线性插值
 
@@ -1430,7 +1336,7 @@
 
 3. $d=1$、$L=M=1$、$\varepsilon=0.1$的细精度比较：$20^{21}$与$\ln N\leq62.9$；类内中心时$40^{41}$与$\ln N\leq151.2$。
 
-#### 13.3.2 覆盖数的维数依赖
+#### 14.2.2 上界与维数依赖
 
 ###### paragraph：上界中的四个量
 
@@ -1454,6 +1360,8 @@
 
 5. 手算例子的相邻变化是“平、平、升、平”，比较$4\cdot3^4=324$与独立计数的$1024$；$\varepsilon=0.1$时上界从$62.9$降到$\ln20+20\ln3\approx25.0$。
 
+#### 14.2.3 打包下界与最优阶
+
 ###### paragraph：打包下界
 
 1. 回用打包思路：两两距离大于$2\varepsilon$的一组成员使覆盖数不小于其个数，每个单元的符号是一个可自由选择的坐标。
@@ -1472,21 +1380,21 @@
 
 8. 代入$L=M=1$、$d=1$、$\varepsilon=1/12$手算：$k=4$，$16$个函数，两两距离至少$1/4$，$N\geq16$。
 
-###### paragraph：上界与最优阶
+###### paragraph：度量熵的增长阶
 
 1. 结合上下界得固定$L,M,d$时度量熵的增长阶为$\varepsilon^{-d}$，幅值只影响低阶对数项，并引Kolmogorov与Tikhomirov的系统结果。
 
 2. 总结：网格量化给出可核验的上界，判断最优阶还需利用位置间约束和打包下界。
 
-### 13.4 由有限表示构造覆盖
+### 14.3 由有限表示构造覆盖
 
-正文：[04-finite-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/04-finite-representations.tex)
+正文：[06-finite-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/03-finite-representations.tex)
 
-1. 回用第10章的两种“一列数”，说明上一节截取取值列，本节截取系数列，覆盖分为先进入有限维子空间、再覆盖有限维有界集两步。
+1. 借用函数作为无限维向量时的两种“一列数”（第11章系统讨论），说明上一节截取取值列，本节截取系数列，覆盖分为先进入有限维子空间、再覆盖有限维有界集两步。
 
-###### paragraph：统一逼近与有限维球
+#### 14.3.1 统一逼近与有限维球
 
-1. 回用第2章$n$维实赋范空间闭球的覆盖界，指出它是立方体计数的一般形式；紧接定理`thm:fcover-finite-dimensional`（式`eq:fcover-uniform-approximation`、`eq:fcover-finite-dimensional`）及证明：处理$\varepsilon_1>R$的情形，再由三角不等式得$(\varepsilon_0+\varepsilon_1)$覆盖。
+1. 回用第3章$n$维实赋范空间闭球的覆盖界，指出它是立方体计数的一般形式；紧接定理`thm:fcover-finite-dimensional`（式`eq:fcover-uniform-approximation`、`eq:fcover-finite-dimensional`）及证明：处理$\varepsilon_1>R$的情形，再由三角不等式得$(\varepsilon_0+\varepsilon_1)$覆盖。
 
 2. 配图`fig:fcover-two-step`：子空间$V$中的闭球与$\varepsilon_1$网，$f$先到$g_f$再到最近网点$v_j$。
 
@@ -1494,7 +1402,7 @@
 
 4. 取对数得度量熵按$n\log(1/\varepsilon_1)$增长，$n$取代节点数；复子空间的实维数是$2n$。
 
-###### paragraph：范数界与系数界
+#### 14.3.2 范数界与系数界
 
 1. 说明范数界$R$几乎自动，但实际量化的是系数，需要系数一致有界。
 
@@ -1506,7 +1414,7 @@
 
 5. 总结按系数量化必须核对系数的一致上界，不能只看函数的范数。
 
-###### paragraph：正弦级数类的例子
+#### 14.3.3 正弦级数类
 
 1. 定义函数类`eq:fcover-sine-class`，说明级数一致收敛，权重条件让靠后的系数整体变小。
 
@@ -1520,17 +1428,17 @@
 
 6. 表`tab:fcover-two-lists`：取值列与系数列在下标、约束、有效坐标数、每坐标的编码与度量熵上界上的对比。
 
-###### paragraph：从多个子空间中选择
+#### 14.3.4 从多个子空间中选择
 
 1. 允许从$J$个候选子空间中选择时取并集，得式`eq:fcover-many-subspaces`。
 
 2. 说明选择的自由用$\log J$支付，用$D=100$、$n=5$算$\ln J\approx18.1$与上界$n\ln D\approx23.0$。
 
-3. 候选子空间为连续参数族时$J$无穷，并集论证失效，需另行覆盖参数；有限表示的构造是第20章的问题。
+3. 候选子空间为连续参数族时$J$无穷，并集论证失效，需另行覆盖参数；有限表示的构造是第21章的问题。
 
-### 13.5 本章小结
+### 14.4 本章小结
 
-正文：[05-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/05-summary.tex)
+正文：[04-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/04-function-class-covers/04-summary.tex)
 
 1. 回顾能否造表与需要多少行的问题，以及两种中心约定只差把精度减半。
 
@@ -1538,45 +1446,43 @@
 
 3. 概括全章线索：度量熵等于有效坐标数乘每坐标信息量，并指出类比的边界是函数的坐标并不独立。
 
-4. 取值列路线：Arzelà–Ascoli判据及其三个条件的作用，紧定义域不可省略。
+4. 取值列路线：用网格量化构造代表表，两类误差、上界改进和打包下界，增长阶为$\varepsilon^{-d}$。
 
-5. 网格量化的计数：两类误差、上界改进和打包下界，增长阶为$\varepsilon^{-d}$。
+5. 系数列路线：有限维统一逼近的度量熵上界，核对系数界，选择子空间要付$\log J$。
 
-6. 系数列路线：有限维统一逼近的度量熵上界，核对系数界，选择子空间要付$\log J$。
+6. 强调结论是确定性的，并衔接下一章的频率表示和第21章的有限表示构造。
 
-7. 强调结论是确定性的，并衔接下一章的频率表示和第20章的有限表示构造。
+## 第15章 Fourier变换
 
-## 第14章 Fourier变换
+正文入口：[04-fourier-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform.tex)，章内依次输入[01-fourier-series.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/01-fourier-series.tex)、[02-l1-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/02-l1-transform.tex)、[03-l2-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/03-l2-transform.tex)、[04-operations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/04-operations.tex)、[05-discrete-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/05-discrete-representations.tex)、[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/06-summary.tex)。
 
-正文入口：[05-fourier-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform.tex)，章内依次输入[01-fourier-series.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/01-fourier-series.tex)、[02-l1-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/02-l1-transform.tex)、[03-l2-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/03-l2-transform.tex)、[04-operations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/04-operations.tex)、[05-discrete-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/05-discrete-representations.tex)、[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/06-summary.tex)。
+章职责与主线：本章沿用第11章“函数是无限维向量”的类比，把Fourier系数讲成函数在复指数这组正交基下的坐标，并逐一核对这组坐标对哪些函数有意义、在什么意义下能还原、运算规则何时成立。先在周期区间上建立Fourier级数，以Fejér核证明完备性，再分别核对点态与一致收敛；随后下标连成整个$\mathbb R^d$，在$L^1$上定义变换、单独研究反演，再用稠密延拓推广到$L^2$，得到保持长度与内积的双射；然后把平移、缩放、微分、卷积看作频率坐标下的对角运算并核对条件；最后回到有限维的离散变换，比较三种表示及其转换。类比在每处都说明失效之处。归一化固定为周期$2\pi$与指数$e^{-2\pi\mathrm ix\cdot\xi}$，截断误差留给第21章。
 
-章职责与主线：本章沿用第10章“函数是无限维向量”的类比，把Fourier系数讲成函数在复指数这组正交基下的坐标，并逐一核对这组坐标对哪些函数有意义、在什么意义下能还原、运算规则何时成立。先在周期区间上建立Fourier级数，以Fejér核证明完备性，再分别核对点态与一致收敛；随后下标连成整个$\mathbb R^d$，在$L^1$上定义变换、单独研究反演，再用稠密延拓推广到$L^2$，得到保持长度与内积的双射；然后把平移、缩放、微分、卷积看作频率坐标下的对角运算并核对条件；最后回到有限维的离散变换，比较三种表示及其转换。类比在每处都说明失效之处。归一化固定为周期$2\pi$与指数$e^{-2\pi\mathrm ix\cdot\xi}$，截断误差留给第20章。
-
-1. 章首第一段回用第10章的坐标观点，指出有限维中好的基使矩阵对角，函数空间中这样的基是复指数，Fourier系数是其下的坐标。
+1. 章首第一段回用第11章的坐标观点，指出有限维中好的基使矩阵对角，函数空间中这样的基是复指数，Fourier系数是其下的坐标。
 
 2. 第二段说明平移、求导、卷积在频率坐标下成为对角作用，并提出三个问题：这组坐标对哪些函数有意义、在什么意义下能还原、规则何时成立。
 
-3. 第三段说明前两节：14.1在周期函数上读坐标、证明完备并核对逐点与一致收敛；14.2下标连成实轴，在可积函数上定义变换并单独回答反演。
+3. 第三段说明前两节：15.1在周期函数上读坐标、证明完备并核对逐点与一致收敛；15.2下标连成实轴，在可积函数上定义变换并单独回答反演。
 
-4. 第四段由能量关系属于$L^2$引出14.3的稠密延拓，说明14.4推导四类运算规则，14.5回到有限维向量比较三种表示。
+4. 第四段由能量关系属于$L^2$引出15.3的稠密延拓，说明15.4推导四类运算规则，15.5回到有限维向量比较三种表示。
 
-5. 第五段固定全章归一化，并划定范围：截断误差在第20章，尺度与位置的局部表示在第15章。
+5. 第五段固定全章归一化，并划定范围：截断误差在第21章，尺度与位置的局部表示在第16章。
 
-### 14.1 Fourier级数
+### 15.1 Fourier级数
 
 正文：[01-fourier-series.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/01-fourier-series.tex)
 
-1. 回顾$\mathbb R^n$中标准正交基的坐标、展开与长度公式，说明第12章已把它搬到Hilbert空间，本节用于周期函数，基取复指数，坐标记录第$k$次振荡的强弱。
+1. 回顾$\mathbb R^n$中标准正交基的坐标、展开与长度公式，说明第13章已把它搬到Hilbert空间，本节用于周期函数，基取复指数，坐标记录第$k$次振荡的强弱。
 
 2. 预告先建立$L^2$展开，再问逐点与一致收敛，后两者需要正交性之外的条件。
 
-#### 14.1.1 $L^2$中的Fourier展开
+#### 15.1.1 $L^2$中的Fourier展开
 
 ###### paragraph：周期函数与归一化内积
 
-1. 把$2\pi$周期函数看作端点相粘的周期区间$\mathbb T$上的函数，回用第12章说明$L^2(\mathbb T)$由等价类组成且是Hilbert空间。
+1. 把$2\pi$周期函数看作端点相粘的周期区间$\mathbb T$上的函数，回用第13章说明$L^2(\mathbb T)$由等价类组成且是Hilbert空间。
 
-2. 沿用第12章对第二变量线性的约定，用式`eq:fourier-circle-inner-product`定义带因子$1/(2\pi)$的内积，并写出相应的范数与归一化$L^1$范数。
+2. 沿用第13章对第二变量线性的约定，用式`eq:fourier-circle-inner-product`定义带因子$1/(2\pi)$的内积，并写出相应的范数与归一化$L^1$范数。
 
 3. 记$e_k=e^{\mathrm ikx}$，分$k=j$与$k\neq j$直接积分验证标准正交，说明这是整数圈旋转正负抵消的结果。
 
@@ -1600,7 +1506,7 @@
 
 9. 配图`fig:fourier-square-coordinates`：(a)方波、三个分量与$S_5f$，(b)系数模长，绿色为保留的坐标、红色为舍弃的坐标。
 
-10. 定义三角多项式空间$\mathcal T_N$，回用第12章说明$S_Nf$是正交投影，并写出Bessel不等式。
+10. 定义三角多项式空间$\mathcal T_N$，回用第13章说明$S_Nf$是正交投影，并写出Bessel不等式。
 
 11. 引出对照表，指出最后一行是类比失效处。
 
@@ -1632,7 +1538,7 @@
 
 11. 证明$L^2$情形：以$F_N$为概率权用Cauchy--Schwarz与Tonelli，把误差化为平移误差的加权平均，归结为$L^2$平移连续性。
 
-12. 由第7章$\mathbb R$上的$L^1$平移连续性经截断$F=f\mathbf 1_{[-2\pi,2\pi]}$得周期情形的$L^1$平移连续性。
+12. 由第8章$\mathbb R$上的$L^1$平移连续性经截断$F=f\mathbf 1_{[-2\pi,2\pi]}$得周期情形的$L^1$平移连续性。
 
 13. 对有界函数用$\lvert\tau_hf-f\rvert^2\leq2n\lvert\tau_hf-f\rvert$得$L^2$平移连续性。
 
@@ -1644,11 +1550,11 @@
 
 2. 定理`thm:fourier-series-l2`：复指数系完备，$S_Nf\to f$于$L^2$，并有式`eq:fourier-series-parseval`的能量与内积公式。
 
-3. 证明：系数全零则$\sigma_Nf=0$，而$\sigma_Nf\to f$，故$f=0$；其余由第12章正交展开定理给出。
+3. 证明：系数全零则$\sigma_Nf=0$，而$\sigma_Nf\to f$，故$f=0$；其余由第13章正交展开定理给出。
 
 4. 解释Parseval关系是无限维勾股定理，并由正交性写出截断误差式`eq:fourier-series-truncation`。
 
-5. 结合第12章指出系数映射是$L^2(\mathbb T)$到$\ell^2(\mathbb Z)$的保持内积的双射，“函数是一列坐标”在$L^2$意义下严格成立。
+5. 结合第13章指出系数映射是$L^2(\mathbb T)$到$\ell^2(\mathbb Z)$的保持内积的双射，“函数是一列坐标”在$L^2$意义下严格成立。
 
 6. 用方波核对Parseval关系，算出$\sum(2j+1)^{-2}=\pi^2/8$。
 
@@ -1668,7 +1574,7 @@
 
 2. 回到方波例子未规定间断点取值的原因，并引出点态问题需要另加条件。
 
-#### 14.1.2 点态收敛
+#### 15.1.2 点态收敛
 
 1. 说明$L^2$收敛不控制单点，连续性也不够（du Bois-Reymond的连续函数级数在某点发散，构造较长，可查阅教材），本小节使用分段$C^1$条件。
 
@@ -1700,7 +1606,7 @@
 
 3. 比较$L^2$展开，说明这里多用了单侧Lipschitz估计，收敛具有局部性，$L^2$收敛不能代替局部条件。
 
-#### 14.1.3 一致收敛
+#### 15.1.3 一致收敛
 
 1. 说明一致收敛要求最大误差趋于零，充分条件是坐标绝对可和，衰减速度由光滑性控制。
 
@@ -1736,7 +1642,7 @@
 
 5. 借放大图说明Gibbs现象与Dirichlet定理不矛盾，并总结方波上三种误差的不同表现。
 
-### 14.2 $L^1$中的Fourier变换
+### 15.2 $L^1$中的Fourier变换
 
 正文：[02-l1-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/02-l1-transform.tex)
 
@@ -1744,7 +1650,7 @@
 
 2. 预告先建立变换本身，再单独回答反演。
 
-#### 14.2.1 Fourier变换的基本性质
+#### 15.2.1 Fourier变换的基本性质
 
 ###### paragraph：定义与归一化
 
@@ -1764,7 +1670,7 @@
 
 8. 指出类比的折扣：平面波不属于$L^2$，不构成正交基，一切结论须直接证明。
 
-9. 说明$2\pi$的约定与角频率写法的伸缩关系，常数对照在14.3末尾。
+9. 说明$2\pi$的约定与角频率写法的伸缩关系，常数对照在15.3末尾。
 
 ###### paragraph：有界性、连续性与高频衰减
 
@@ -1802,7 +1708,7 @@
 
 2. 对比周期情形频率集合随$T$改变，全空间频率集合总是$\mathbb R^d$。
 
-#### 14.2.2 反演的条件
+#### 15.2.2 反演的条件
 
 1. 由酉矩阵的逆是共轭转置提示候选，用式`eq:fourier-inverse`定义逆Fourier变换。
 
@@ -1864,7 +1770,7 @@
 
 8. 总结变换的存在与反演是两个问题，并比较两种反演条件。
 
-### 14.3 $L^2$中的Fourier变换
+### 15.3 $L^2$中的Fourier变换
 
 正文：[03-l2-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/03-l2-transform.tex)
 
@@ -1894,7 +1800,7 @@
 
 9. 说明这是卷积规则的特例，因要用到而直接验证。
 
-#### 14.3.1 等距延拓
+#### 15.3.1 等距延拓
 
 ###### paragraph：交集上的Plancherel恒等式
 
@@ -1910,7 +1816,7 @@
 
 ###### paragraph：延拓到$L^2$
 
-1. 回用第3章的延拓定理，引出Plancherel定理。
+1. 回用第4章的延拓定理，引出Plancherel定理。
 
 2. 定理`thm:fourier-plancherel`：唯一连续线性等距延拓，以及极限式`eq:fourier-plancherel-limit`。
 
@@ -1928,7 +1834,7 @@
 
 2. 以$s$为例说明频率$\pm1/2$处的值无意义，与$L^1$情形对照。
 
-#### 14.3.2 $L^2$反演与Parseval关系
+#### 15.3.2 $L^2$反演与Parseval关系
 
 ###### paragraph：反演与内积保持
 
@@ -1944,7 +1850,7 @@
 
 6. 证明第四步：用对第二变量线性的极化公式得内积保持。
 
-7. 总结这正是酉矩阵的性质，$\mathcal F\mathcal F=R$将在14.5用$4\times4$矩阵看到。
+7. 总结这正是酉矩阵的性质，$\mathcal F\mathcal F=R$将在15.5用$4\times4$矩阵看到。
 
 8. 算出$\mathcal Fs=B$并得到$\int(\sin\pi x/(\pi x))^2\,\mathrm dx=1$。
 
@@ -1962,7 +1868,7 @@
 
 3. 以第二行换元核对常数$(2\pi)^{-d}$，并联系周期情形把$1/(2\pi)$放进内积。
 
-### 14.4 Fourier变换下的运算
+### 15.4 Fourier变换下的运算
 
 正文：[04-operations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/04-operations.tex)
 
@@ -1970,7 +1876,7 @@
 
 2. 指出平面波不在所讨论的空间内，这只是启发，每条规则先在$L^1$证明，再说明$L^2$推广。
 
-#### 14.4.1 平移
+#### 15.4.1 平移
 
 1. 定义平移与调制，预期平移只改相位。
 
@@ -1984,7 +1890,7 @@
 
 6. 以$\mathbf 1_{[0,1]}$用两种算法核对。
 
-#### 14.4.2 缩放
+#### 15.4.2 缩放
 
 1. 用单位长度内圈数解释压窄使频率放大，并预告一般线性变换。
 
@@ -2002,7 +1908,7 @@
 
 8. 写出$L^2$的保范伸缩$D_\lambda$，并联系小波伸缩。
 
-#### 14.4.3 微分
+#### 15.4.3 微分
 
 1. 回顾周期情形，指出全空间边界项与不可导点的问题，安排先后两种情形。
 
@@ -2032,9 +1938,9 @@
 
 5. 说明$L^2$的频域刻画是Sobolev章的出发点。
 
-#### 14.4.4 卷积
+#### 15.4.4 卷积
 
-1. 回顾第7章的卷积定义与$L^1$上界。
+1. 回顾第8章的卷积定义与$L^1$上界。
 
 2. 把卷积看作平移的加权叠加，预期频域相乘，卷积算子在频率坐标下对角。
 
@@ -2064,7 +1970,7 @@
 
 7. 指出滤波问题属于卷九信号系统章。
 
-### 14.5 Fourier表示与离散变换
+### 15.5 Fourier表示与离散变换
 
 正文：[05-discrete-representations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/05-discrete-representations.tex)
 
@@ -2134,7 +2040,7 @@
 
 4. 划定范围：信号频谱、采样恢复分别属于卷九相应各章。
 
-### 14.6 本章小结
+### 15.6 本章小结
 
 正文：[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/05-fourier-transform/06-summary.tex)
 
@@ -2150,13 +2056,13 @@
 
 6. 总结离散变换是真正的有限维酉变换，以及三种表示转换的代价。
 
-7. 指出Fourier表示的全局性，引出第15章小波与第20章逼近误差。
+7. 指出Fourier表示的全局性，引出第16章小波与第21章逼近误差。
 
-## 第15章 小波变换
+## 第16章 小波变换
 
-正文入口：[06-wavelet-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform.tex)，章内依次输入[01-finite-haar.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/01-finite-haar.tex)、[02-scaling-detail-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/02-scaling-detail-spaces.tex)、[03-interval-haar-expansion.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/03-interval-haar-expansion.tex)、[04-wavelets-on-real-line.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/04-wavelets-on-real-line.tex)、[05-periodization-boundary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/05-periodization-boundary.tex)、[06-fourier-wavelet-comparison.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/06-fourier-wavelet-comparison.tex)、[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/07-summary.tex)。
+正文入口：[05-wavelet-transform.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform.tex)，章内依次输入[01-finite-haar.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/01-finite-haar.tex)、[02-scaling-detail-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/02-scaling-detail-spaces.tex)、[03-interval-haar-expansion.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/03-interval-haar-expansion.tex)、[04-wavelets-on-real-line.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/04-wavelets-on-real-line.tex)、[05-periodization-boundary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/05-periodization-boundary.tex)、[06-fourier-wavelet-comparison.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/06-fourier-wavelet-comparison.tex)、[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/07-summary.tex)。
 
-章职责与主线：本章沿用第10章把函数看成无限维向量的类比，建立按尺度与位置组织的坐标，即把函数换到多尺度标准正交基后读出的小波系数。先在$\mathbb R^{2^J}$中用逐层平均与半差得到正交Haar变换，再放回$[0,1]$上的分段常数函数解释为换基，证明二进阶梯函数稠密，得到Haar展开、重构与Parseval等式。随后在实轴上用正交多分辨率分析、二尺度关系构造母小波并完整证明其正交基性质，以D4的二尺度系数手算消失矩与系数衰减；最后讨论周期化、周期延拓、反射延拓与边界小波，并在同一周期区间上比较Fourier系数与Haar系数。截断误差的定量刻画留给第20章，小波系数刻画正则性留给第22章。
+章职责与主线：本章沿用第11章把函数看成无限维向量的类比，建立按尺度与位置组织的坐标，即把函数换到多尺度标准正交基后读出的小波系数。先在$\mathbb R^{2^J}$中用逐层平均与半差得到正交Haar变换，再放回$[0,1]$上的分段常数函数解释为换基，证明二进阶梯函数稠密，得到Haar展开、重构与Parseval等式。随后在实轴上用正交多分辨率分析、二尺度关系构造母小波并完整证明其正交基性质，以D4的二尺度系数手算消失矩与系数衰减；最后讨论周期化、周期延拓、反射延拓与边界小波，并在同一周期区间上比较Fourier系数与Haar系数。截断误差的定量刻画留给第21章，小波系数刻画正则性留给第23章。
 
 1. 章首第一段回顾函数向量的取值坐标只知位置、Fourier坐标只知频率，说明这两种坐标各走一个极端。
 
@@ -2164,13 +2070,13 @@
 
 3. 第三段点明小波系数是函数这条无限维向量换到多尺度标准正交基后读出的分量，提出基怎样构造、在什么意义下重构、边界如何调整三个问题。
 
-4. 第四段说明前三节路线：15.1在$\mathbb R^{2^J}$中做正交换基，15.2放回分段常数函数说明换了哪组基函数，15.3让层数趋于无穷并证明完备。
+4. 第四段说明前三节路线：16.1在$\mathbb R^{2^J}$中做正交换基，16.2放回分段常数函数说明换了哪组基函数，16.3让层数趋于无穷并证明完备。
 
-5. 第五段说明后三节路线：15.4在实轴上建立一般多分辨率结构并讨论光滑性与消失矩，15.5处理基函数跨过端点，15.6比较Fourier坐标与小波坐标。
+5. 第五段说明后三节路线：16.4在实轴上建立一般多分辨率结构并讨论光滑性与消失矩，16.5处理基函数跨过端点，16.6比较Fourier坐标与小波坐标。
 
-6. 第六段交代依赖第12章的正交投影与展开、第14章的Fourier级数，截断误差的定量结论放在第20章，Besov范数放在第22章。
+6. 第六段交代依赖第13章的正交投影与展开、第15章的Fourier级数，截断误差的定量结论放在第21章，Besov范数放在第23章。
 
-### 15.1 有限Haar变换
+### 16.1 有限Haar变换
 
 正文：[01-finite-haar.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/01-finite-haar.tex)
 
@@ -2178,7 +2084,7 @@
 
 2. 提出把$N$个数改写成整体水平与各尺度起伏且能拼回的目标，本节全部在$\mathbb R^N$中计算。
 
-#### 15.1.1 逐层平均与差值
+#### 16.1.1 逐层平均与差值
 
 ###### paragraph：一对数的平均与半差
 
@@ -2204,7 +2110,7 @@
 
 2. 把$a_2$从$8$改成$9$重算两步，得平均$3,15/2$、细层半差$-1,3/2$、粗层半差$-9/4$、总平均$21/4$，检验只有含第$2$段的块改变，每层只影响一个系数。
 
-#### 15.1.2 正交变换与逆变换
+#### 16.1.2 正交变换与逆变换
 
 1. 计算$s^2+d^2=(a^2+b^2)/2$，指出平均与半差每步使平方和减半，不是标准正交基下的坐标，故两个新系数都乘以$\sqrt2$。
 
@@ -2236,7 +2142,7 @@
 
 2. 对$m$归纳验证比例因子，说明两种算法信息相同，差别只在比例因子，正交版本由此换来长度不变。
 
-### 15.2 尺度空间与细节空间
+### 16.2 尺度空间与细节空间
 
 正文：[02-scaling-detail-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/02-scaling-detail-spaces.tex)
 
@@ -2244,7 +2150,7 @@
 
 2. 固定$L^2([0,1])$的内积及对第一变量共轭线性的约定，说明本章基函数都是实值的。
 
-#### 15.2.1 尺度空间
+#### 16.2.1 尺度空间
 
 1. 定义第$j$层二进区间（式`eq:wavelet-dyadic-interval`），解释尺度与位置，并说明端点是零测集，不再区分$[0,1)$与$[0,1]$。
 
@@ -2264,7 +2170,7 @@
 
 2. 用$\mathbb R^2$中$(a,b)$投影到$(1,1)$得到两个分量都换成平均作类比，说明公式在每个小区间上做同样的事。
 
-#### 15.2.2 细节空间
+#### 16.2.2 细节空间
 
 1. 由维数差$2^j$说明从$V_j$到$V_{j+1}$多出的正是每个区间左右两半的差异，用正交补把它取出。
 
@@ -2290,7 +2196,7 @@
 
 3. 图`fig:wavelet-projection-detail`：$f(x)=x$在$V_0,V_1,V_2$上的投影与相邻两层投影之差。
 
-#### 15.2.3 值向量与函数坐标
+#### 16.2.3 值向量与函数坐标
 
 1. 计算$f$的平方积分等于取值平方和乘以$2^{-J}$，把差别归于每段的长度。
 
@@ -2308,7 +2214,7 @@
 
 5. 说明归一化因子的用处：比较相对大小时不起作用，用系数估计$L^2$误差时必须带上。
 
-### 15.3 区间上的Haar展开
+### 16.3 区间上的Haar展开
 
 正文：[03-interval-haar-expansion.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/03-interval-haar-expansion.tex)
 
@@ -2316,7 +2222,7 @@
 
 2. 对比有限维$N$个标准正交向量自动是基，无限维须证明完备，本节先证稠密再读出系数与重构。
 
-#### 15.3.1 尺度空间的稠密性
+#### 16.3.1 尺度空间的稠密性
 
 1. 说明要证的逼近陈述及化简路线：截去大值、换简单函数、换有限区间、端点移到二进点。
 
@@ -2326,9 +2232,9 @@
 
 4. 例`ex:wavelet-linear-projection-error`对$f(x)=x$逐段积分得$\lVert f-P_jf\rVert_2=2^{-j}/(2\sqrt3)$。
 
-5. 说明定理不给速度，例中的速度来自$f$的光滑性，一般理论在第20章。
+5. 说明定理不给速度，例中的速度来自$f$的光滑性，一般理论在第21章。
 
-#### 15.3.2 系数与重构
+#### 16.3.2 系数与重构
 
 1. 由有限层分解推广，固定$j_0\geq0$写出$V_J$从$V_{j_0}$开始的分解。
 
@@ -2362,7 +2268,7 @@
 
 6. 说明一般$L^2$函数$P_jf$几乎处处收敛需Lebesgue微分定理，不予证明，并解释平均收敛的机制。
 
-### 15.4 实轴上的小波
+### 16.4 实轴上的小波
 
 正文：[04-wavelets-on-real-line.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/04-wavelets-on-real-line.tex)
 
@@ -2372,7 +2278,7 @@
 
 3. 定义$u_{j,k}$（式`eq:wavelet-dilate-translate`），由变量代换说明因子$2^{j/2}$保持范数、同层内积不依赖$j$。
 
-#### 15.4.1 尺度函数与母小波
+#### 16.4.1 尺度函数与母小波
 
 1. 把Haar写到实轴上，定义$\varphi,\psi$与$V_j$，$j$可取任意整数。
 
@@ -2422,7 +2328,7 @@
 
 1. 用$\mathbf 1_{[0,2)}/\sqrt2$的平移不正交、$\mathbf 1_{[0,1)}$跨层不正交两个反例，说明正交性来自多分辨率结构与$g_k$的特殊选择。
 
-#### 15.4.2 实轴上的小波展开
+#### 16.4.2 实轴上的小波展开
 
 1. 说明有了母小波后展开与区间平行，只是坐标表两个方向都无限。
 
@@ -2440,7 +2346,7 @@
 
 3. 以Haar和$\mathbf 1_{[0,1)}$算$\lVert P_{-m}f\rVert_2^2=2^{-m}$，解释质量摊开，与区间上常数粗项保留对比。
 
-#### 15.4.3 光滑性与消失矩
+#### 16.4.3 光滑性与消失矩
 
 1. 指出Haar的两个局限：跳跃与只抵消常数，算出$\int x\psi=-1/4$，并用基向量与多项式正交解释消失矩。
 
@@ -2480,9 +2386,9 @@
 
 1. 说明消失矩作用在被展开函数上，光滑性作用在重构上。
 
-2. 区分小波的要求与$f$的正则性，刻画正则性时所需阶数在第22章固定。
+2. 区分小波的要求与$f$的正则性，刻画正则性时所需阶数在第23章固定。
 
-### 15.5 周期化与边界处理
+### 16.5 周期化与边界处理
 
 正文：[05-periodization-boundary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/05-periodization-boundary.tex)
 
@@ -2490,7 +2396,7 @@
 
 2. 用有限向量两端无邻居类比，说明补值或改造基函数要由问题决定。
 
-#### 15.5.1 周期化
+#### 16.5.1 周期化
 
 1. 对周期对象把基函数也做成周期的，类比下标首尾相接的环，定义$L^2(\mathbb T)$。
 
@@ -2518,7 +2424,7 @@
 
 2. 解释$x$作为周期函数在整数点跳回，跨接缝支撑上已不是多项式，消失矩只对不跨接缝者原样成立。
 
-#### 15.5.2 周期延拓的边界效应
+#### 16.5.2 周期延拓的边界效应
 
 1. 写出周期延拓公式（式`eq:wavelet-periodic-extension`）。
 
@@ -2538,7 +2444,7 @@
 
 3. 图`fig:wavelet-extensions`：$x$的周期延拓、反射延拓与$x(1-x)$的周期延拓。
 
-#### 15.5.3 区间边界的处理
+#### 16.5.3 区间边界的处理
 
 1. 说明端点行为有实际意义时接缝跳跃会使系数失真，给出延拓与重建基函数两种思路。
 
@@ -2560,7 +2466,7 @@
 
 4. 表`tab:wavelet-boundary-methods`：周期化、反射延拓、边界小波的对比。
 
-### 15.6 Fourier分解与小波分解的比较
+### 16.6 Fourier分解与小波分解的比较
 
 正文：[06-fourier-wavelet-comparison.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/06-fourier-wavelet-comparison.tex)
 
@@ -2600,9 +2506,9 @@
 
 3. 对平滑振荡结论相反，Fourier两项精确，Haar每层缩小约四倍。
 
-4. 以$\mathbb R^N$中同一向量可在不同基下稀疏或稠密为类比，说明稀疏性是函数与基的搭配，一般刻画归第20章。
+4. 以$\mathbb R^N$中同一向量可在不同基下稀疏或稠密为类比，说明稀疏性是函数与基的搭配，一般刻画归第21章。
 
-### 15.7 本章小结
+### 16.7 本章小结
 
 正文：[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/06-wavelet-transform/07-summary.tex)
 
@@ -2620,25 +2526,25 @@
 
 7. 总结周期化、周期延拓、反射延拓与边界小波的条件与局限。
 
-8. 总结Fourier与小波比较，并指向第20章与第22章。
+8. 总结Fourier与小波比较，并指向第21章与第23章。
 
-## 第16章 线性泛函
+## 第17章 线性泛函
 
-正文入口：[07-linear-functionals.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals.tex)，章内依次输入[01-functionals.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/01-functionals.tex)、[02-representation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/02-representation.tex)、[03-extension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/03-extension.tex)、[04-uniform-boundedness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/04-uniform-boundedness.tex)、[05-weak-convergence.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/05-weak-convergence.tex)、[06-ball-compactness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/06-ball-compactness.tex)、[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/07-summary.tex)。
+正文入口：[06-linear-functionals.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals.tex)，章内依次输入[01-functionals.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/01-functionals.tex)、[02-representation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/02-representation.tex)、[03-extension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/03-extension.tex)、[04-uniform-boundedness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/04-uniform-boundedness.tex)、[05-weak-convergence.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/05-weak-convergence.tex)、[06-ball-compactness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/06-ball-compactness.tex)、[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/07-summary.tex)。
 
-章职责与主线：本章沿用第10章把函数看成无限维向量的类比，研究函数空间里的“行向量”，即把函数读成一个标量的线性规则。先用有限个分量上的行向量读取引出加权积分、正交系数、点评估和平方范数，再用常数界刻画连续性并定义泛函范数；把全部连续线性读取组成完备的对偶空间，在Hilbert空间和$\sigma$有限的$L^p$（$1\leq p<\infty$）中证明内积表示与权重函数表示；一般赋范空间中用Hahn--Banach延拓得到距离泛函、范数的对偶表示与$\ell^\infty$上不来自$\ell^1$的泛函，用Baire纲定理证明一致有界原理。后半章由读取定义弱收敛与弱星收敛，给出弱收敛列的范数控制，证明对偶闭球的弱星紧性与反射空间闭球的弱紧性，并分别交代提取收敛子列所需的条件。全章逐处说明行向量类比在哪里失效。
+章职责与主线：本章沿用第11章把函数看成无限维向量的类比，研究函数空间里的“行向量”，即把函数读成一个标量的线性规则。先用有限个分量上的行向量读取引出加权积分、正交系数、点评估和平方范数，再用常数界刻画连续性并定义泛函范数；把全部连续线性读取组成完备的对偶空间，在Hilbert空间和$\sigma$有限的$L^p$（$1\leq p<\infty$）中证明内积表示与权重函数表示；一般赋范空间中用Hahn--Banach延拓得到距离泛函、范数的对偶表示与$\ell^\infty$上不来自$\ell^1$的泛函，用Baire纲定理证明一致有界原理。后半章由读取定义弱收敛与弱星收敛，给出弱收敛列的范数控制，证明对偶闭球的弱星紧性与反射空间闭球的弱紧性，并分别交代提取收敛子列所需的条件。全章逐处说明行向量类比在哪里失效。
 
-1. 章首第一段回到第10章的无限维向量图景，指出行向量乘列向量是一次读取，本章研究函数空间里的行向量，并以区间平均、Fourier系数和点值为例。
+1. 章首第一段回到第11章的无限维向量图景，指出行向量乘列向量是一次读取，本章研究函数空间里的行向量，并以区间平均、Fourier系数和点值为例。
 
 2. 第二段对比平均值与点值在扰动下的不同表现，提出三个问题：哪些读取能由范数稳定控制，这些读取具体长什么样，子空间上的读取能否扩展到全空间。
 
 3. 第三段说明有限维经验的保留与失效：连续读取在Hilbert空间中是内积、在$L^p$中是权重函数，但线性读取可以不连续、行向量全体可以比原空间大；Hahn--Banach定理和完备性分别提供补救和统一控制。
 
-4. 第四段说明后半章转向读取，引出弱收敛和弱星收敛，并回指第10章的闭球不紧，列出要回答的范数界与子列问题。
+4. 第四段说明后半章转向读取，引出弱收敛和弱星收敛，并回指第11章的闭球不紧，列出要回答的范数界与子列问题。
 
-5. 第五段划定范围：只讨论标量输出，算子在第17章，变分与优化由卷五承担，并列出拓扑、度量和具体函数空间的来源。
+5. 第五段划定范围：只讨论标量输出，算子在第18章，变分与优化由卷五承担，并列出拓扑、度量和具体函数空间的来源。
 
-### 16.1 泛函的定义
+### 17.1 泛函的定义
 
 正文：[01-functionals.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/01-functionals.tex)
 
@@ -2650,13 +2556,13 @@
 
 4. 在$\mathbb K^d$中由$a_k=\ell(e_k)$把线性泛函写成行向量，引向卷二第5章，并指出函数空间中的新问题是线性泛函未必连续。
 
-#### 16.1.1 常见泛函
+#### 17.1.1 常见泛函
 
 1. 预告先用有限个分量读取、再让分量增加到无穷多，并强调每个例子须说清作用的空间。
 
 ###### paragraph：行向量读取列向量
 
-1. 沿用第10章的数据，把$f(t)=t^2$在四个等距点上的取值写成列向量。
+1. 沿用第11章的数据，把$f(t)=t^2$在四个等距点上的取值写成列向量。
 
 2. 分别用均匀权重的行向量和只取第三分量的行向量读取，算得$\tfrac7{18}$与$\tfrac49$，说明两种读取的含义。
 
@@ -2674,7 +2580,7 @@
 
 ###### paragraph：正交系数
 
-1. 在Hilbert空间中定义第$k$个系数，按第12章约定内积对第二个变量线性，故它是线性泛函，在$L^2(0,1)$中是以$\overline{e_k}$为权重的积分。
+1. 在Hilbert空间中定义第$k$个系数，按第13章约定内积对第二个变量线性，故它是线性泛函，在$L^2(0,1)$中是以$\overline{e_k}$为权重的积分。
 
 2. 取单位向量$\sqrt2\sin(\pi t)$，两次分部积分算出$f(t)=t^2$的系数$\sqrt2(\pi^2-4)/\pi^3\approx0.268$。
 
@@ -2692,11 +2598,11 @@
 
 3. 表`tab:lfunc-readouts`：四个泛函的行向量类比、定义域与是否线性。
 
-#### 16.1.2 泛函范数
+#### 17.1.2 泛函范数
 
 1. 由$\mathbb R^d$上的Cauchy--Schwarz不等式说明行向量都有有限放大倍数，指出无限维中行向量长度可能为无穷大，连续性不再自动成立。
 
-2. 回用第3章的距离判据写出$\ell$在$x_0$处连续的含义。
+2. 回用第4章的距离判据写出$\ell$在$x_0$处连续的含义。
 
 3. 定理`thm:lfunc-continuity-bounded`：线性泛函的零点连续、处处连续与存在常数界三条等价。
 
@@ -2726,13 +2632,13 @@
 
 2. 同一规则在一致范数下由区间长度$\tfrac12$和$f\equiv1$得范数$\tfrac12$，说明稳定性依赖所选空间与范数。
 
-### 16.2 泛函的表示
+### 17.2 泛函的表示
 
 正文：[02-representation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/02-representation.tex)
 
 1. 由逐个读取转向全部连续线性读取，预告Hilbert空间中的内积表示和$L^p$空间中的权重函数表示。
 
-#### 16.2.1 对偶空间
+#### 17.2.1 对偶空间
 
 1. 类比行向量全体成线性空间，说明有界线性泛函的和与数乘封闭，并由逐点估计得到三角不等式。
 
@@ -2756,7 +2662,7 @@
 
 4. 以不完备的多项式空间为例，说明需要完备性的论证可以放到$X^*$上，指向一致有界与弱收敛的使用。
 
-#### 16.2.2 Hilbert空间的泛函表示
+#### 17.2.2 Hilbert空间的泛函表示
 
 1. 由有限维中行向量即转置，定义$\ell_h=\langle h,\cdot\rangle$，用Cauchy--Schwarz和$f=h/\lVert h\rVert$得$\lVert\ell_h\rVert=\lVert h\rVert$。
 
@@ -2788,9 +2694,9 @@
 
 2. 用$\int_0^{1/2}f$说明不完备时有界读取可以没有表示向量：表示函数只能是没有连续代表的指示函数。
 
-3. 指出点评估连续的完备内积函数空间引向第23章再生核Hilbert空间。
+3. 指出点评估连续的完备内积函数空间引向第24章再生核Hilbert空间。
 
-#### 16.2.3 $L^p$空间的泛函表示
+#### 17.2.3 $L^p$空间的泛函表示
 
 1. 说明$L^p$中无内积，候选是加权积分，这是有限维$\ell^1$与$\ell^\infty$互为对偶的推广，并提出反方向问题。
 
@@ -2812,7 +2718,7 @@
 
 2. 由线性得有限可加，由$p<\infty$时的范数收敛得可数可加，由$\lvert\nu(E)\rvert\leq\lVert\ell\rVert\mu(E)^{1/p}$得$\nu$是对$\mu$绝对连续的有限有符号测度。
 
-3. 用第5章的Jordan分解和第8章的Radon--Nikodym定理得到$g\in L^1$，再由线性推到简单函数。
+3. 用第6章的Jordan分解和第9章的Radon--Nikodym定理得到$g\in L^1$，再由线性推到简单函数。
 
 ###### paragraph：表示函数属于$L^q$
 
@@ -2842,7 +2748,7 @@
 
 1. 说明$p=\infty$时$L_g$仍是读取，但连续线性泛函不能全部写成这种形式，预告用延拓构造反例，指出“行向量全体就是共轭指数空间”在此失效。
 
-### 16.3 泛函的延拓
+### 17.3 泛函的延拓
 
 正文：[03-extension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/03-extension.tex)
 
@@ -2850,7 +2756,7 @@
 
 2. 类比为补全行向量的其余权重且不增大放大倍数，预告延拓及其对读出范数、区分向量的用途。
 
-#### 16.3.1 Hahn--Banach延拓
+#### 17.3.1 Hahn--Banach延拓
 
 1. 提出保范数延拓的问题，指出难点在于$M$外的取值也要满足常数不超过$\lVert\ell\rVert$的基本不等式。
 
@@ -2912,7 +2818,7 @@
 
 3. 解释$\Lambda$对每个分量的权重都是零却能读出极限，只看无穷远处的行为，这是行向量类比的又一个边界；$\Lambda$无显式公式，后面还要使用。
 
-#### 16.3.2 范数的对偶表示
+#### 17.3.2 范数的对偶表示
 
 1. 回顾Hilbert空间中单位读取读出范数，提出在一般空间中用一维子空间上的规定再延拓。
 
@@ -2928,7 +2834,7 @@
 
 2. 说明凸集分离与优化对偶是同一延拓思想的几何形式，引向卷五的约束优化与对偶。
 
-### 16.4 泛函族的一致有界性
+### 17.4 泛函族的一致有界性
 
 正文：[04-uniform-boundedness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/04-uniform-boundedness.tex)
 
@@ -2942,7 +2848,7 @@
 
 ###### paragraph：需要的工具
 
-1. 由第2章Baire纲定理的稠密开集形式，用取补集得到闭集覆盖中必有一个含开球的形式。
+1. 由第3章Baire纲定理的稠密开集形式，用取补集得到闭集覆盖中必有一个含开球的形式。
 
 2. 定理`thm:lfunc-uniform-boundedness`：Banach空间上逐点有界的泛函族范数一致有界（式`eq:lfunc-uniform-bound`）。
 
@@ -2962,9 +2868,9 @@
 
 3. 取$y_k=k^{-1/2}$，构造$x_k=1/(\sqrt k\log(k+1))\in\ell^2$使级数发散，验证定理的逆否形式。
 
-4. 说明算子版本的一致有界原理在第17章，本章把泛函情形用于弱收敛列。
+4. 说明算子版本的一致有界原理在第18章，本章把泛函情形用于弱收敛列。
 
-### 16.5 弱收敛与弱星收敛
+### 17.5 弱收敛与弱星收敛
 
 正文：[05-weak-convergence.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/05-weak-convergence.tex)
 
@@ -2972,7 +2878,7 @@
 
 2. 类比逐分量收敛，说明这里的分量是全部连续线性读取；区分弱收敛与弱星收敛的读取来源，预告范数控制。
 
-#### 16.5.1 弱收敛
+#### 17.5.1 弱收敛
 
 1. 用有限个读取的误差约束定义基本邻域（式`eq:lfunc-weak-neighborhood`）。
 
@@ -3018,7 +2924,7 @@
 
 3. 说明有统一范数界时，稠密读取集上的收敛可推到全部读取，$\ell^2$中有界且逐坐标收敛的序列弱收敛。
 
-#### 16.5.2 弱星收敛
+#### 17.5.2 弱星收敛
 
 1. 提出变化的对象本身是读取时，只用原空间向量检验，给出基本邻域（式`eq:lfunc-weak-star-neighborhood`）。
 
@@ -3036,7 +2942,7 @@
 
 3. 例`ex:lfunc-weak-star-not-weak`：$\ell^1$的对偶$\ell^\infty$中尾部指示序列弱星收敛到零，用$\Lambda$证明它不弱收敛。
 
-#### 16.5.3 弱收敛列的范数控制
+#### 17.5.3 弱收敛列的范数控制
 
 1. 提出把向量看成对偶空间上的读取，其范数等于向量范数。
 
@@ -3058,7 +2964,7 @@
 
 2. 用$(-1)^n\bm e_1$说明有界不能反推收敛，引出下一节的子列问题。
 
-### 16.6 闭球的紧性
+### 17.6 闭球的紧性
 
 正文：[06-ball-compactness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/06-ball-compactness.tex)
 
@@ -3066,7 +2972,7 @@
 
 2. 固定$B_X$与$B_{X^*}$的记号。
 
-#### 16.6.1 对偶闭球的弱星紧性
+#### 17.6.1 对偶闭球的弱星紧性
 
 1. 解释开集越少紧性越容易成立，引出定理。
 
@@ -3092,7 +2998,7 @@
 
 1. 说明定理不要求完备，断言的是$X^*$的闭球在$\sigma(X^*,X)$下紧，并用$\ell^\infty$中的$\bm e_n$说明范数下不紧。
 
-#### 16.6.2 反射性
+#### 17.6.2 反射性
 
 1. 由有限维中列向量也读行向量，引出用$x$读泛函的自然映射。
 
@@ -3116,7 +3022,7 @@
 
 2. 对比完备性与反射性，预告$L^1(0,1)$也不反射。
 
-#### 16.6.3 反射空间中的弱紧性
+#### 17.6.3 反射空间中的弱紧性
 
 1. 说明反射时$J$把$B_X$恰好映成$B_{X^{**}}$。
 
@@ -3132,9 +3038,9 @@
 
 5. 列举Hilbert和$L^p$空间，并用$\bm e_n$说明弱紧不是范数紧。
 
-#### 16.6.4 收敛子列的提取
+#### 17.6.4 收敛子列的提取
 
-1. 区分紧性与子列，引第2章的等价与互不蕴含，说明弱拓扑一般不可度量，不能直接提取子列。
+1. 区分紧性与子列，引第3章的等价与互不蕴含，说明弱拓扑一般不可度量，不能直接提取子列。
 
 ###### paragraph：可分前对偶下弱星拓扑可度量
 
@@ -3184,7 +3090,7 @@
 
 6. 说明在$C([0,1])^*$中极限以点评估$\delta_0$的形式出现，回到单点权重的含义。
 
-### 16.7 本章小结
+### 17.7 本章小结
 
 正文：[07-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/07-linear-functionals/07-summary.tex)
 
@@ -3200,17 +3106,17 @@
 
 6. 表`tab:lfunc-summary`：三种收敛的读取来源、单位球紧性与有界序列的子列。
 
-7. 指向第17章，把标量输出推广为向量输出，说明本章工具在伴随与紧算子中的用途。
+7. 指向第18章，把标量输出推广为向量输出，说明本章工具在伴随与紧算子中的用途。
 
-## 第17章 线性算子
+## 第18章 线性算子
 
-正文入口：[08-linear-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators.tex)，章内依次输入[01-operator-definition.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/01-operator-definition.tex)、[02-operator-norm.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/02-operator-norm.tex)、[03-inclusion-maps.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/03-inclusion-maps.tex)、[04-operator-convergence.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/04-operator-convergence.tex)、[05-adjoint-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/05-adjoint-operators.tex)、[06-compact-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/06-compact-operators.tex)、[07-fundamental-theorems.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/07-fundamental-theorems.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/08-summary.tex)。
+正文入口：[07-linear-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators.tex)，章内依次输入[01-operator-definition.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/01-operator-definition.tex)、[02-operator-norm.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/02-operator-norm.tex)、[03-inclusion-maps.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/03-inclusion-maps.tex)、[04-operator-convergence.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/04-operator-convergence.tex)、[05-adjoint-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/05-adjoint-operators.tex)、[06-compact-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/06-compact-operators.tex)、[07-fundamental-theorems.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/07-fundamental-theorems.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/08-summary.tex)。
 
-章职责与主线：本章把第16章的标量观测推广为函数到函数的线性变换，并沿用第10章把函数看成无限维向量的类比，把线性算子读作无限维矩阵、把积分核读作矩阵元素，同时逐处说明类比在哪里需要修正。先列出恒等、投影、乘法、积分与求导等例子并区分“公式可写”与“算子已定义”；再用统一常数定义有界性与算子范数，以差分矩阵、求导和平方可积核说明条件的作用，并给出运算的范数估计与算子空间的完备性；随后用包含映射比较同一函数在不同空间中的大小，比较算子列的范数收敛与强收敛。后三节加入结构：Hilbert空间中的伴随与像、零空间的正交关系，自伴与正算子；紧算子及其在Hilbert空间中的有限秩逼近，并证明平方可积核给出紧算子；最后在完备空间中建立一致有界原理、开映射与有界逆定理及闭图判别。全章以$[-1,1]$上$\mathrm d\mu=\mathrm dz/2$与核$1+xz$的积分算子、$\ell^2$上的对角算子$(x_n/n)$、右移和累积积分$V$作贯穿例子；谱与展开留给第18章，方程可解性留给第19章。
+章职责与主线：本章把第17章的标量观测推广为函数到函数的线性变换，并沿用第11章把函数看成无限维向量的类比，把线性算子读作无限维矩阵、把积分核读作矩阵元素，同时逐处说明类比在哪里需要修正。先列出恒等、投影、乘法、积分与求导等例子并区分“公式可写”与“算子已定义”；再用统一常数定义有界性与算子范数，以差分矩阵、求导和平方可积核说明条件的作用，并给出运算的范数估计与算子空间的完备性；随后用包含映射比较同一函数在不同空间中的大小，比较算子列的范数收敛与强收敛。后三节加入结构：Hilbert空间中的伴随与像、零空间的正交关系，自伴与正算子；紧算子及其在Hilbert空间中的有限秩逼近，并证明平方可积核给出紧算子；最后在完备空间中建立一致有界原理、开映射与有界逆定理及闭图判别。全章以$[-1,1]$上$\mathrm d\mu=\mathrm dz/2$与核$1+xz$的积分算子、$\ell^2$上的对角算子$(x_n/n)$、右移和累积积分$V$作贯穿例子；谱与展开留给第19章，方程可解性留给第20章。
 
-1. 章首第一段以投影、核积分与求导把函数变成函数进入，并与第16章把函数压成一个读数的泛函对照，确定本章的输入和输出都是函数。
+1. 章首第一段以投影、核积分与求导把函数变成函数进入，并与第17章把函数压成一个读数的泛函对照，确定本章的输入和输出都是函数。
 
-2. 第二段回用第10章的$[\ldots,f(x),\ldots]$，提出向量的线性变换是矩阵、函数的线性变换就是无限维矩阵，给出线性算子这一名称的直观来源。
+2. 第二段回用第11章的$[\ldots,f(x),\ldots]$，提出向量的线性变换是矩阵、函数的线性变换就是无限维矩阵，给出线性算子这一名称的直观来源。
 
 3. 第三段比较矩阵的按行求和与积分算子，写出式`eq:lop-matrix-integral`，说明核$k(x,y)$就是矩阵元素、$x$为行号、$y$为列号，并引出对应表。
 
@@ -3218,13 +3124,13 @@
 
 5. 第四段归纳有限维经验失效的三处：积分可能发散要写定义域，放大倍数可能无上界因而依赖范数，完备性开始起作用。
 
-6. 第五段说明前四节的路线：17.1规定输入输出并举例，17.2定义有界性与算子范数，17.3把同一函数放进不同空间看成算子，17.4比较算子列的两种收敛。
+6. 第五段说明前四节的路线：18.1规定输入输出并举例，18.2定义有界性与算子范数，18.3把同一函数放进不同空间看成算子，18.4比较算子列的两种收敛。
 
-7. 第六段说明后三节是矩阵其他结构的对应物：17.5的伴随对应共轭转置，17.6的紧算子对应低秩逼近，17.7在完备空间中建立三个基本定理。
+7. 第六段说明后三节是矩阵其他结构的对应物：18.5的伴随对应共轭转置，18.6的紧算子对应低秩逼近，18.7在完备空间中建立三个基本定理。
 
-8. 第七段划定范围：本章只建立算子本身的结构，$T-\lambda I$的稳定可逆、特征展开与奇异分解属于第18章，算子方程的可解性与稳定性属于第19章。
+8. 第七段划定范围：本章只建立算子本身的结构，$T-\lambda I$的稳定可逆、特征展开与奇异分解属于第19章，算子方程的可解性与稳定性属于第20章。
 
-### 17.1 算子的定义
+### 18.1 算子的定义
 
 正文：[01-operator-definition.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/01-operator-definition.tex)
 
@@ -3232,7 +3138,7 @@
 
 2. 指出三者都保持线性组合，差别在于对输入的要求：投影与积分处处有意义，求导只对部分函数有意义，这是矩阵不会遇到而算子必须首先处理的差别。
 
-#### 17.1.1 线性算子
+#### 18.1.1 线性算子
 
 1. 对比矩阵由形状确定输入输出空间、函数空间中作用规则先以公式出现，说明定义算子时必须把允许的输入集合与输出空间写进算子。
 
@@ -3244,15 +3150,15 @@
 
 5. 用$Tx=Tz\Leftrightarrow x-z\in\ker T$说明零空间刻画输出中看不见的输入差别，得出单射等价于$\ker T=\{0\}$，并提醒函数空间中要在等价类意义下理解。
 
-6. 指出秩—零化度公式没有对应物：方阵单射等价于满射，无限维中二者独立，以第17.5节的右移作预告。
+6. 指出秩—零化度公式没有对应物：方阵单射等价于满射，无限维中二者独立，以第18.5节的右移作预告。
 
 7. 区分定义在整个$X$上的算子与只定义在真子空间上的算子，以求导只能作用于可导函数为例。
 
 8. 说明两种情形要分开的原因：定义在真子空间上的算子是否有界取决于在该子空间上所配的范数。
 
-9. 指出取值空间为标量域时线性算子就是第16章的线性泛函，相当于只有一行的矩阵，因此本章结论包含泛函情形。
+9. 指出取值空间为标量域时线性算子就是第17章的线性泛函，相当于只有一行的矩阵，因此本章结论包含泛函情形。
 
-#### 17.1.2 常见算子
+#### 18.1.2 常见算子
 
 1. 说明下面的例子在全章反复出现，逐例写出输入、输出与作用规则，核对线性并指出它相当于什么矩阵，重点是“公式可写”与“算子已定义”的差距。
 
@@ -3260,7 +3166,7 @@
 
 1. 定义恒等算子并由定义核对线性，把它对应到单位矩阵，提醒复合时区分$I_X$与$I_Y$。
 
-2. 回用第12章闭子空间上最近点与正交条件，得到正交投影$P_M:H\to H$。
+2. 回用第13章闭子空间上最近点与正交条件，得到正交投影$P_M:H\to H$。
 
 3. 用“属于$M$且残差与$M$正交的元素唯一”验证$P_M$的线性，残差的线性组合单列为展示式。
 
@@ -3280,7 +3186,7 @@
 
 2. 用$[0,1]$上核$k\equiv1$说明$y^{-1/2}$可积而$y^{-1}$发散，开始说明“有意义”由核、测度和输入共同决定。
 
-3. 把测度换成$y\,\mathrm dy$使$y^{-1}$的积分变为$1$，由此说明积分公式本身不是算子，要核对绝对收敛、可测性与输出空间，并预告17.2.1.2在平方可积核下完成检查。
+3. 把测度换成$y\,\mathrm dy$使$y^{-1}$的积分变为$1$，由此说明积分公式本身不是算子，要核对绝对收敛、可测性与输出空间，并预告18.2.1.2在平方可积核下完成检查。
 
 4. 引入贯穿例子：$\mathrm d\mu=\mathrm dz/2$与核$1+xz$给出式`eq:lop-running-kernel`，输出总是一次函数，两个系数是输入的零阶与一阶矩。
 
@@ -3304,7 +3210,7 @@
 
 3. 归纳这些例子：恒等、投影与乘以有界函数定义在整个空间上，积分变换由核与测度保证定义，求导只能定义在部分函数上，由此转入范数的讨论。
 
-### 17.2 算子范数
+### 18.2 算子范数
 
 正文：[02-operator-norm.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/02-operator-norm.tex)
 
@@ -3312,7 +3218,7 @@
 
 2. 对比矩阵在紧的单位球上总取到最大放大倍数，算子的单位球不紧，放大倍数可能无穷，说明本节的路线。
 
-#### 17.2.1 算子的有界性
+#### 18.2.1 算子的有界性
 
 1. 固定赋范空间与线性算子，提出用与输入无关的常数$C$控制输出，使输入误差$\lVert e\rVert$对应输出误差不超过$C\lVert e\rVert$。
 
@@ -3320,7 +3226,7 @@
 
 3. 澄清“有界”指比值有统一上界而非像集有界，并按线性缩放说明只需在单位球上检查。
 
-4. 回用第3章的连续映射与Lipschitz映射，说明一般映射相差很远，而线性算子的情形由下面的定理统一。
+4. 回用第4章的连续映射与Lipschitz映射，说明一般映射相差很远，而线性算子的情形由下面的定理统一。
 
 5. 定理`thm:lop-bounded-continuous`：在$0$处连续、处处连续、Lipschitz与有界四条等价。
 
@@ -3332,7 +3238,7 @@
 
 9. 指出关键在缩放，并说明有限维中线性映射总有界，无限维中要由下面两例分别看失败与成立。
 
-##### 17.2.1.1 有界性依赖定义域范数
+##### 18.2.1.1 有界性依赖定义域范数
 
 1. 用差分矩阵看求导：步长$h=1/n$时每行只有两个非零元素$\pm1/h$，网格加细时元素按$1/h$增大。
 
@@ -3346,15 +3252,15 @@
 
 6. 指出只配一致范数的$C^1[0,1]$不完备，用$g_n=\sqrt{(x-1/2)^2+n^{-2}}$给出没有极限的柯西列。
 
-7. 说明第17.7节的定理要求Banach空间，配$\lVert\cdot\rVert_{C^1}$后定义域完备才能使用。
+7. 说明第18.7节的定理要求Banach空间，配$\lVert\cdot\rVert_{C^1}$后定义域完备才能使用。
 
-##### 17.2.1.2 积分算子的有界性
+##### 18.2.1.2 积分算子的有界性
 
 1. 先看矩阵：第$i$行与输入的内积由Cauchy--Schwarz控制。
 
 2. 对$i$求和得到Frobenius范数的估计，指出核的$L^2$范数相当于矩阵的Frobenius范数。
 
-3. 设定$\sigma$有限测度空间、输入输出$L^2$与$k\in L^2(\mu\otimes\nu)$，指明乘积测度和Tonelli、Fubini定理见第6章。
+3. 设定$\sigma$有限测度空间、输入输出$L^2$与$k\in L^2(\mu\otimes\nu)$，指明乘积测度和Tonelli、Fubini定理见第7章。
 
 4. 定理`thm:lop-hs-bounded`：积分几乎处处绝对收敛，$Tf$可测且属于$L^2$，并有式`eq:lop-hs-bound`。
 
@@ -3372,7 +3278,7 @@
 
 11. 用计数测度上的单位矩阵说明平方可积只是充分条件。
 
-#### 17.2.2 算子范数的定义
+#### 18.2.2 算子范数的定义
 
 1. 说明有界性只给出常数存在，取最小常数比较放大程度，对应矩阵的最大放大倍数。
 
@@ -3414,7 +3320,7 @@
 
 4. 用$\operatorname{diag}(1,2,3,\ldots)$说明并非每个无穷矩阵都给出有界算子。
 
-#### 17.2.3 算子范数的性质
+#### 18.2.3 算子范数的性质
 
 1. 定义算子的和、数乘与复合，把复合对应到矩阵乘法。
 
@@ -3444,9 +3350,9 @@
 
 5. 证明第三段由该估计得$T$有界且$T_n\to T$按算子范数收敛。
 
-6. 指出证明只用到$Y$的完备性，并给出绝对收敛算子级数收敛的用途，预告第18、19章的使用。
+6. 指出证明只用到$Y$的完备性，并给出绝对收敛算子级数收敛的用途，预告第19、20章的使用。
 
-### 17.3 包含映射
+### 18.3 包含映射
 
 正文：[03-inclusion-maps.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/03-inclusion-maps.tex)
 
@@ -3462,7 +3368,7 @@
 
 6. 用底为$[0,2/n]$的三角形函数算得比值$n$无界，而反方向成立，得只有单向连续嵌入。
 
-#### 17.3.1 Lᵖ空间的包含
+#### 18.3.1 Lᵖ空间的包含
 
 1. 直观说明有限测度上大指数范数控制小指数范数：大取值被更重惩罚，有限测度排除铺满无穷区域的情形。
 
@@ -3488,9 +3394,9 @@
 
 5. 图`fig:lop-lp-inclusion`：(a)$L^p[0,1]$范数随$p$上升与$\ell^p$范数随$p$下降；(b)尖峰与长尾两种失败。
 
-#### 17.3.2 改变测度后的范数比较
+#### 18.3.2 改变测度后的范数比较
 
-1. 设$\mathrm d\nu=h\,\mathrm d\mu$，回用第8章的密度。
+1. 设$\mathrm d\nu=h\,\mathrm d\mu$，回用第9章的密度。
 
 2. 按向量类比把密度解释为给分量换权重，提出能否用$L^p(\mu)$误差控制$L^p(\nu)$误差。
 
@@ -3516,7 +3422,7 @@
 
 5. 以$h=x$与$f_n=\sqrt n\,\mathbf 1_{(0,1/n)}$说明下界消失时反向控制不存在。
 
-### 17.4 算子列的收敛
+### 18.4 算子列的收敛
 
 正文：[04-operator-convergence.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/04-operator-convergence.tex)
 
@@ -3558,7 +3464,7 @@
 
 3. 取$f=1$说明输出函数在每一点都不收敛，强算子收敛与函数逐点收敛是不同概念。
 
-### 17.5 伴随算子
+### 18.5 伴随算子
 
 正文：[05-adjoint-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/05-adjoint-operators.tex)
 
@@ -3568,7 +3474,7 @@
 
 3. 设定Hilbert空间、有界算子及内积对第一个变量共轭线性的约定。
 
-#### 17.5.1 伴随的定义
+#### 18.5.1 伴随的定义
 
 1. 固定$v$，由读数有界与Riesz表示得到唯一的$w$。
 
@@ -3606,7 +3512,7 @@
 
 3. 指出无限维中单射不等于满射，并用零算子说明伴随可以连左逆都不是。
 
-#### 17.5.2 像与零空间的正交关系
+#### 18.5.2 像与零空间的正交关系
 
 1. 由定义式把输出方向与一切$Tx$正交翻译成$T^*v=0$。
 
@@ -3636,9 +3542,9 @@
 
 5. 像中函数都连续，阶跃函数不在其中，所以$\operatorname{Ran}V\neq L^2(0,1)$。
 
-6. 总结$v\perp\ker T^*$只保证$v$在像的闭包中，像闭时才等价于可解，预告第19章。
+6. 总结$v\perp\ker T^*$只保证$v$在像的闭包中，像闭时才等价于可解，预告第20章。
 
-#### 17.5.3 自伴算子
+#### 18.5.3 自伴算子
 
 1. 输入输出同空间时可比较$T$与$T^*$，由实对称与Hermite矩阵引入。
 
@@ -3666,7 +3572,7 @@
 
 7. 图`fig:lop-kernel-adjoint`：六等分方格画出$V$的下三角矩阵与$V^*$的上三角矩阵，虚线为连续极限下的边界。
 
-#### 17.5.4 正算子
+#### 18.5.4 正算子
 
 1. 自伴只保证二次型为实数，由$\langle x,T^*Tx\rangle=\lVert Tx\rVert^2$引出对应矩阵半正定的条件。
 
@@ -3698,7 +3604,7 @@
 
 3. 核$xz$有负值却给出正算子，说明正性是全部输入的二次型条件。
 
-### 17.6 紧算子
+### 18.6 紧算子
 
 正文：[06-compact-operators.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/06-compact-operators.tex)
 
@@ -3706,9 +3612,9 @@
 
 2. 说明本节要求有界输入列的输出有收敛子列，路线是有限秩与恒等的比较、有限秩逼近、积分算子。
 
-#### 17.6.1 紧算子的定义
+#### 18.6.1 紧算子的定义
 
-1. 回用第1、2章的相对紧与全有界判据。
+1. 回用第1、3章的相对紧与全有界判据。
 
 2. 定义有限秩算子并对应低秩矩阵。
 
@@ -3742,7 +3648,7 @@
 
 7. 指出一般有界算子第二步不成立，以恒等算子说明。
 
-#### 17.6.2 Hilbert空间中的有限秩逼近
+#### 18.6.2 Hilbert空间中的有限秩逼近
 
 1. 提出两个方向：有限秩极限是否紧，紧算子能否被有限秩逼近，分别在Banach取值与Hilbert空间中处理。
 
@@ -3780,7 +3686,7 @@
 
 8. 说明Enflo的反例存在但构造很长，读者可查专著，所以本定理不能无条件推广。
 
-#### 17.6.3 积分算子的紧性
+#### 18.6.3 积分算子的紧性
 
 1. 沿用平方可积核设定，由式`eq:lop-hs-norm`得式`eq:lop-kernel-error`，把问题化为在$L^2$中逼近核。
 
@@ -3816,7 +3722,7 @@
 
 1. 区分核的$L^2$误差与算子的最坏输出误差，提出在贯穿例子上算出两者。
 
-2. 取$n$等分格的格内平均核，得$k_n=1+\bar x\bar z$，指出它就是第17.1.2小节的矩阵，图(a)与开头的矩阵相同。
+2. 取$n$等分格的格内平均核，得$k_n=1+\bar x\bar z$，指出它就是第18.1.2小节的矩阵，图(a)与开头的矩阵相同。
 
 3. 写$x=\bar x+u$、$z=\bar z+v$，方差$s=1/(3n^2)$，三项两两不相关。
 
@@ -3832,9 +3738,9 @@
 
 9. 图`fig:lop-rectangle-kernel`：(a)$4\times4$格内平均核；(b)双对数坐标下两种误差随$n$约按$1/n$下降。
 
-10. 说明分片常数逼近不是最经济的，但对任意平方可积核可行，最经济的近似留给第18章。
+10. 说明分片常数逼近不是最经济的，但对任意平方可积核可行，最经济的近似留给第19章。
 
-### 17.7 完备空间中的基本算子定理
+### 18.7 完备空间中的基本算子定理
 
 正文：[07-fundamental-theorems.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/07-fundamental-theorems.tex)
 
@@ -3844,9 +3750,9 @@
 
 3. 说明每个结论要核对定义域、取值空间的完备性和算子是否定义在全空间，并区分几种“好”的性质。
 
-#### 17.7.1 一致有界原理
+#### 18.7.1 一致有界原理
 
-1. 把第16章的泛函族结论推广到算子族。
+1. 把第17章的泛函族结论推广到算子族。
 
 2. 定理`thm:lop-uniform-boundedness`：逐输入有界推出式`eq:lop-uniform-boundedness`。
 
@@ -3862,9 +3768,9 @@
 
 ###### paragraph：强收敛极限的有界性
 
-1. 强收敛的算子列在Banach空间上有统一范数上界，极限$T$有界，回答第17.4节留下的问题。
+1. 强收敛的算子列在Banach空间上有统一范数上界，极限$T$有界，回答第18.4节留下的问题。
 
-#### 17.7.2 开映射定理
+#### 18.7.2 开映射定理
 
 1. 把恢复输入的要求拆成存在、唯一、稳定，方阵可逆同时满足，无限维中分离。
 
@@ -3910,7 +3816,7 @@
 
 2. 由有界逆定理得范数等价，并解释$C[0,1]$上$\lVert\cdot\rVert_1$不完备故不矛盾。
 
-#### 17.7.3 闭图判别
+#### 18.7.3 闭图判别
 
 1. 提出只检验极限相容的较弱条件，用式`eq:lop-graph`写出图并定义其闭性。
 
@@ -3940,11 +3846,11 @@
 
 1. 由式`eq:lop-graph-norm`定义图范数，闭算子在图范数下定义域是Banach空间且算子有界。
 
-2. 求导的图范数正是$C^1$范数，兑现第17.2.1.1的说法。
+2. 求导的图范数正是$C^1$范数，兑现第18.2.1.1的说法。
 
 3. 总结使用基本定理前须确认定义域完备，并指出Sobolev范数沿用同样思想。
 
-### 17.8 本章小结
+### 18.8 本章小结
 
 正文：[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/08-linear-operators/08-summary.tex)
 
@@ -3958,13 +3864,13 @@
 
 5. 总结紧算子相当于被低秩矩阵统一逼近的算子，平方可积核给出紧算子，核误差控制算子误差。
 
-6. 总结完备性把弱信息升级为统一控制的三个定理及定义域完备的前提，并预告第18、19章。
+6. 总结完备性把弱信息升级为统一控制的三个定理及定义域完备的前提，并预告第19、20章。
 
-## 第18章 算子谱
+## 第19章 算子谱
 
-正文入口：[09-operator-spectra.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra.tex)，章内依次输入[01-spectrum.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/01-spectrum.tex)、[02-compact-nonzero-spectrum.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/02-compact-nonzero-spectrum.tex)、[03-compact-self-adjoint.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/03-compact-self-adjoint.tex)、[04-singular-decomposition.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/04-singular-decomposition.tex)、[05-integral-spectral-expansion.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/05-integral-spectral-expansion.tex)、[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/06-summary.tex)。
+正文入口：[08-operator-spectra.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra.tex)，章内依次输入[01-spectrum.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/01-spectrum.tex)、[02-compact-nonzero-spectrum.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/02-compact-nonzero-spectrum.tex)、[03-compact-self-adjoint.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/03-compact-self-adjoint.tex)、[04-singular-decomposition.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/04-singular-decomposition.tex)、[05-integral-spectral-expansion.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/05-integral-spectral-expansion.tex)、[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/06-summary.tex)。
 
-章职责与主线：本章沿用第10章“函数是无限维向量”的类比，把算子看成无限维矩阵，把矩阵特征值的问题推广为算子谱。从$T-\lambda I$能否在整个空间上稳定求逆定义谱，并说明无限维比矩阵多出连续谱与剩余谱：乘法算子是对角元铺满区间的“连续对角矩阵”，右移算子的谱充满圆盘而有限截断只有特征值$0$。随后逐步加入紧性、自伴性，得到离散特征值、正交特征方向与展开式；一般紧算子借$T^*T$得到奇异分解；最后把这些展开写成平方可积核的展开，以Frobenius范数与谱范数的对应区分核的$L^2$误差与算子范数误差。工具来自第17章，方程的可解条件留到第19章。
+章职责与主线：本章沿用第11章“函数是无限维向量”的类比，把算子看成无限维矩阵，把矩阵特征值的问题推广为算子谱。从$T-\lambda I$能否在整个空间上稳定求逆定义谱，并说明无限维比矩阵多出连续谱与剩余谱：乘法算子是对角元铺满区间的“连续对角矩阵”，右移算子的谱充满圆盘而有限截断只有特征值$0$。随后逐步加入紧性、自伴性，得到离散特征值、正交特征方向与展开式；一般紧算子借$T^*T$得到奇异分解；最后把这些展开写成平方可积核的展开，以Frobenius范数与谱范数的对应区分核的$L^2$误差与算子范数误差。工具来自第18章，方程的可解条件留到第20章。
 
 1. 章首第一段接续函数是无限维向量的类比，把线性算子读作无限维矩阵，提出算子能否沿某些方向简单伸缩的问题。
 
@@ -3974,13 +3880,13 @@
 
 4. 第三段指出类比最需要当心之处：乘以$x$的算子是连续对角矩阵却没有特征函数，谱中多出连续谱和剩余谱。
 
-5. 第四段说明路线：18.1定义一般有界算子的谱，18.2加入紧性，18.3再加入自伴性。
+5. 第四段说明路线：19.1定义一般有界算子的谱，19.2加入紧性，19.3再加入自伴性。
 
-6. 第五段说明自伴性的局限，18.4建立奇异分解，18.5回到平方可积核并比较两种误差。
+6. 第五段说明自伴性的局限，19.4建立奇异分解，19.5回到平方可积核并比较两种误差。
 
-7. 第六段说明所用工具来自第17章，并划定边界：稳定恢复问题留到第19章。
+7. 第六段说明所用工具来自第18章，并划定边界：稳定恢复问题留到第20章。
 
-### 18.1 谱
+### 19.1 谱
 
 正文：[01-spectrum.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/01-spectrum.tex)
 
@@ -3994,13 +3900,13 @@
 
 5. 以旋转矩阵说明复数域的必要性，给出实空间的复化$T_{\mathbb C}$及Hilbert情形的复化范数与内积，规定实算子的谱指复化算子的谱。
 
-#### 18.1.1 谱与预解集
+#### 19.1.1 谱与预解集
 
 1. 把参数$\lambda$的“好”解释为$(T-\lambda I)u=g$对每个右端存在、唯一且稳定地可解，即在整个空间上有有界逆。
 
 2. 定义预解集、预解算子（式`eq:ospec-resolvent`）、谱、特征值与特征向量。
 
-3. 由第17章的有界逆定理说明“逆有界”不是额外限制，写出它是强调整个空间上的稳定反解。
+3. 由第18章的有界逆定理说明“逆有界”不是额外限制，写出它是强调整个空间上的稳定反解。
 
 4. 把$\lVert R_\lambda\rVert$解释为误差放大倍数，在$\operatorname{diag}(1,3)$上算出$\lVert R_\lambda\rVert=1/\operatorname{dist}(\lambda,\{1,3\})$，取$\lambda=1.1$得放大倍数$10$。
 
@@ -4008,13 +3914,13 @@
 
 1. 以一元几何级数类比，引出算子的反解工具；给出小扰动可逆引理（式`eq:ospec-neumann`），证明用复合范数估计、算子空间的完备性和部分和相乘抵消。
 
-2. 说明几何级数的截断误差留到第19章，这里只用来确定谱的位置；给出定理：谱是有界闭集且含于半径$\lVert T\rVert$的闭圆盘（式`eq:ospec-spectrum-disk`），预解点周围半径$1/\lVert R_{\lambda_0}\rVert$的开圆盘不含谱点，证明分别提出因子$-\lambda$与$T-\lambda_0I$后用引理。
+2. 说明几何级数的截断误差留到第20章，这里只用来确定谱的位置；给出定理：谱是有界闭集且含于半径$\lVert T\rVert$的闭圆盘（式`eq:ospec-spectrum-disk`），预解点周围半径$1/\lVert R_{\lambda_0}\rVert$的开圆盘不含谱点，证明分别提出因子$-\lambda$与$T-\lambda_0I$后用引理。
 
 3. 把定理后一半读成放大倍数的下界（式`eq:ospec-resolvent-lower`），它是矩阵例子的一般形式。
 
 4. 说明谱非空的结论与证明机制：谱若空，$R_\lambda$是有界的整函数并趋于零，由Liouville定理矛盾；细节不证，实空间不复化时结论失败。
 
-#### 18.1.2 谱点与特征值
+#### 19.1.2 谱点与特征值
 
 1. 说明无限维中$T-\lambda I$可以用不同方式失去可逆性，谱相应地分成几部分。
 
@@ -4086,7 +3992,7 @@
 
 4. 总结一般有界算子的谱不能理解为特征值的集合，引出紧性条件。
 
-### 18.2 紧算子的非零谱
+### 19.2 紧算子的非零谱
 
 正文：[02-compact-nonzero-spectrum.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/02-compact-nonzero-spectrum.tex)
 
@@ -4134,7 +4040,7 @@
 
 2. 由$Vf=\lambda f$推出$f$连续可导且满足$\lambda f^\prime=f$、$f(0)=0$，只有零解。
 
-3. 由$Vf=0$说明$f$在每个区间上积分为零，由区间示性函数稠密（第15章）得$f=0$。
+3. 由$Vf=0$说明$f$在每个区间上积分为零，由区间示性函数稠密（第16章）得$f=0$。
 
 4. 结合定理得$\sigma(V)=\{0\}$而$V$没有特征向量，并由$\ker V^*=\{0\}$得$0$属于连续谱。
 
@@ -4150,7 +4056,7 @@
 
 4. 用两个紧算子划出边界：紧性使非零谱离散，却不保证特征向量完备或正交，引出自伴条件。
 
-### 18.3 紧自伴算子的谱分解
+### 19.3 紧自伴算子的谱分解
 
 正文：[03-compact-self-adjoint.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/03-compact-self-adjoint.tex)
 
@@ -4216,9 +4122,9 @@
 
 3. 图`fig:ospec-spectral-stretch`展示对角算子的系数缩放与系数平面上单位圆变成翻折的椭圆。
 
-4. 说明级数按Hilbert范数收敛，不等于逐点或一致收敛，引出第18.5节。
+4. 说明级数按Hilbert范数收敛，不等于逐点或一致收敛，引出第19.5节。
 
-### 18.4 紧算子的奇异分解
+### 19.4 紧算子的奇异分解
 
 正文：[04-singular-decomposition.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/04-singular-decomposition.tex)
 
@@ -4270,13 +4176,13 @@
 
 6. 对比对角算子，其坐标截断就是截断奇异分解。
 
-7. 说明小奇异值利于正向逼近而不利于反向求解，引出第19章。
+7. 说明小奇异值利于正向逼近而不利于反向求解，引出第20章。
 
-### 18.5 积分算子的谱展开
+### 19.5 积分算子的谱展开
 
 正文：[05-integral-spectral-expansion.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/05-integral-spectral-expansion.tex)
 
-1. 回顾第17章平方可积核的有界紧性、伴随核与核误差控制算子误差。
+1. 回顾第18章平方可积核的有界紧性、伴随核与核误差控制算子误差。
 
 2. 用矩阵分解的两种读法说明算子展开与核展开收敛意义不同，这是本节的主要问题。
 
@@ -4286,7 +4192,7 @@
 
 5. 给出并证明核由算子唯一确定：矩形示性函数稠密。
 
-#### 18.5.1 自伴积分算子的特征展开
+#### 19.5.1 自伴积分算子的特征展开
 
 1. 设定共轭对称核，类比矩阵的共轭对称，由定理得特征函数与特征值。
 
@@ -4304,9 +4210,9 @@
 
 2. 用$k^\prime=1+xz-10\cdot\mathbf 1_{\{x=z\}}$说明核只是几乎处处的等价类，对角线取值无意义。
 
-3. 说明逐点或一致收敛需要连续性与正性等附加条件，属于第23章的Mercer定理。
+3. 说明逐点或一致收敛需要连续性与正性等附加条件，属于第24章的Mercer定理。
 
-#### 18.5.2 非自伴积分算子的特征展开
+#### 19.5.2 非自伴积分算子的特征展开
 
 1. 说明一般非自伴紧算子可能没有特征向量，预告先讨论正规算子再改用奇异分解。
 
@@ -4346,7 +4252,7 @@
 
 8. 图`fig:ospec-kernel-truncation`展示$x=\frac12$处部分和与原核的比较，以及两种误差的双对数曲线。
 
-### 18.6 本章小结
+### 19.6 本章小结
 
 正文：[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/09-operator-spectra/06-summary.tex)
 
@@ -4360,23 +4266,23 @@
 
 5. 总结核的特征函数与奇异函数展开、Frobenius范数对应、两种误差与收敛意义。
 
-6. 指出小奇异值带来的反向困难，方程的可解性与稳定性留到第19章。
+6. 指出小奇异值带来的反向困难，方程的可解性与稳定性留到第20章。
 
-## 第19章 线性算子方程
+## 第20章 线性算子方程
 
-正文入口：[10-linear-operator-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations.tex)，章内依次输入[01-first-kind-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/01-first-kind-equations.tex)、[02-second-kind-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/02-second-kind-equations.tex)、[03-stability.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/03-stability.tex)、[04-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/04-summary.tex)。
+正文入口：[09-linear-operator-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations.tex)，章内依次输入[01-first-kind-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/01-first-kind-equations.tex)、[02-second-kind-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/02-second-kind-equations.tex)、[03-stability.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/03-stability.tex)、[04-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/04-summary.tex)。
 
-章职责与主线：本章沿用第10章“函数是无限维向量”的类比，把积分算子看成无限大矩阵，把算子方程看成线性方程组$\bm A\bm x=\bm b$，在Hilbert空间中回答存在、唯一与误差放大三个问题，并逐处说明类比在哪里失效。第一类方程$Kf=g$的存在与唯一由像与零空间决定，奇异系统把它们写成正交条件与Picard条件，像可以不闭；第二类方程$(I-\lambda K)u=f$因恒等项恢复有限维局面，小参数下用Neumann级数构造逆，一般参数下由Fredholm择一给出有限个相容条件；最后固定范数讨论适定性，区分离散矩阵的病态与无限维的不适定，并比较两类方程的敏感性。贯穿例子是离散累积积分$\bm A_n$、$L^2([-1,1],\mathrm dz/2)$上核为$1+xz$的秩二算子$T$与$L^2(0,1)$上的累积积分$V$，正则化参数选择需另行指定误差模型与准则，离散后的一般优化求解回用卷五。
+章职责与主线：本章沿用第11章“函数是无限维向量”的类比，把积分算子看成无限大矩阵，把算子方程看成线性方程组$\bm A\bm x=\bm b$，在Hilbert空间中回答存在、唯一与误差放大三个问题，并逐处说明类比在哪里失效。第一类方程$Kf=g$的存在与唯一由像与零空间决定，奇异系统把它们写成正交条件与Picard条件，像可以不闭；第二类方程$(I-\lambda K)u=f$因恒等项恢复有限维局面，小参数下用Neumann级数构造逆，一般参数下由Fredholm择一给出有限个相容条件；最后固定范数讨论适定性，区分离散矩阵的病态与无限维的不适定，并比较两类方程的敏感性。贯穿例子是离散累积积分$\bm A_n$、$L^2([-1,1],\mathrm dz/2)$上核为$1+xz$的秩二算子$T$与$L^2(0,1)$上的累积积分$V$，正则化参数选择需另行指定误差模型与准则，离散后的一般优化求解回用卷五。
 
-1. 章首第一段回顾第10章的类比，指出积分算子相当于行列下标连续变化的无限大矩阵，给定输出求输入就是解线性方程组，本章把前几章正向使用的算子反过来。
+1. 章首第一段回顾第11章的类比，指出积分算子相当于行列下标连续变化的无限大矩阵，给定输出求输入就是解线性方程组，本章把前几章正向使用的算子反过来。
 
 2. 第二段列出方程组的三个基本问题及卷二的回答，再用三条并列项说明无限维的新现象：像可以不闭、奇异值可趋于零使误差放大无界、恒等项使这两个现象消失。
 
-3. 第三段说明三节分工：19.1处理对应一般方程组的第一类方程，19.2说明恒等项为何恢复有限维局面，19.3单独讨论误差放大并区分病态与不适定。
+3. 第三段说明三节分工：20.1处理对应一般方程组的第一类方程，20.2说明恒等项为何恢复有限维局面，20.3单独讨论误差放大并区分病态与不适定。
 
 4. 第四段交代三个贯穿例子，并划定范围：本章只回答何时可解与解怎样依赖数据，求解方法的设计还需指定误差模型与正则化准则。
 
-### 19.1 第一类算子方程
+### 20.1 第一类算子方程
 
 正文：[01-first-kind-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/01-first-kind-equations.tex)
 
@@ -4414,7 +4320,7 @@
 
 ###### paragraph：奇异系统下的系数关系
 
-1. 由矩阵奇异值分解把方程组化成标量方程$\sigma_jz_j=y_j$进入，回顾第18章紧算子的奇异系统（式`eq:opeq-svd`）。
+1. 由矩阵奇异值分解把方程组化成标量方程$\sigma_jz_j=y_j$进入，回顾第19章紧算子的奇异系统（式`eq:opeq-svd`）。
 
 2. 列出$(v_j)$与$(u_j)$的闭张成及$\overline{\operatorname{Ran}K}=(\ker K^*)^\perp$，由图把这些子空间排在一起。
 
@@ -4458,7 +4364,7 @@
 
 4. 总结正交条件对$V$不提供信息，Picard条件才要求边界值与导数，奇异值衰减越快要求数据越光滑，引向稳定性一节。
 
-### 19.2 第二类算子方程
+### 20.2 第二类算子方程
 
 正文：[02-second-kind-equations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/02-second-kind-equations.tex)
 
@@ -4480,9 +4386,9 @@
 
 7. 比较两类方程困难的来源，并预告下面两小节分别处理$\lambda$足够小与$\lambda$任意。
 
-#### 19.2.1 Neumann级数
+#### 20.2.1 Neumann级数
 
-1. 由标量几何级数类比引入，并说明这里需要的是余项，而第18章只用该级数确定谱的位置。
+1. 由标量几何级数类比引入，并说明这里需要的是余项，而第19章只用该级数确定谱的位置。
 
 2. 陈述Neumann级数定理（`thm:opeq-neumann`、式`eq:opeq-neumann`、`eq:opeq-neumann-remainder`）。
 
@@ -4514,7 +4420,7 @@
 
 3. 取$f=1$得$u=e^{\lambda x}$，在$\lambda=10$时核对，与$V$的谱只有$\{0\}$相符，并引出需要紧性的一般情形。
 
-#### 19.2.2 Fredholm可解条件
+#### 20.2.2 Fredholm可解条件
 
 1. 按$\lambda=0$与$\lambda\neq0$分情形，说明齐次方程有非零解当且仅当$1/\lambda$是特征值。
 
@@ -4576,9 +4482,9 @@
 
 13. 总结紧性的作用是化到有限维，并指出定理不给迭代格式。
 
-14. 由第三条重新得到紧算子的非零谱点都是特征值，这是一条不依赖第18章的论证路线。
+14. 由第三条重新得到紧算子的非零谱点都是特征值，这是一条不依赖第19章的论证路线。
 
-### 19.3 算子方程的稳定性
+### 20.3 算子方程的稳定性
 
 正文：[03-stability.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/03-stability.tex)
 
@@ -4662,7 +4568,7 @@
 
 3. 用对角算子的截断说明第一类方程不能用同样论证，恒等项提供了可逆主部。
 
-### 19.4 本章小结
+### 20.4 本章小结
 
 正文：[04-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/10-linear-operator-equations/04-summary.tex)
 
@@ -4678,37 +4584,37 @@
 
 6. 第五段划定范围，说明正则化参数选择还需误差模型与准则、离散后的一般优化求解回用卷五，并引向用有限个简单函数逼近目标函数的下一章。
 
-## 第20章 函数逼近
+## 第21章 函数逼近
 
-正文入口：[11-function-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation.tex)，章内依次输入[01-integrable-function-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/01-integrable-function-approximation.tex)、[02-approximation-error.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/02-approximation-error.tex)、[03-fixed-subspaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/03-fixed-subspaces.tex)、[04-best-n-term.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/04-best-n-term.tex)、[05-adaptive-piecewise.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/05-adaptive-piecewise.tex)、[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/06-summary.tex)。
+正文入口：[10-function-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation.tex)，章内依次输入[01-integrable-function-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/01-integrable-function-approximation.tex)、[02-approximation-error.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/02-approximation-error.tex)、[03-fixed-subspaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/03-fixed-subspaces.tex)、[04-best-n-term.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/04-best-n-term.tex)、[05-adaptive-piecewise.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/05-adaptive-piecewise.tex)、[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/06-summary.tex)。
 
-章职责与主线：本章沿用第10章“函数是无限维向量”的类比，把函数逼近看成向量向低维替身的投影，沿“能否逼近—误差多大—怎样选择候选集合”展开。先在$L^p$中用简单、连续、光滑函数逼近可积函数，并核对测度、指数与$L^\infty$的失效；再以点到候选集合的距离定义最佳误差，比较尺子与候选集合对最近点的影响，并用Fourier截断计算丢掉坐标的代价和混叠；最后比较固定子空间、最佳$N$项与自适应分段三种替身。贯穿例子为折线$f_*(x)=\lvert x-\frac12\rvert$、$\sqrt x$与在$3/4$处跳跃的阶梯函数，正则性的系统刻画交给第21—23章。
+章职责与主线：本章沿用第11章“函数是无限维向量”的类比，把函数逼近看成向量向低维替身的投影，沿“能否逼近—误差多大—怎样选择候选集合”展开。先在$L^p$中用简单、连续、光滑函数逼近可积函数，并核对测度、指数与$L^\infty$的失效；再以点到候选集合的距离定义最佳误差，比较尺子与候选集合对最近点的影响，并用Fourier截断计算丢掉坐标的代价和混叠；最后比较固定子空间、最佳$N$项与自适应分段三种替身。贯穿例子为折线$f_*(x)=\lvert x-\frac12\rvert$、$\sqrt x$与在$3/4$处跳跃的阶梯函数，正则性的系统刻画交给第22—24章。
 
-1. 章首第一段从第10章的长向量类比和计算机只能存放有限个数出发，提出选低维替身及其距离的问题。
+1. 章首第一段从第11章的长向量类比和计算机只能存放有限个数出发，提出选低维替身及其距离的问题。
 
 2. 第二段用$\mathbb R^3$中向量$(3,4,1)$到$xy$平面的垂足算出误差$1$，说明函数逼近做的是同一件事，只是平面换成函数子空间。
 
 3. 第三段列出目标、尺子、候选集合三要素，由此提出能否趋零、给定预算的最小误差、选哪种候选集合三个问题。
 
-4. 第四段说明20.1回答定性问题，20.2加入预算并用Fourier截断计算丢掉坐标的代价。
+4. 第四段说明21.1回答定性问题，21.2加入预算并用Fourier截断计算丢掉坐标的代价。
 
 5. 第五段说明后三节分别对应事先固定投影平面、固定坐标轴但挑选坐标、连坐标轴也按目标调整，并交代三个贯穿例子。
 
 6. 第六段指出有限维直觉的两处修正：单位球不紧使函数类没有共同速率，范数不等价使结论随尺子改变。
 
-7. 第七段划定范围：正则性刻画分别由第21、22、23章承担，带误差数据的拟合留待机器学习笔记的回归内容讨论。
+7. 第七段划定范围：正则性刻画分别由第22、23、24章承担，带误差数据的拟合留待机器学习笔记的回归内容讨论。
 
-### 20.1 可积函数的逼近
+### 21.1 可积函数的逼近
 
 正文：[01-integrable-function-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/01-integrable-function-approximation.tex)
 
 1. 以有理向量在$\mathbb R^n$中稠密作对照，提出不规则的可积函数能否被结构简单的函数接近。
 
-2. 用第1、2章的稠密性与距离判据表述问题，交代依次使用简单、连续、光滑函数并核对测度、指数与范数。
+2. 用第1、3章的稠密性与距离判据表述问题，交代依次使用简单、连续、光滑函数并核对测度、指数与范数。
 
-#### 20.1.1 简单函数逼近
+#### 21.1.1 简单函数逼近
 
-1. 写出简单函数$\sum c_i\mathbf 1_{A_i}$，类比为分量舍入到有限档位的向量，提出第5章的分层在$L^p$范数下是否收敛。
+1. 写出简单函数$\sum c_i\mathbf 1_{A_i}$，类比为分量舍入到有限档位的向量，提出第6章的分层在$L^p$范数下是否收敛。
 
 ###### paragraph：截断与取值分层
 
@@ -4762,13 +4668,13 @@
 
 3. 解释两结论不矛盾：水平集有不可数多种，有理矩形按测度逼近集合不能控制本质上确界。
 
-#### 20.1.2 光滑函数逼近
+#### 21.1.2 光滑函数在$L^p$中的稠密性
 
-1. 说明需要先对连续或光滑函数推导，交代开紧逼近、平移连续、卷积磨光三步。
+1. 承接第8章的局部积分逼近，提出在整个欧氏开集上控制$L^p$误差，同时要求近似函数光滑且有紧支撑。
 
 ###### paragraph：紧支撑连续函数
 
-1. 回用第7章的Lebesgue正则性，取$K\subseteq A\subseteq U$，提出用连续斜坡磨掉示性函数的棱角。
+1. 回用第8章的Lebesgue正则性，取$K\subseteq A\subseteq U$，提出用连续斜坡磨掉示性函数的棱角。
 
 2. 陈述定理`thm:fapprox-cc-dense`。
 
@@ -4782,57 +4688,39 @@
 
 ###### paragraph：平移的$L^p$连续性
 
-1. 说明磨光是平移的平均，把平移比作下标错位，并由平移不变性提出$L^p$连续性问题。
+1. 说明磨光是小平移的平均，记平移为$\tau_h$，核对平移不改变范数。
 
-2. 陈述定理`thm:fapprox-translation`。
+2. 陈述定理`thm:fapprox-translation`，回用第8章已证的$L^1$情形。
 
-3. 证明先对$C_c$函数用一致连续估计。
-
-4. 证明再由稠密性和三角不等式推广到一般$f$。
-
-5. 用$\mathbf 1_{[0,1/2]}$说明$p=\infty$时平移误差恒为$1$。
+3. 先对$g\in C_c$用一致有界性控制差值的$p$次方，以$L^1$误差推出$L^p$误差趋零。再由$C_c$稠密性与三角不等式推广到一般$f$。
 
 ###### paragraph：磨光的$L^p$收敛
 
-1. 回顾第7章磨光核，把磨光解释为加权滑动平均。
+1. 回用第8章的磨光核和平移误差的平均估计，陈述定理`thm:fapprox-mollifier`及式`eq:fapprox-mollifier-error`。
 
-2. 陈述定理`thm:fapprox-mollifier`（式`eq:fapprox-mollifier-error`）。
+2. 先用Jensen不等式把误差的$p$次方移进平均，再由Tonelli定理和有限半径内的平移误差上界得到全空间收敛。
 
-3. 证明用$\int\rho_\varepsilon=1$把$f(x)$写进平均。
+###### paragraph：紧支撑光滑函数
 
-4. 证明由Hölder不等式把$p$次方移进积分。
+1. 先用$g\in C_c(\Omega)$将全域误差控制在容许量的一半，再作零延拓。
 
-5. 证明由Tonelli定理得平移误差的加权平均，取上确界。
-
-6. 对$\mathbf 1_{[0,1/2]}$算出$\lVert f_\varepsilon-f\rVert_p^p=4\varepsilon\int_0^1T^p$。
-
-7. 由此读出$L^p$误差按$\varepsilon^{1/p}$下降，$p=\infty$时误差保持$1/2$，并引出图`fig:fapprox-mollifier-norms`。
-
-8. 图`fig:fapprox-mollifier-norms`展示跳跃函数的磨光曲线和三种范数误差随$\varepsilon$的变化。
-
-###### paragraph：光滑紧支撑函数与局部逼近
-
-1. 先取$g\in C_c(\Omega)$逼近$f$并延拓为零。
-
-2. 由卷积支撑和定理`thm:fapprox-mollifier`得$C_c^\infty(\Omega)$在$L^p(\Omega)$中稠密。
-
-3. 对局部可积函数在紧集的闭邻域上截断。
-
-4. 说明在紧集上磨光不受截断影响，得局部收敛，代价是只在远离边界的紧集上成立。
+2. 把磨光半径取到小于支撑到边界的距离，保住紧支撑；由磨光收敛控制另一半误差，得到$C_c^\infty(\Omega)$在$L^p(\Omega)$中的稠密性。
 
 ###### paragraph：$L^\infty$中的失效
 
-1. 对$\mathbf 1_{(0,1/2]}$，由几乎处处不等式与连续性在$x=1/2$处夹出$r\geq1/2$。
+1. 用跳跃函数比较三种磨光误差，计算有限$p$时的误差阶$\varepsilon^{1/p}$，并由跳点两侧的误差得到$L^\infty$误差恒为$1/2$。图`fig:fapprox-mollifier-norms`展示磨光曲线和三种范数下的误差。
 
-2. 总结本节结论都是定性的，要比较效率须固定参数个数。
+2. 对任意实值连续近似$g$，用跳跃两侧几乎处处成立的不等式和连续性，推出本质上确界误差至少为跳跃高度的一半。
 
-### 20.2 逼近误差
+3. 从误差可任意小过渡到下一节的表示预算与最佳误差。
+
+### 21.2 逼近误差
 
 正文：[02-approximation-error.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/02-approximation-error.tex)
 
 1. 回到投影图景，说明本节依次定义最佳误差、比较候选集合与尺子、计算Fourier截断。
 
-#### 20.2.1 目标、误差与表示预算
+#### 21.2.1 目标、误差与表示预算
 
 1. 规定目标$f$与预算$N$下的候选集合$\mathcal A_N$，列举维数、项数、段数三种预算。
 
@@ -4862,13 +4750,13 @@
 
 4. 给出反向论证，覆盖数描述用$N$个固定函数逼近函数类的最坏误差。
 
-#### 20.2.2 固定空间中的最佳逼近
+#### 21.2.2 固定空间中的最佳逼近
 
 1. 提出有限维子空间中下确界能否取到。
 
 2. 陈述定理`thm:fapprox-existence`并用有限维闭球的紧性证明。
 
-3. 指出证明依赖有限维，无限维要靠第12章的完备性与平行四边形恒等式。
+3. 指出证明依赖有限维，无限维要靠第13章的完备性与平行四边形恒等式。
 
 4. 用$\mathbb R^2$最大值范数与直线的例子说明最近点可以不唯一。
 
@@ -4878,7 +4766,7 @@
 
 ###### paragraph：Hilbert空间中的正交投影
 
-1. 回用第12章的正交投影，写出勾股关系（式`eq:fapprox-pythagoras`）与投影公式，指出线性性。
+1. 回用第13章的正交投影，写出勾股关系（式`eq:fapprox-pythagoras`）与投影公式，指出线性性。
 
 2. 例子把$x^2$投影到一次函数，算出$P_Vf=x-1/6$与误差平方$1/180$。
 
@@ -4890,9 +4778,9 @@
 
 3. 用$x$、$-x^2$及其和说明一致逼近的最佳选择不是线性的。
 
-#### 20.2.3 正交展开的截断误差
+#### 21.2.3 正交展开的截断误差
 
-1. 把Fourier系数看作坐标，固定周期$1$的基与系数，由第14章和变量代换得到Parseval等式。
+1. 把Fourier系数看作坐标，固定周期$1$的基与系数，由第15章和变量代换得到Parseval等式。
 
 ###### paragraph：平方误差与保留维数
 
@@ -4932,9 +4820,9 @@
 
 7. 分别解释截断误差与离散误差，说明二者应分别预算。
 
-#### 20.2.4 连续频带截断
+#### 21.2.4 连续频带截断
 
-1. 把频率下标改为连续的$\xi$，沿用第14章的归一化与Plancherel等式。
+1. 把频率下标改为连续的$\xi$，沿用第15章的归一化与Plancherel等式。
 
 2. 定义$Q_W$与带限函数空间，得频域尾积分公式（式`eq:fapprox-band-tail`）。
 
@@ -4942,7 +4830,7 @@
 
 4. 用平移sinc函数说明$\mathcal B_W$无限维，有限计算还需进一步离散。
 
-### 20.3 固定子空间的选择
+### 21.3 固定子空间的选择
 
 正文：[03-fixed-subspaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/03-fixed-subspaces.tex)
 
@@ -4952,7 +4840,7 @@
 
 3. 引入贯穿目标$f_*$。
 
-#### 20.3.1 多项式逼近
+#### 21.3.1 多项式逼近
 
 1. 提出多项式能否一致逼近连续函数，并从构造中读取误差。
 
@@ -5018,7 +4906,7 @@
 
 10. 指出多项式的全局性，引出分段表示。
 
-#### 20.3.2 固定网格上的分段逼近
+#### 21.3.2 固定网格上的分段逼近
 
 1. 固定结点与网格尺寸，说明候选集合仍是固定线性空间。
 
@@ -5062,7 +4950,7 @@
 
 1. 比较相同维数下全局多项式利用整体光滑性、分段多项式利用局部光滑性。
 
-#### 20.3.3 张量积表示
+#### 21.3.3 张量积表示
 
 1. 定义一维函数的张量积。
 
@@ -5084,7 +4972,7 @@
 
 2. 区分存储系数、点值计算与取样次数的计数对象。
 
-### 20.4 最佳N项逼近
+### 21.4 最佳N项逼近
 
 正文：[04-best-n-term.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/04-best-n-term.tex)
 
@@ -5098,7 +4986,7 @@
 
 5. 说明$\Sigma_N$的非线性来自支撑依赖目标，并参见图`fig:fapprox-nearest-point`(c)。
 
-#### 20.4.1 固定截断与自适应选择
+#### 21.4.1 固定截断与自适应选择
 
 1. 写出固定截断的误差，比较自适应选择。
 
@@ -5106,7 +4994,7 @@
 
 3. 说明自适应选择需要知道系数，最佳误差不等于算法代价。
 
-#### 20.4.2 最大系数选择
+#### 21.4.2 最大系数选择
 
 1. 由平方可和给出系数的非增排列。
 
@@ -5122,7 +5010,7 @@
 
 ###### paragraph：Haar展开中的选择
 
-1. 回用第15章的Haar基，取在$3/4$处跳跃的阶梯函数。
+1. 回用第16章的Haar基，取在$3/4$处跳跃的阶梯函数。
 
 2. 逐个算出系数$2,1,0,\sqrt2$，$j\geq2$的内积为零。
 
@@ -5134,7 +5022,7 @@
 
 6. 图`fig:fapprox-best-n-term`对照两种两项逼近和前四个系数。
 
-### 20.5 自适应分段逼近
+### 21.5 自适应分段逼近
 
 正文：[05-adaptive-piecewise.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/05-adaptive-piecewise.tex)
 
@@ -5192,9 +5080,9 @@
 
 5. 表`tab:fapprox-greedy`列出等距、贪心与最优的误差。
 
-6. 连接二进细分、Haar细节系数与第22章。
+6. 连接二进细分、Haar细节系数与第23章。
 
-### 20.6 本章小结
+### 21.6 本章小结
 
 正文：[06-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/11-function-approximation/06-summary.tex)
 
@@ -5212,31 +5100,31 @@
 
 7. 说明有限维投影图景保留什么、在哪里失效。
 
-8. 把各误差所需的正则性交给第21—23章。
+8. 把各误差所需的正则性交给第22—24章。
 
-## 第21章 Sobolev空间
+## 第22章 Sobolev空间
 
-正文入口：[12-sobolev-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces.tex)，章内依次输入[01-derivative-control.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/01-derivative-control.tex)、[02-norms-and-completeness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/02-norms-and-completeness.tex)、[03-smooth-density.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/03-smooth-density.tex)、[04-extension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/04-extension.tex)、[05-constrained-subspaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/05-constrained-subspaces.tex)、[06-continuous-embeddings.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/06-continuous-embeddings.tex)、[07-compact-embeddings.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/07-compact-embeddings.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/08-summary.tex)。
+正文入口：[11-sobolev-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces.tex)，章内依次输入[01-derivative-control.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/01-derivative-control.tex)、[02-norms-and-completeness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/02-norms-and-completeness.tex)、[03-smooth-density.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/03-smooth-density.tex)、[04-extension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/04-extension.tex)、[05-constrained-subspaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/05-constrained-subspaces.tex)、[06-continuous-embeddings.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/06-continuous-embeddings.tex)、[07-compact-embeddings.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/07-compact-embeddings.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/08-summary.tex)。
 
-章职责与主线：本章沿用第10章“函数是无限维向量”的类比，把Sobolev范数理解为对高频坐标加权的范数：在余弦坐标下$H^1(0,1)$恰好是权为$1+\pi^2n^2$的加权$\ell^2$空间，并在每处说明类比在$p\neq2$、$k\geq2$和一般区域上的边界。全章先由振荡、折点与跳跃说明为何同时控制函数与弱导数，建立范数、完备性与Hilbert结构；再研究光滑稠密、跨边界延拓、零边界与零均值约束；最后区分连续嵌入与紧嵌入，用集中序列说明二者在临界指数处的差别。章首有五个自然段：
+章职责与主线：本章沿用第11章“函数是无限维向量”的类比，把Sobolev范数理解为对高频坐标加权的范数：在余弦坐标下$H^1(0,1)$恰好是权为$1+\pi^2n^2$的加权$\ell^2$空间，并在每处说明类比在$p\neq2$、$k\geq2$和一般区域上的边界。全章先由振荡、折点与跳跃说明为何同时控制函数与弱导数，建立范数、完备性与Hilbert结构；再研究光滑稠密、跨边界延拓、零边界与零均值约束；最后区分连续嵌入与紧嵌入，用集中序列说明二者在临界指数处的差别。章首有五个自然段：
 
 1. 第一段回到无限维向量的看法，指出$L^2$范数对每个坐标一视同仁，看不见$\sin(2\pi nx)$振荡的快慢。
 
-2. 第二段提出给高频坐标加权的图景，说明把求导放进范数正是这样的加权，并允许$|x-1/2|$这样的折点函数留在空间中，导数按第7章的弱导数理解。
+2. 第二段提出给高频坐标加权的图景，说明把求导放进范数正是这样的加权，并允许$|x-1/2|$这样的折点函数留在空间中，导数按第8章的弱导数理解。
 
-3. 第三段说明前半路线：21.1用三类例子给出动机和加权坐标，21.2建立范数、完备性和Hilbert结构，随后三节研究逼近、延拓和约束。
+3. 第三段说明前半路线：22.1用三类例子给出动机和加权坐标，22.2建立范数、完备性和Hilbert结构，随后三节研究逼近、延拓和约束。
 
 4. 第四段说明后半路线：连续嵌入回答单个函数被控制到什么程度，紧嵌入回答有界函数列能否选出收敛子列，两者都由$p$与$d$的比较决定，在临界指数处有实质差别。
 
-5. 第五段划定范围：只处理整数阶、重点在$W^{1,p}$、函数取实值；分数阶和按尺度的刻画在第22章，连续点值的Hilbert空间在第23章。
+5. 第五段划定范围：只处理整数阶、重点在$W^{1,p}$、函数取实值；分数阶和按尺度的刻画在第23章，连续点值的Hilbert空间在第24章。
 
-### 21.1 导数控制
+### 22.1 导数控制
 
 正文：[01-derivative-control.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/01-derivative-control.tex)
 
 1. 指出$L^2$只记录“有多大”，说明本节比较正弦、常数、折点和阶跃四类函数，各自暴露振荡被遗漏、高度被遗漏和不可经典求导函数的取舍问题。
 
-#### 21.1.1 振荡函数
+#### 22.1.1 振荡函数
 
 1. 对$f_n(x)=\sin(2\pi nx)$用半角公式算出$\lVert f_n\rVert_2=1/\sqrt2$，说明$L^2$大小与$n$无关。
 
@@ -5260,15 +5148,15 @@
 
 1. 说明常数的导数为零，只看导数无法区分不同高度，导数度量变化、高度由函数本身记录。
 
-2. 由此得出完整度量必须同时保留$\lVert f\rVert_2$和$\lVert f'\rVert_2$，只有排除常数方向后导数才可能单独控制函数，回指21.5.4。
+2. 由此得出完整度量必须同时保留$\lVert f\rVert_2$和$\lVert f'\rVert_2$，只有排除常数方向后导数才可能单独控制函数，回指22.5.4。
 
-#### 21.1.2 折点与跳跃
+#### 22.1.2 折点与跳跃
 
 1. 指出坚持经典导数会排除$|x-1/2|$，提出用弱导数检查。
 
 2. 在折点两侧分部积分，边界项因$f(1/2)=0$和测试函数的紧支撑而消失，得到弱导数$\operatorname{sgn}(x-1/2)$。
 
-3. 算出$\lVert f\rVert_2^2=1/12$、$\lVert f'\rVert_2^2=1$，说明这类函数组成21.2的$H^1(0,1)$。
+3. 算出$\lVert f\rVert_2^2=1/12$、$\lVert f'\rVert_2^2=1$，说明这类函数组成22.2的$H^1(0,1)$。
 
 4. 对阶跃函数$H$算出$-\int H\varphi'=\varphi(1/2)$，说明跳跃把测试函数送到跳跃点的值。
 
@@ -5280,7 +5168,7 @@
 
 ###### paragraph：用余弦坐标比较
 
-1. 引入余弦正交归一基$e_n$及坐标$a_n$，说明完备性来自偶延拓后的Fourier基，选用余弦基的理由留到21.2.3。
+1. 引入余弦正交归一基$e_n$及坐标$a_n$，说明完备性来自偶延拓后的Fourier基，选用余弦基的理由留到22.2.3。
 
 2. 由对称性和分部积分算出折点函数的坐标：$a_0=1/4$，$a_{2m}=\sqrt2/(\pi^2m^2)$（$m$为奇数），其余为零。
 
@@ -5292,15 +5180,15 @@
 
 6. 配图sobolev-cosine-coordinates：左为两函数的坐标绝对值，右为加权部分和，折点收敛到$1$、阶跃线性增长。
 
-7. 总结Sobolev范数有限等于坐标加权后仍平方可和，并指出跳跃的按尺度度量由第22章回答。
+7. 总结Sobolev范数有限等于坐标加权后仍平方可和，并指出跳跃的按尺度度量由第23章回答。
 
-### 21.2 Sobolev范数与完备性
+### 22.2 Sobolev范数与完备性
 
 正文：[02-norms-and-completeness.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/02-norms-and-completeness.tex)
 
 1. 说明本节固定区域、阶数和指数，把函数与各阶弱导数的$L^p$大小合成范数，再证明完备性并写出$p=2$时的内积和坐标形式。
 
-#### 21.2.1 空间的定义
+#### 22.2.1 空间的定义
 
 1. 约定开集、多重指标和弱导数记号。
 
@@ -5322,7 +5210,7 @@
 
 10. 例子：折点函数的$W^{1,2}$范数平方为$13/12$，$W^{1,\infty}$范数为$1$，并用$\operatorname{sgn}=2H-1$证明它不属于$W^{2,p}$。
 
-#### 21.2.2 完备性
+#### 22.2.2 完备性
 
 1. 说明各分量有$L^p$极限，需证明约束在极限下保持，即长向量子集是闭的。
 
@@ -5332,7 +5220,7 @@
 
 4. 指出关键是测试恒等式两边对$L^p$收敛连续，证明不涉及边界形状也不给出逐点收敛。
 
-#### 21.2.3 Hᵏ空间
+#### 22.2.3 Hᵏ空间
 
 1. 定义$H^k=W^{k,2}$及内积。
 
@@ -5356,7 +5244,7 @@
 
 7. 解释$k\geq2$的失效：$f(x)=x$属于$H^2(0,1)$但$n^4a_n^2$不趋于零，余弦坐标只描述$f'(0)=f'(1)=0$的子空间，周期情形没有这个问题。
 
-### 21.3 光滑函数的稠密性
+### 22.3 光滑函数的稠密性
 
 正文：[03-smooth-density.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/03-smooth-density.tex)
 
@@ -5418,7 +5306,7 @@
 
 11. 用$|x-1/2|$和连续导数的比较严格证明$p=\infty$时距离至少为$1$。
 
-### 21.4 跨边界延拓
+### 22.4 跨边界延拓
 
 正文：[04-extension.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/04-extension.tex)
 
@@ -5490,13 +5378,13 @@
 
 4. 记为$C^\infty(\overline\Omega)$，与上一节定理比较，并预告用于边界值定义。
 
-### 21.5 约束子空间
+### 22.5 约束子空间
 
 正文：[05-constrained-subspaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/05-constrained-subspaces.tex)
 
 1. 说明边界是零测集、边界值不能直接读出，概述闭包定义、端点值、迹映射和导数范数四步。
 
-#### 21.5.1 紧支撑光滑函数的闭包
+#### 22.5.1 紧支撑光滑函数的闭包
 
 1. 由紧支撑函数在边界附近为零引出定义思路。
 
@@ -5508,7 +5396,7 @@
 
 5. 说明定义限于$p<\infty$，$W^{1,\infty}$的闭包过小。
 
-#### 21.5.2 端点值
+#### 22.5.2 端点值
 
 1. 回用一维绝对连续代表，提出端点值是否受$H^1$范数控制。
 
@@ -5532,7 +5420,7 @@
 
 2. 常数$1$到紧支撑光滑函数的距离至少$1/\sqrt2$，紧支撑函数不稠密，反向包含是下一小节零迹刻画的一维情形。
 
-#### 21.5.3 迹映射
+#### 22.5.3 迹映射
 
 1. 说明高维无连续代表，先在光滑函数上限制再推广。
 
@@ -5560,7 +5448,7 @@
 
 7. 用$x(1-x)\in H^2$但$f'(0)=1$说明高阶零迹需要法向导数条件。
 
-#### 21.5.4 约束子空间中的导数范数
+#### 22.5.4 约束子空间中的导数范数
 
 1. 提出排除常数方向后能否有$\lVert f\rVert_p\leq C\lVert\nabla f\rVert_p$，并命名Poincaré不等式。
 
@@ -5616,7 +5504,7 @@
 
 2. 得到等价范数和$H_0^1$上的等价内积，零均值子空间结论相同，整个空间上差别恰为常数方向。
 
-### 21.6 连续嵌入
+### 22.6 连续嵌入
 
 正文：[06-continuous-embeddings.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/06-continuous-embeddings.tex)
 
@@ -5634,7 +5522,7 @@
 
 3. 说明缩放只确定指数，不证明不等式，并解释维数的作用。
 
-#### 21.6.1 更高指数的可积性
+#### 22.6.1 更高指数的可积性
 
 1. 引出$p<d$时的结论。
 
@@ -5674,7 +5562,7 @@
 
 3. 例子：$|x|^{-a}$属于$L^q$和$W^{1,p}$的条件，$p^*$不能提高；取$d=3$、$p=2$、$a=0.4$逐项核对属于$W^{1,2}$和$L^6$、不属于$L^8$、在原点无界。
 
-#### 21.6.2 临界指数下的可积性
+#### 22.6.2 临界指数下的可积性
 
 1. 由$p\to d$时$p^*\to\infty$引出临界情形。
 
@@ -5688,7 +5576,7 @@
 
 6. 说明不能代入$p^*=\infty$，并由$\lVert f\rVert_q\to\lVert f\rVert_\infty$证明常数$C_q$不可能一致。
 
-#### 21.6.3 连续代表
+#### 22.6.3 连续代表
 
 1. 说明$p>d$的机制：核$|x-z|^{1-d}$的$p'$次幂局部可积。
 
@@ -5714,7 +5602,7 @@
 
 1. 陈述$W^{k,p}$的指数比较和$k>d/2$时$H^k$的连续代表，证明指向专著。
 
-2. 用周期坐标解释$k>d/2$：点值有界要求$\sum(1+|\xi|^2)^{-k}<\infty$，按球壳计数得$2k>d$，并指向第23章。
+2. 用周期坐标解释$k>d/2$：点值有界要求$\sum(1+|\xi|^2)^{-k}<\infty$，按球壳计数得$2k>d$，并指向第24章。
 
 ###### paragraph：四种情形的对照
 
@@ -5722,13 +5610,13 @@
 
 2. 表：列出$p<d$、$p=d$、$d<p<\infty$、$p=\infty$四种情形的结论和说明不能改进的例子。
 
-### 21.7 紧嵌入
+### 22.7 紧嵌入
 
 正文：[07-compact-embeddings.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/07-compact-embeddings.tex)
 
 1. 说明连续嵌入只给有界性，无限维闭球不紧，概述本节三步。
 
-#### 21.7.1 Lᵠ中的强收敛子列
+#### 22.7.1 Lᵠ中的强收敛子列
 
 ###### paragraph：坐标中的椭球
 
@@ -5764,7 +5652,7 @@
 
 10. 说明与弱收敛的配合，上例弱收敛、$L^q$强收敛而$W^{1,p}$不收敛。
 
-#### 21.7.2 临界指数处的集中现象
+#### 22.7.2 临界指数处的集中现象
 
 1. 指出$q=p^*$时嵌入连续但不紧，反例来自缩放集中。
 
@@ -5780,19 +5668,19 @@
 
 7. 算次临界$q<p^*$时$L^q$范数趋零，并用平移说明无界区域失去紧性。
 
-#### 21.7.3 有界函数类的有限覆盖
+#### 22.7.3 有界函数类的有限覆盖
 
 1. 把紧嵌入转写为函数类$\mathcal F_R$。
 
 2. 由相对紧与全有界的等价得每个精度的有限覆盖。
 
-3. 说明只得到数量有限，增长阶需要具体构造，指向第13、22章。
+3. 说明只得到数量有限，增长阶需要具体构造，指向第14、23章。
 
 4. 用集中序列说明临界连续嵌入不能代替有限覆盖。
 
 5. 用$n^{-1}\sin(nx_1)$说明弱紧性不能代替有限覆盖。
 
-### 21.8 本章小结
+### 22.8 本章小结
 
 正文：[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/12-sobolev-spaces/08-summary.tex)
 
@@ -5808,13 +5696,13 @@
 
 6. 总结紧嵌入的椭球图景、一般证明、临界集中和有限覆盖。
 
-7. 指出本章的局限，引向第22章和第23章。
+7. 指出本章的局限，引向第23章和第24章。
 
-## 第22章 Besov空间
+## 第23章 Besov空间
 
-正文入口：[13-besov-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces.tex)，章内依次输入[01-translation-differences.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/01-translation-differences.tex)、[02-besov-norms.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/02-besov-norms.tex)、[03-wavelet-characterization.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/03-wavelet-characterization.tex)、[04-scale-truncation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/04-scale-truncation.tex)、[05-best-n-term.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/05-best-n-term.tex)、[06-covering-numbers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/06-covering-numbers.tex)、[07-relation-to-sobolev.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/07-relation-to-sobolev.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/08-summary.tex)。
+正文入口：[12-besov-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces.tex)，章内依次输入[01-translation-differences.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/01-translation-differences.tex)、[02-besov-norms.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/02-besov-norms.tex)、[03-wavelet-characterization.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/03-wavelet-characterization.tex)、[04-scale-truncation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/04-scale-truncation.tex)、[05-best-n-term.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/05-best-n-term.tex)、[06-covering-numbers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/06-covering-numbers.tex)、[07-relation-to-sobolev.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/07-relation-to-sobolev.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/08-summary.tex)。
 
-章职责与主线：本章在单位周期上从平移差出发，补充一阶Sobolev条件缺少的两类描述：分数阶的变化规律与跨尺度的汇总方式，并沿用第10章把函数看作无限维向量的图景，把Besov范数讲成按尺度分组的坐标加权范数。先建立差分与连续模，定义Besov范数并证明完备；再用周期正交小波基证明差分范数与分组坐标范数等价；随后在坐标中研究固定尺度截断、最佳$N$项逼近与Besov球的覆盖数；最后证明$B^1_{2,2}$与周期$H^1$一致。章首有六个自然段：
+章职责与主线：本章在单位周期上从平移差出发，补充一阶Sobolev条件缺少的两类描述：分数阶的变化规律与跨尺度的汇总方式，并沿用第11章把函数看作无限维向量的图景，把Besov范数讲成按尺度分组的坐标加权范数。先建立差分与连续模，定义Besov范数并证明完备；再用周期正交小波基证明差分范数与分组坐标范数等价；随后在坐标中研究固定尺度截断、最佳$N$项逼近与Besov球的覆盖数；最后证明$B^1_{2,2}$与周期$H^1$一致。章首有六个自然段：
 
 1. 第一段指出弱导数这把尺子对周期阶跃没有读数，而它的平移差平方积分恰好等于$2\lvert h\rvert$，整数阶条件读不出这条规律。
 
@@ -5828,7 +5716,7 @@
 
 6. 第六段划定范围：单位周期、$L^p(\mathbb T)$、实值函数，全空间与一般区域的情形指向专著。
 
-### 22.1 平移差
+### 23.1 平移差
 
 正文：[01-translation-differences.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/01-translation-differences.tex)
 
@@ -5836,7 +5724,7 @@
 
 2. 固定记号$\Delta_hf$与周期$L^p$范数，指出平移不改变范数。
 
-#### 22.1.1 阶跃函数的平移差
+#### 23.1.1 阶跃函数的平移差
 
 1. 定义单位周期阶跃，指出它在跳跃点处没有弱导数。
 
@@ -5858,7 +5746,7 @@
 
 8. 归纳：有可积导数与毫无规律之间存在以步长分数次幂表示的规律，这是本章要刻画的光滑性。
 
-#### 22.1.2 位置分布与尺度汇总
+#### 23.1.2 位置分布与尺度汇总
 
 1. 指出单一幂次不够，用有限维的$\ell^p$范数比较与求和方式选择作类比，提出位置分布和尺度汇总两件事。
 
@@ -5890,7 +5778,7 @@
 
 8. 项数趋于无穷时$(1/j)$平方可和、常数列不可和，这就是在尺度下标上选$\ell^q$，由第二个指数$q$承担。
 
-#### 22.1.3 有限差分
+#### 23.1.3 有限差分
 
 1. 一阶差分对光滑函数也只给出$h$的一次方，提出迭代差分，并与二阶差商对照。
 
@@ -5910,7 +5798,7 @@
 
 配图`fig:besov-second-difference`：三角波、一阶差分与二阶差分（$h=1/16$）。
 
-#### 22.1.4 连续模
+#### 23.1.4 连续模
 
 1. 对不超过给定尺度的步长取最坏情形，引出连续模。
 
@@ -5932,13 +5820,13 @@
 
 5. 定义要求$r>s$，避开$s=r$的边界，呼应三角波例子。
 
-### 22.2 Besov范数
+### 23.2 Besov范数
 
 正文：[02-besov-norms.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/02-besov-norms.tex)
 
 1. 回顾连续模与$p$已给出的信息，提出把尺度离散成坐标，再选权重和求和方式。
 
-#### 22.2.1 差分范数
+#### 23.2.1 差分范数
 
 1. 有限维类比：先乘权重再求$\ell^q$范数，权重大的位置要求分量小。
 
@@ -5956,7 +5844,7 @@
 
 7. 降低$s$，用几何因子把有界序列变成可和序列，得到式`eq:besov-inclusion-s`。
 
-#### 22.2.2 参数的作用
+#### 23.2.2 参数的作用
 
 1. 说明$s,p,q$的分工，提出用周期阶跃检验。
 
@@ -5978,7 +5866,7 @@
 
 9. 读出$p$的作用：阶跃的临界阶数为$1/p$，Besov尺度给了它确切位置。
 
-#### 22.2.3 完备性
+#### 23.2.3 完备性
 
 1. 由差分线性核对齐次性。
 
@@ -5994,7 +5882,7 @@
 
 5. 与Sobolev空间的完备性比较附加条件的形式。
 
-### 22.3 小波刻画
+### 23.3 小波刻画
 
 正文：[03-wavelet-characterization.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/03-wavelet-characterization.tex)
 
@@ -6020,7 +5908,7 @@
 
 4. 用Parseval等式核对平方和等于$1/3$。
 
-#### 22.3.1 单尺度系数的大小
+#### 23.3.1 单尺度系数的大小
 
 1. 换元得到式`eq:besov-psi-lp`，这是$L^2$归一化与$L^p$度量的换算。
 
@@ -6046,7 +5934,7 @@
 
 4. 乘$2^{js}$对应差分范数的$t^{-s}$，粗项对应$\lVert f\rVert_p$且不能省略。
 
-#### 22.3.2 小波等价范数
+#### 23.3.2 小波等价范数
 
 1. 把加权块按$\ell^q$汇总，定义式`eq:besov-block`的$b_j$与式`eq:besov-wavelet-norm`的系数范数。
 
@@ -6100,7 +5988,7 @@
 
 3. 后三节固定满足定理条件的小波，把两种范数相差的倍数记入$C_0$。
 
-### 22.4 按尺度截断的误差
+### 23.4 按尺度截断的误差
 
 正文：[04-scale-truncation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/04-scale-truncation.tex)
 
@@ -6108,7 +5996,7 @@
 
 2. $p=2$时写出系数范数$\mathcal N(f)$与等价式`eq:besov-wavelet-norm-l2`。
 
-#### 22.4.1 尺度截断
+#### 23.4.1 尺度截断
 
 1. 定义$V_J$与投影$P_J$，在坐标上是把后面的组置零，维数$M_J=2^J$。
 
@@ -6118,7 +6006,7 @@
 
 4. 区分尺度$J$与预算$M_J$，强调$V_J$预先选定，属于固定子空间逼近。
 
-#### 22.4.2 统一截断误差
+#### 23.4.2 统一截断误差
 
 1. 球条件给出每组统一上界，尾部几何和给出误差上界。
 
@@ -6130,7 +6018,7 @@
 
 3. 结论与$q$无关，因为证明只用每组的统一上界。
 
-#### 22.4.3 截断误差的尺度汇总
+#### 23.4.3 截断误差的尺度汇总
 
 1. 提出误差能否反过来读出Besov条件，需要把各尺度的误差汇总。
 
@@ -6144,7 +6032,7 @@
 
 3. 有限$q$要求误差比统一速率衰减更快，与$b_j=1,1/j$的对比是同一件事。
 
-### 22.5 最佳N项逼近的误差
+### 23.5 最佳N项逼近的误差
 
 正文：[05-best-n-term.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/05-best-n-term.tex)
 
@@ -6154,7 +6042,7 @@
 
 3. 取$0<s<1/2$，定义式`eq:besov-tau`的$\tau$，函数取自$L^2$。
 
-#### 22.5.1 跨尺度选择
+#### 23.5.1 跨尺度选择
 
 1. 单系数函数的极端比较：固定截断遗漏全部能量，一项即可精确。
 
@@ -6176,7 +6064,7 @@
 
 7. 两种方式的差别和代价：下标信息与非线性。
 
-#### 22.5.2 最佳N项误差的上界
+#### 23.5.2 最佳N项误差的上界
 
 1. $1/\tau=s+1/2$时权重抵消，分组不再起作用。
 
@@ -6196,7 +6084,7 @@
 
 6. 绿线整条在阶跃临界线以下，解释阶跃函数适合自适应逼近。
 
-#### 22.5.3 速率条件的逆向刻画
+#### 23.5.3 速率条件的逆向刻画
 
 1. 提出逆向问题，答案是速率只对应更弱的条件。
 
@@ -6208,7 +6096,7 @@
 
 3. 该序列不$\tau$次可和，单一速率不能反推成员资格。
 
-#### 22.5.4 跨预算的误差汇总
+#### 23.5.4 跨预算的误差汇总
 
 1. 类比截断情形，把各二进预算的误差按$\ell^\tau$汇总。
 
@@ -6222,7 +6110,7 @@
 
 3. 定理依赖的固定条件与失效方向。
 
-### 22.6 Besov球的覆盖数
+### 23.6 Besov球的覆盖数
 
 正文：[06-covering-numbers.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/06-covering-numbers.tex)
 
@@ -6230,7 +6118,7 @@
 
 2. 分组坐标把问题变成数格点：一串有限维球，尾部舍去，逐组铺网。
 
-#### 22.6.1 函数类、距离与精度
+#### 23.6.1 函数类、距离与精度
 
 1. 定义$\mathcal F_R$。
 
@@ -6238,7 +6126,7 @@
 
 3. 引入度量熵，说明全有界性的定性论证。
 
-#### 22.6.2 逐尺度精度分配
+#### 23.6.2 逐尺度精度分配
 
 1. 列出尾部和每组系数的上界，构造分两部分。
 
@@ -6256,7 +6144,7 @@
 
 1. 各块中心组合成$V_J$中的函数，由正交性合并误差，得到$\varepsilon$覆盖。
 
-#### 22.6.3 对数覆盖数的上界
+#### 23.6.3 对数覆盖数的上界
 
 1. 回用有限维球的覆盖界，第$j$块的贡献是维数乘对数比值。
 
@@ -6276,7 +6164,7 @@
 
 配图`fig:besov-cover-budget`：半径与精度的对数图、各块的贡献条形图。
 
-#### 22.6.4 覆盖数的下界
+#### 23.6.4 覆盖数的下界
 
 1. 用单尺度子类核对上界，它是真正的欧氏球。
 
@@ -6288,7 +6176,7 @@
 
 3. 结论依赖的固定设定及其他情形的差别。
 
-### 22.7 与Sobolev空间的联系
+### 23.7 与Sobolev空间的联系
 
 正文：[07-relation-to-sobolev.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/07-relation-to-sobolev.tex)
 
@@ -6326,7 +6214,7 @@
 
 3. 总结Besov空间在Sobolev空间之外增加的描述。
 
-### 22.8 本章小结
+### 23.8 本章小结
 
 正文：[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/13-besov-spaces/08-summary.tex)
 
@@ -6344,13 +6232,13 @@
 
 5. 说明向量类比的边界：范数等价在无限组下失效，等价依赖小波性质。
 
-6. 回顾与$H^1$的一致性和$p\neq2$的差别，并连接第23章。
+6. 回顾与$H^1$的一致性和$p\neq2$的差别，并连接第24章。
 
-## 第23章 再生核Hilbert空间
+## 第24章 再生核Hilbert空间
 
-正文入口：[14-reproducing-kernel-hilbert-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces.tex)，章内依次输入[01-recovery-from-observations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/01-recovery-from-observations.tex)、[02-reproducing-relation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/02-reproducing-relation.tex)、[03-spaces-from-kernels.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/03-spaces-from-kernels.tex)、[04-kernel-constructions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/04-kernel-constructions.tex)、[05-minimum-norm-interpolation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/05-minimum-norm-interpolation.tex)、[06-finite-subspace-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/06-finite-subspace-approximation.tex)、[07-mercer-spectral-representation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/07-mercer-spectral-representation.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/08-summary.tex)。
+正文入口：[13-reproducing-kernel-hilbert-spaces.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces.tex)，章内依次输入[01-recovery-from-observations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/01-recovery-from-observations.tex)、[02-reproducing-relation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/02-reproducing-relation.tex)、[03-spaces-from-kernels.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/03-spaces-from-kernels.tex)、[04-kernel-constructions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/04-kernel-constructions.tex)、[05-minimum-norm-interpolation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/05-minimum-norm-interpolation.tex)、[06-finite-subspace-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/06-finite-subspace-approximation.tex)、[07-mercer-spectral-representation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/07-mercer-spectral-representation.tex)、[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/08-summary.tex)。
 
-章职责与主线：本章沿用第10章“函数是下标取遍定义域的向量”的图景，把读取点值看成取坐标，追问这一操作何时能写成内积。点评估连续的Hilbert函数空间称为RKHS，读坐标用的向量是核截面，核是下标取遍$X\times X$的半正定“矩阵”。随后反向由正定核构造唯一的RKHS，给出特征映射、非负组合与逐点乘积三条造核规则；用观测映射、Gram矩阵与观测零空间的正交分解处理插值的相容性与最小范数解；比较核截面与一般有限特征的表示误差；最后加入全支撑测度，经积分算子与Mercer定理得到谱坐标及两种范数下的截断误差。全章以三点网格上的矩阵$\bm K=[\min(x_i,x_j)]$、仿射核与最小值核为贯穿例子，并逐处说明类比失效的位置。带损失与正则项的拟合留待机器学习笔记的回归内容讨论，随机观测的统计误差归卷八。
+章职责与主线：本章沿用第11章“函数是下标取遍定义域的向量”的图景，把读取点值看成取坐标，追问这一操作何时能写成内积。点评估连续的Hilbert函数空间称为RKHS，读坐标用的向量是核截面，核是下标取遍$X\times X$的半正定“矩阵”。随后反向由正定核构造唯一的RKHS，给出特征映射、非负组合与逐点乘积三条造核规则；用观测映射、Gram矩阵与观测零空间的正交分解处理插值的相容性与最小范数解；比较核截面与一般有限特征的表示误差；最后加入全支撑测度，经积分算子与Mercer定理得到谱坐标及两种范数下的截断误差。全章以三点网格上的矩阵$\bm K=[\min(x_i,x_j)]$、仿射核与最小值核为贯穿例子，并逐处说明类比失效的位置。带损失与正则项的拟合留待机器学习笔记的回归内容讨论，随机观测的统计误差归卷八。
 
 1. 章首第一段由有限读数恢复整条函数的问题进入，指出候选空间须让“在一点取值”既有确定意义又随函数连续变化。
 
@@ -6360,7 +6248,7 @@
 
 4. 第四段交代所用前置（Hilbert空间与投影、Riesz表示、紧自伴谱定理、完备化），并划定噪声拟合留待机器学习回归讨论、随机观测归卷八。
 
-### 23.1 从离散观测恢复函数
+### 24.1 从离散观测恢复函数
 
 正文：[01-recovery-from-observations.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/01-recovery-from-observations.tex)
 
@@ -6374,7 +6262,7 @@
 
 5. 提出域外误差问题，划定本章处理精确插值与只依赖空间结构的域外误差，拟合留待机器学习回归讨论，随机测点指向卷八。
 
-#### 23.1.1 有限特征空间
+#### 24.1.1 有限特征空间
 
 1. 提出预先固定有限个特征、在其线性组合中寻找候选函数的做法，寻找函数由此变成寻找系数。
 
@@ -6388,7 +6276,7 @@
 
 6. 指出零残差不保证测点外零误差：真实函数为$\sin\pi x$时，$q$在$\tfrac14$处差约$0.043$，须加读数之外的约束。
 
-#### 23.1.2 点值观测的稳定性
+#### 24.1.2 点值观测的稳定性
 
 1. 提出在无限维Hilbert空间中选范数最小可行函数的思路，须先检查读数与范数是否相容。
 
@@ -6404,7 +6292,7 @@
 
 ###### paragraph：Sobolev空间中的点值
 
-1. 回用第21章：$H^1(0,1)$的元素有唯一绝对连续代表，第一个缺陷消失。
+1. 回用第22章：$H^1(0,1)$的元素有唯一绝对连续代表，第一个缺陷消失。
 
 2. 由绝对连续性写出$f(x)=f(y)+\int_y^xf'$，再对$y$积分，得到点值的积分表示。
 
@@ -6418,7 +6306,7 @@
 
 2. 指出要求只针对候选函数：真实函数有跳跃时不属于$H^1$，空间是否贴合须结合问题判断。
 
-### 23.2 再生关系
+### 24.2 再生关系
 
 正文：[02-reproducing-relation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/02-reproducing-relation.tex)
 
@@ -6432,7 +6320,7 @@
 
 5. 说明有界性等价于稳定性要求，且定义只要求逐点常数，统一常数留待由核的对角值读出。
 
-#### 23.2.1 点评估界
+#### 24.2.1 点评估界
 
 1. 说明判断RKHS的关键是估计$\lvert f(x)\rvert/\lVert f\rVert_H$，先有限维后无限维。
 
@@ -6454,7 +6342,7 @@
 
 4. 归纳机制：范数控制导数平方积分，点值是导数的路径累计，Cauchy--Schwarz连接二者。
 
-#### 23.2.2 核截面
+#### 24.2.2 核截面
 
 1. 说明下一步把读数写成内积，先算清有限维情形。
 
@@ -6508,7 +6396,7 @@
 
 5. 回答统一常数问题：存在当且仅当$\sup_xK(x,x)<\infty$，并以仿射核、最小值核核对。
 
-### 23.3 从正定核构造空间
+### 24.3 从正定核构造空间
 
 正文：[03-spaces-from-kernels.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/03-spaces-from-kernels.tex)
 
@@ -6518,7 +6406,7 @@
 
 3. 预告三步构造：半内积、零长度方向、完备化。
 
-#### 23.3.1 正定核
+#### 24.3.1 正定核
 
 1. 把定理的前两条单独提出来，看成要求每个有限子矩阵半正定。
 
@@ -6546,7 +6434,7 @@
 
 6. 图`fig:rkhs-gram-matrices`给出五点上的高斯核与仿射核Gram矩阵及特征值，前者全正，后者只有两个正特征值。
 
-#### 23.3.2 核截面的有限线性组合
+#### 24.3.2 核截面的有限线性组合
 
 1. 说明若空间存在，必含核截面且截面内积只能是$K(x,y)$，构造由此出发。
 
@@ -6574,7 +6462,7 @@
 
 4. 证明零范数系数恰好给出零函数，商空间与$H_0$一一对应。
 
-#### 23.3.3 空间的完备化
+#### 24.3.3 空间的完备化
 
 1. 用最小值核上$m$个核截面的平均$f_m$说明$H_0$不完备，写出其导数。
 
@@ -6606,13 +6494,13 @@
 
 3. 指出构造不用测度或拓扑，核范数稠密不回答逼近外部函数的问题。
 
-### 23.4 正定核的构造
+### 24.4 正定核的构造
 
 正文：[04-kernel-constructions.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/04-kernel-constructions.tex)
 
 1. 以矩阵证明半正定的三种办法（分解、相加、逐元素相乘）引出本节三条造核规则。
 
-#### 23.4.1 特征映射构造
+#### 24.4.1 特征映射构造
 
 1. 由$\bm G=\bm\Phi\bm\Phi^{\top}$的行内积引出特征映射。
 
@@ -6644,7 +6532,7 @@
 
 8. 比较仿射核两个特征映射下的最短与非最短参数。
 
-#### 23.4.2 非负线性组合
+#### 24.4.2 非负线性组合
 
 1. 说明组合已知核可免去重新找特征，最简单的是加权求和。
 
@@ -6654,7 +6542,7 @@
 
 4. 以$xy-1$的对角负值与$\mathrm iK$说明系数不能任意改变符号或取复数。
 
-#### 23.4.3 逐点乘积
+#### 24.4.3 逐点乘积
 
 1. 指出乘积核的Gram矩阵是逐元素乘积，正定性来自卷二第4章的Schur乘积定理。
 
@@ -6684,7 +6572,7 @@
 
 3. 预告核本身的谱给出另一种特征。
 
-### 23.5 最小范数插值
+### 24.5 最小范数插值
 
 正文：[05-minimum-norm-interpolation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/05-minimum-norm-interpolation.tex)
 
@@ -6692,7 +6580,7 @@
 
 2. 分可行性与选解两步，预告同一正交分解的作用。
 
-#### 23.5.1 观测映射
+#### 24.5.1 观测映射
 
 1. 定义观测映射（式`eq:rkhs-observation-map`），估计其有界性。
 
@@ -6712,7 +6600,7 @@
 
 3. 例`ex:rkhs-hmin-observation`：三点上$\bm G$可逆，组合是折线，写出三段斜率。
 
-#### 23.5.2 观测零空间
+#### 24.5.2 观测零空间
 
 1. 定义观测零空间（式`eq:rkhs-observation-null-space`）与$M$，指出两者闭。
 
@@ -6724,7 +6612,7 @@
 
 5. 说明这是拟合表示定理的结构依据，其回归应用留待机器学习笔记讨论。
 
-#### 23.5.3 约束相容性
+#### 24.5.3 约束相容性
 
 1. 提出可行性判定，举重复观测冲突的例子。
 
@@ -6738,7 +6626,7 @@
 
 6. 表`tab:rkhs-gram-vs-null`对比仿射核与$H_{\min}$，说明$\bm G$可逆与唯一性是两回事。
 
-#### 23.5.4 最小范数解
+#### 24.5.4 最小范数解
 
 1. 指出可行函数组成$f_0+N$，自然的选择是范数最小者。
 
@@ -6764,7 +6652,7 @@
 
 6. 指出插值的域外误差取决于看不见的分量，引到下一节。
 
-### 23.6 有限维子空间逼近
+### 24.6 有限维子空间逼近
 
 正文：[06-finite-subspace-approximation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/06-finite-subspace-approximation.tex)
 
@@ -6776,7 +6664,7 @@
 
 4. 解释两个因子各自的来源，预告两类子空间。
 
-#### 23.6.1 核截面张成空间的逼近
+#### 24.6.1 核截面张成空间的逼近
 
 1. 取$V=M_Z$，投影即最小范数插值，定义幂函数。
 
@@ -6804,7 +6692,7 @@
 
 4. 归纳核与点集的分工。
 
-#### 23.6.2 有限特征表示
+#### 24.6.2 有限特征表示
 
 1. 引入显式特征，坐标预算为$m$。
 
@@ -6826,7 +6714,7 @@
 
 3. 总结有限特征近似不等于原核的精确表示。
 
-### 23.7 Mercer谱表示
+### 24.7 Mercer谱表示
 
 正文：[07-mercer-spectral-representation.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/07-mercer-spectral-representation.tex)
 
@@ -6836,7 +6724,7 @@
 
 3. 列出标准条件：紧度量空间、连续正定核、全支撑有限Borel测度。
 
-#### 23.7.1 核积分算子
+#### 24.7.1 核积分算子
 
 1. 定义$T_K$（式`eq:rkhs-integral-operator`），预告核验紧、自伴、正。
 
@@ -6858,7 +6746,7 @@
 
 2. 用仿射核算出$T_K1=1$、$T_Kx=x/3$，测度加倍则算子加倍。
 
-#### 23.7.2 核的谱展开
+#### 24.7.2 核的谱展开
 
 1. 回用谱定理给出特征值、特征函数与算子展开。
 
@@ -6892,7 +6780,7 @@
 
 6. 图`fig:rkhs-mercer-spectrum`画出前三个特征函数与三种核的特征值。
 
-#### 23.7.3 RKHS中的谱坐标
+#### 24.7.3 RKHS中的谱坐标
 
 1. 由有限维的$\bm v^{\top}\bm A\bm v=\sum_ja_j^2/\lambda_j$预告同样的公式。
 
@@ -6920,7 +6808,7 @@
 
 1. 仿射核换测度后谱坐标与$L^2$范数改变，RKHS范数不变。
 
-#### 23.7.4 Mercer谱特征的截断
+#### 24.7.4 Mercer谱特征的截断
 
 1. 定义$V_N$与$f_N$，它同时是两种内积下的投影。
 
@@ -6942,7 +6830,7 @@
 
 3. 指出由样本构造Gram矩阵谱分解得到的不是这里的$K_N$。
 
-### 23.8 本章小结
+### 24.8 本章小结
 
 正文：[08-summary.tex](../../../tex/04-spaces-measures-and-geometry/03-function-spaces/14-reproducing-kernel-hilbert-spaces/08-summary.tex)
 
