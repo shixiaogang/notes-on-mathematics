@@ -1,0 +1,121 @@
+% 第14章第5节：计算代价分析（状态表的规模；时间复杂度；存储复杂度；中间结果的保留策略）。
+
+\section{计算代价分析}
+\label{sec:graph-dp-computation-cost}
+
+树分解动态规划与变量消元虽能给出精确解，但实际可行性取决于状态表规模、运算时间与峰值存储。本节将袋与接口换算为具体的状态组合数，定量分析这三项代价及中间结果的保留策略。
+
+\subsection{状态表的规模}
+\label{sec:graph-dp-table-size}
+
+设变量数为$n=|V|$、局部项数为$|A|$、袋树节点数为$N=|T|$，第$i$个变量的状态数为$|\mathcal X_i|$，记$q=\max_{i\in V}|\mathcal X_i|$。对任意变量子集$U\subseteq V$，其联合配置数为
+\begin{equation}
+|\mathcal X_U|=\prod_{i\in U}|\mathcal X_i|,
+\label{eq:graph-dp-subset-config-count}
+\end{equation}
+其中约定空集满足$|\mathcal X_\varnothing|=1$。计算中涉及四类表格：袋$u$的合并表$g_u$有$|\mathcal X_{B_u}|$项，接口消息$m_{u\to p}$与回溯表$b_u$各有$|\mathcal X_{S_u}|$项（回溯表每项存$|I_u|$个状态），保留集查询输出表$F_R$有$|\mathcal X_R|$项。
+
+宽度为$w$时，袋表至多$q^{w+1}$项，无冗余团树的接口表至多$q^w$项；宽度处于指数位置（例如$q=10,w=10$时单袋达$10^{11}$项），故低树宽与适度的保留集规模是精确计算成立的关键。但$q^{w+1}$只是统一上界，异构状态空间中同宽结构的实际规模可能相差悬殊：图~\ref{fig:graph-dp-table-size}中两个大小均为$3$的袋（宽度同为$2$），分别有$2^3=8$项与$2\times2\times10=40$项。因此比较候选结构或执行贪心选序时，应直接按各袋实际乘积$\prod_{i\in B_u}|\mathcal X_i|$评估。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=80.617mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-table-size/figure.pdf}
+  \caption{相同宽度下的实际表规模差异。两袋均含三个变量（宽度为$2$），左袋为$2\times2\times2=8$项，右袋因含十状态变量扩大为$2\times2\times10=40$项。}
+  \label{fig:graph-dp-table-size}
+\end{figure}
+
+\subsection{时间复杂度}
+\label{sec:graph-dp-time-cost}
+
+以单次查表、加乘与比较为单位运算（子表偏移可用步长增量以$O(1)$维护，否则每次访存另乘$O(w+1)$索引开销）。向上求值处理袋$u$时，对全部$|\mathcal X_{B_u}|$种配置各读取$|A_u|$项局部函数与$|\operatorname{ch}(u)|$条子消息并更新结果；由$\sum_u|A_u|=|A|$与$\sum_u|\operatorname{ch}(u)|=N-1$，单遍向上求值总时间为
+\begin{equation}
+T_{\mathrm{up}}=\sum_{u\in T}|\mathcal X_{B_u}|\bigl(|A_u|+|\operatorname{ch}(u)|+1\bigr)=O\bigl((|A|+N)\,q^{w+1}\bigr).
+\label{eq:graph-dp-upward-time}
+\end{equation}
+在团树上$N\leq n$，与诱导宽度为$w$的变量消元$O\bigl((|A|+n)q^{w+1}\bigr)$同阶，远优于直接枚举的$O(|A|\,q^n)$。
+
+前序查回溯表恢复配置共需$O\bigl(\sum_u|B_u|\bigr)=O\bigl(N(w+1)\bigr)$次读写，相对$T_{\mathrm{up}}$可忽略；保留集$R$补团查询耗时$O\bigl((|A|+N_R)q^{w_R+1}+|\mathcal X_R|\bigr)$；求全部顶点条件表的两遍消息利用前后缀和避免重复累加与$+\infty$相减，总时间仍为$T_{\mathrm{two\text{-}pass}}=O\bigl((|A|+N)q^{w+1}\bigr)$，仅约单次求优的两倍。
+
+结构构建只依赖顶点数与边数，耗时为关于$(n,m)$的多项式，同一拓扑用于多组数值时只需支付一次。大规模精确计数的结果可达$q^n$，实际运算还须计入$O(1+n\log_2q)$位大整数的位复杂度；浮点加权求和则常借逐袋缩放或对数域$\operatorname{log-sum-exp}$防止下溢。
+
+\subsection{存储复杂度}
+\label{sec:graph-dp-memory-cost}
+
+存储复杂度由运行期\emph{同时存活对象的峰值空间}决定，而非累计生成表项的总和。除去只读输入表，单袋合并表$g_u$不必整张存入内存：外层固定接口$\bm x_{S_u}$、内层流式枚举$\bm x_{I_u}$并即时更新当前最小值（或部分和），即可将单袋工作空间从$|\mathcal X_{B_u}|$压至$O(|B_u|)$，使瞬时内存从袋规模$O(q^{w+1})$降阶为接口规模$O(q^w)$。
+
+仅求全局标量时，子消息在父袋合并后即可立即释放，任一时刻仅保留“已生成、待父袋读取”与正在写出的消息，组成\emph{消息存活前沿}$\mathcal F_t$，峰值空间为
+\begin{equation}
+M_{\mathrm{frontier}}=\max_t\sum_{e\in\mathcal F_t}|\mathcal X_{S_e}|.
+\label{eq:graph-dp-frontier-space}
+\end{equation}
+图~\ref{fig:graph-dp-message-frontier}对比了拓扑影响：链状袋树至多并存新旧两条消息（$\leq 2q^w$，与链长$N$无关），星形袋树在根合并前须同时保留全部叶消息（$\leq(N-1)q^w$）；一般分叉树优先处理前沿较大的子树可进一步压低驻栈空间。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=107.500mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-message-frontier/figure.pdf}
+  \caption{消息存活前沿决定峰值存储（绿色箭头为已生成、尚待父袋读取的消息）。(a) 链状袋树仅保留最近一条消息，峰值与链长无关；(b) 星形袋树在根$r$处理前须同时保留所有叶袋消息。}
+  \label{fig:graph-dp-message-frontier}
+\end{figure}
+
+若按标准回溯恢复最优配置，所有非根节点的回溯表须常驻至前序阶段结束；由引理~\ref{lem:graph-dp-unique-internal}的$\sum_{u\neq r}|I_u|\leq n$，总空间为
+\begin{equation}
+M_{\mathrm{back}}=\sum_{u\neq r}|\mathcal X_{S_u}|\cdot|I_u|=O(n\,q^w).
+\label{eq:graph-dp-backtrack-space}
+\end{equation}
+保留集条件查询则还须容纳$|\mathcal X_R|$项输出表。
+
+\subsection{中间结果的保留策略}
+\label{sec:graph-dp-time-memory-tradeoff}
+
+固定树分解结构与流式单袋求值后，向上阶段产生两类主要中间数据：全部$N-1$条接口消息（总量$M_{\mathrm{msg}}=\sum_{u\neq r}|\mathcal X_{S_u}|$）与全部$N-1$张回溯表（总量$M_{\mathrm{back}}=\sum_{u\neq r}|\mathcal X_{S_u}|\cdot|I_u|$）。这些表在生成后是否还需复读，取决于具体下游任务；提前释放能压低内存峰值，但后续若仍需已释放的信息，就必须付出额外的重算时间。按保留程度从高到低，实际实现通常在\emph{全部缓存}、\emph{部分缓存}、\emph{用后释放}与\emph{按需重算}四种策略之间取舍。
+
+\paragraph{全部缓存}
+当任务既需快速恢复最优配置，或者要在向上一遍后紧接着执行第~\ref{sec:graph-dp-bag-two-pass}小节的向下第二遍消息以求全部袋与全部顶点的条件最小成本表（或全部顶点条件权重累计表）时，直接保留全部向上消息$m_{u\to p}$与回溯表$b_u$。
+
+在此策略下，前序恢复配置每袋只需一次$O(1)$查表，总耗时$O\bigl(N(w+1)\bigr)$；向下第二遍消息可直接读取已缓存的兄弟子消息配合前后缀和发信，无任何重算，两遍总时间保持在$O\bigl((|A|+N)q^{w+1}\bigr)$。其代价是常驻内存随袋数线性增长至$O\bigl((N+n)q^w\bigr)$（若仅做单遍恢复而不发第二遍，消息仍可逐袋释放，只常驻$M_{\mathrm{back}}$）。
+
+\paragraph{部分缓存}
+在团树或高合并度袋树上，许多袋一次消去多个内部变量（$|I_u|>1$），此时回溯表总空间$M_{\mathrm{back}}=\sum_{u\neq r}|\mathcal X_{S_u}|\cdot|I_u|$往往显著大于消息表本身$M_{\mathrm{msg}}$。若既要精确恢复最优配置又希望省去整套回溯表，可以只缓存向上消息$m_{u\to p}$而不存回溯表$b_u$，前序恢复时利用已确定的接口取值在袋内局部重算内部选择。
+
+具体而言，前序恢复到达非根节点$u$时，父袋已唯一确定接口的最优取值$\bm x^\star_{S_u}$。借助已保留的子消息$\{m_{c\to u}:c\in\operatorname{ch}(u)\}$，只需针对这一组已知接口取值枚举$|\mathcal X_{I_u}|$种内部配置，重新计算
+\begin{equation}
+g_u(\bm x^\star_{S_u},\bm x_{I_u})=\Phi_u(\bm x^\star_{S_u},\bm x_{I_u})+\sum_{c\in\operatorname{ch}(u)}m_{c\to u}(\bm x^\star_{S_c\cap S_u},\bm x_{S_c\setminus S_u}),
+\label{eq:graph-dp-local-recompute}
+\end{equation}
+按与向上阶段一致的字典序平局规则取最小点$\bm x^\star_{I_u}$后，随即释放这批子消息。全树局部重算的总额外时间为
+\begin{equation}
+T_{\mathrm{recomp}}=\sum_{u\neq r}|\mathcal X_{I_u}|\bigl(|A_u|+|\operatorname{ch}(u)|+1\bigr)=\sum_{u\neq r}\frac{|\mathcal X_{B_u}|}{|\mathcal X_{S_u}|}\bigl(|A_u|+|\operatorname{ch}(u)|+1\bigr).
+\label{eq:graph-dp-recompute-cost}
+\end{equation}
+对比式~\eqref{eq:graph-dp-upward-time}可见，每个袋的重算量都比向上求值缩小了$|\mathcal X_{S_u}|$倍：只要接口非空（$|\mathcal X_{S_u}|\geq2$），就有$T_{\mathrm{recomp}}\leq T_{\mathrm{up}}/2$；在接口较宽而内部变量较少的常见情形下（如$|\mathcal X_{S_u}|\approx q^w$且$|I_u|=1$），重算耗时仅为向上求值的$O(q^{-w})$，几乎不增加总体运行时间便省去了全部回溯表。
+
+若袋数$N$极大，使全部向上消息的空间$M_{\mathrm{msg}}=O(Nq^w)$仍超出内存上限，还可进一步只缓存少量\emph{检查点消息}，恢复落入相邻检查点之间时仅重新计算该局部区段的向上消息：按步长$\sqrt{N}$设置检查点可将存储压至$O(\sqrt{N}\,q^w)$而时间仅乘以常数因子；改用树重心递归分治设置检查点，则可将存储压至$O(q^w\log N)$，时间乘以$O(\log N)$因子。
+
+\paragraph{用后释放}
+如果任务只需要一个全局标量——即全局最小成本$F^\star$（无需最优配置）、可行配置总数，或加权总和$Z$——那么根本不必生成回溯表$b_u$。配合流式内部枚举，每当父袋完成合并并写出自身消息后，立即释放全部子消息。这一策略在不增加任何时间（仍为单遍$T_{\mathrm{up}}$）的前提下，把额外峰值内存压低至消息存活前沿$M_{\mathrm{frontier}}+O(w)$，对长链状或窄带状图尤为有利。
+
+需要注意其边界：一旦消息在合并后立即释放且未保存回溯表，根袋虽能算出$F^\star$与$\bm x^\star_{B_r}$，却丢失了各子树内部如何配合接口达到最优的记录。若事后仍需恢复完整配置，每个子袋$u$只能在固定$\bm x^\star_{S_u}$后重新计算整棵子树的消息递推，在深度为$\Theta(N)$的链状袋树上总时间最坏退化至$O(N\,T_{\mathrm{up}})$。
+
+\paragraph{按需重算}
+面向第~\ref{sec:graph-dp-query-structure}小节保留集$R\subseteq V$的条件查询$F_R(\bm x_R)$（或条件累计表$Z_R(\bm x_R)$），标准做法是在将$R$补成团的图$\mathcal G_R$上构建树分解并缓存整张$|\mathcal X_R|$项输出表，之后对任意$\bm x_R$均$O(1)$读取。但该路线面临双重放大：一是$|R|$较大时输出表$|\mathcal X_R|\approx q^{|R|}$本身可能超出内存；二是将分散的保留变量集合$R$补成团可能显著抬高结构宽度$w_R\geq w$；例如在树宽为$1$的树上取$k$个分散叶顶点作为$R$，补团后$\mathcal G_R$的树宽至少升至$k-1$。
+
+若下游只需查询其中少数$m$个特定候选配置$\bm x^{(1)}_R,\ldots,\bm x^{(m)}_R$（$m\ll|\mathcal X_R|$），更经济的做法是不建整张条件表，改为每次将待查$\bm x^{(t)}_R$作为常数代入原始局部函数，在原结构（或诱导子图$\mathcal G[V\setminus R]$上宽度只降不升的分解，$w'\leq w\leq w_R$）上按用后释放重算一次标量结果。建全表路线的时空开销为$O\bigl((|A|+N_R)q^{w_R+1}+|\mathcal X_R|\bigr)$与$\Theta\bigl(M_{\mathrm{frontier}}(\mathcal G_R)+|\mathcal X_R|\bigr)$，而$m$次按需重算为$O\bigl(m(|A|+N)q^{w+1}\bigr)$与$\Theta\bigl(M_{\mathrm{frontier}}(\mathcal G)\bigr)$。因此当$m$较小或补团导致$w_R>w$时，按需重算不仅省去输出表存储，总时间也往往更优；反之当$R$本就共袋（$w_R=w$）且查询密集时，一次建表缓存的总体开销更低。
+
+表~\ref{tab:graph-dp-retention-strategies}汇总了上述四种策略的时空对照。实际应用中应先固定目标任务与树分解结构，再结合各袋真实状态乘积选定合适策略。
+
+\begin{table}[!htb]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{23mm}>{\raggedright\arraybackslash}p{21mm}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{24mm}@{}}
+    \toprule
+    策略 & 适用任务 & 保留中间对象 & 总时间 & 峰值存储\\
+    \midrule
+    全部缓存 & 快速回溯或两遍全部顶点条件表 & 全部消息（及回溯表） & $T_{\mathrm{up}}$或$T_{\mathrm{two\text{-}pass}}$ & $O\bigl((N+n)q^w\bigr)$\\[3pt]
+    部分缓存 & 恢复$\bm x^\star$且回溯表内存受限 & 向上消息或检查点（不存$b_u$） & $T_{\mathrm{up}}+T_{\mathrm{recomp}}$ & $M_{\mathrm{msg}}+O(w)$\\[3pt]
+    用后释放 & 仅求$F^\star$、总计数或总权重$Z$ & 仅前沿消息$\mathcal F_t$ & $T_{\mathrm{up}}$ & $M_{\mathrm{frontier}}+O(w)$\\[3pt]
+    按需重算 & 条件查询少数$m$个指定$\bm x_R$ & 每轮仅前沿消息（不建$F_R$表） & $m\,T_{\mathrm{up}}$（宽度$\leq w$） & $M_{\mathrm{frontier}}(\mathcal G)+O(w)$\\
+    \bottomrule
+  \end{tabular}
+  \caption{树分解计算中四种中间结果保留策略的时空对照（峰值存储均不含只读输入表）。其中$T_{\mathrm{up}}=O\bigl((|A|+N)q^{w+1}\bigr)$，$T_{\mathrm{recomp}}$由式~\eqref{eq:graph-dp-recompute-cost}给出（非空接口下不超过$T_{\mathrm{up}}/2$），$M_{\mathrm{frontier}}$与$M_{\mathrm{msg}}$分别为消息存活前沿与全部向上消息的规模。}
+  \label{tab:graph-dp-retention-strategies}
+\end{table}

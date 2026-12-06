@@ -1,0 +1,201 @@
+% 第14章第1节：树分解基础（树分解的定义；树分解的基本性质；树宽；团树）。
+
+\section{树分解基础}
+\label{sec:graph-dp-construction-problem}
+\label{sec:graph-dp-scope-graph}
+\label{sec:graph-dp-bags}
+
+本节不涉及具体构造算法，而是先围绕“树分解”这一静态结构对象本身建立完整认识，四个小节分两层递进。前两小节确立任意合法树分解的定义与正确性基础：先从消元簇抽象出袋与接口并给出树分解的公理化定义，再证明它自动保证局部作用域整体容纳与相邻接口两侧分隔。由于同一张图的合法树分解并不唯一，后两小节从两个互补维度进一步刻画这些结构：从袋的大小维度引入图的固有下界——树宽，从节点冗余度维度引入消除包含冗余后的最紧凑形态——团树，并阐明团树摆脱单向消元次序的结构优势。
+
+\subsection{树分解的定义}
+\label{sec:graph-tree-decomposition}
+\label{sec:graph-dp-decomposition-definition}
+
+回顾第~\ref{sec:graph-dp-tree-to-general}节，在一般图上按消元次序$\pi=(v_1,\ldots,v_n)$执行变量消元时，第$i$步消去变量$v_i$需要取出当前所有作用域含$v_i$的函数集合$\mathcal F_i$，相加并对$x_{v_i}$取最小，输出新中间表$\psi_i(\bm x_{S_i})$。这一步在同一张表里联合枚举的全部变量集合，就是消元簇$B_i=\{v_i\}\cup S_i$：从代数上看，$B_i$是$\mathcal F_i$中全部函数作用域的并集；从原始关系图上看，$S_i=N^+_\pi(v_i)$正是$v_i$在当前图中的剩余邻居（经填充边补成团），它也是新表$\psi_i(\bm x_{S_i})$交由后续步骤读取的接口。
+
+以第~\ref{sec:graph-dp-scopes}节的三元作用域算例按次序$(1,4,2,3)$消元为例（图~\ref{fig:graph-dp-bags-interface}）：消去$x_1$与$x_4$分别涉及消元簇$\{1,2,3\}$与$\{2,3,4\}$，它们各自产出以$\{2,3\}$为接口的中间表，再交由对应消元簇$\{2,3\}$的消去$x_2$步骤合并，最后汇总至消元簇$\{3\}$。若只保留“哪些变量同在一张表里处理、相邻表通过哪些共享变量衔接”，按中间表的去向将这些变量子集连起来，就得到图~\ref{fig:graph-dp-bags-interface}中间的一棵树；进一步把已完全落在相邻大节点中的$\{2,3\}$与$\{3\}$并入邻节点后，只剩$\{1,2,3\}$与$\{2,3,4\}$两个节点，交集$\{2,3\}$正是它们的公共接口（图~\ref{fig:graph-dp-bags-interface}右）。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=103.283mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-elimination-to-bags/figure.pdf}
+  \caption{从消元步骤抽象出袋树。左：三元作用域算例的原始关系图。中：按$(1,4,2,3)$消元时各步消元簇构成一棵树，箭头表示中间表的传递方向。右：并入被包含的$\{2,3\}$与$\{3\}$后仅剩两个袋，交集$\{2,3\}$（绿色）为接口。}
+  \label{fig:graph-dp-bags-interface}
+\end{figure}
+
+把这种“以变量子集为节点、以交集为接口”的树结构从具体消元过程和函数数值中彻底剥离出来，即可作一般性的公理化定义。准备放进同一张表里同时枚举的变量集合称为\term{袋}（bag），由袋连成的树称为袋树。袋树的边表示两个计算单元之间交换一张以共享变量为索引的表，它与原始关系图中表示变量耦合的边含义不同。同一个变量可以出现在多个袋中；为保证每个局部函数都能归入某个袋中求值，且不同袋里的同一个变量保持取值一致，袋树必须满足下面的三条公理。
+
+\begin{definition}[树分解]
+\label{def:graph-dp-tree-decomposition}
+设$\mathcal G=(V,E)$是有限无向图。$\mathcal G$的一个\term{树分解}（tree decomposition）记为$(\mathcal T,\{B_t\}_{t\in T})$，其中$\mathcal T$是以$T$为节点集的有限树，每个节点$t\in T$关联一个称为袋的变量子集$B_t\subseteq V$，且满足以下三条性质：
+\begin{enumerate}
+  \item \emph{顶点覆盖}：每个顶点$v\in V$至少属于一个袋；
+  \item \emph{边覆盖}：对每条边$\{u,v\}\in E$，存在某个袋同时包含$u$与$v$；
+  \item \emph{运行交集}：对每个顶点$v\in V$，所有包含$v$的袋节点组成的集合$T_v=\{t\in T:v\in B_t\}$在$\mathcal T$中连通。
+\end{enumerate}
+第三个条件称为\term{运行交集性质}（running intersection property）。
+\end{definition}
+
+由于树中任意两点之间路径唯一，$T_v$连通等价于：若$v$同时出现在$B_s$与$B_t$中，则$\mathcal T$上从$s$到$t$的唯一路径上的每个袋都包含$v$。直观地说，沿袋树行进时，一个变量一旦离开视野就不会再次出现。
+
+图~\ref{fig:graph-dp-ladder-decomposition}展示了六顶点梯子图的树分解：四个袋$\{1,2,4\},\allowbreak\{2,4,5\},\allowbreak\{2,3,5\},\allowbreak\{3,5,6\}$排成一条路径，像一个大小为$3$的滑动窗口自左向右扫过梯子。每次向右移动一步，窗口左侧已汇总完毕的顶点移出当前袋，只需经接口保留仍在窗口内的两个顶点；运行交集性质保证已移出的顶点不会在更右侧重新出现。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=101.850mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-ladder-decomposition/figure.pdf}
+  \caption{梯子图的树分解。(a) 两排顶点与三条横档构成的梯子图；(b) 四个袋排成路径，边旁绿色集合为相邻袋接口。含顶点$2$的袋（蓝色）连成连续一段，满足运行交集。}
+  \label{fig:graph-dp-ladder-decomposition}
+\end{figure}
+
+只满足顶点覆盖和边覆盖还不够。图~\ref{fig:graph-dp-running-intersection}对比了路径$1-2-3-4$上同一组三个袋的两种连接：若把不含$2$的袋$\{3,4\}$插在$\{1,2\}$与$\{2,3\}$之间，中间袋传递的表不以$x_2$为索引，两侧便无法约束$x_2$取同一个值，拼出的结果不对应合法配置。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=111.016mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-running-intersection/figure.pdf}
+  \caption{运行交集的作用。上下两图使用相同的三个袋，均覆盖路径$1-2-3-4$的全部顶点和边。上图满足运行交集；下图中含$2$的两个袋被不含$2$的红色袋$\{3,4\}$隔开，$T_2$不连通，不是合法树分解。}
+  \label{fig:graph-dp-running-intersection}
+\end{figure}
+
+对给定袋树独立核验合法性十分直接：先确认$\mathcal T$是树并核对顶点覆盖与边覆盖，再对每个顶点$v$统计两端袋都含$v$的袋树边条数$e_v$。这些边恰是$\mathcal T$在$T_v$上的诱导子图的边，而树的诱导子图无环（必为森林），故总有$e_v\leq|T_v|-1$，且等号成立当且仅当$T_v$连通。例如图~\ref{fig:graph-dp-running-intersection}下图中$|T_2|=2$而$e_2=0$，立即暴露违例；这一共享边计数关系也将在第~\ref{sec:graph-dp-clique-tree}小节直接用于构造团树。
+
+\subsection{树分解的基本性质}
+\label{sec:graph-dp-clique-containment}
+\label{sec:graph-dp-interface-separation}
+
+为什么定义~\ref{def:graph-dp-tree-decomposition}的三条看似简洁的条件，就足以支撑一般图上的精确动态规划？原因在于它们自动蕴含两项关键性质：每个高阶局部函数的作用域都能整体放进某个袋，且删去袋树的任意一条边后，接口都能把两侧的变量与局部项彻底隔开。
+
+\paragraph{局部作用域的整体容纳}
+求值时，每个局部函数$\phi_a(\bm x_{S_a})$必须整体归入某个同时包含$S_a$全部变量的袋。在原始关系图中，作用域$S_a$是一个团（顶点两两相邻）。定义~\ref{def:graph-dp-tree-decomposition}只要求每条边被某个袋覆盖，但借助树上子树的相交性质，可以证明任何团都必然整体落在同一个袋中。
+
+\begin{lemma}[两两相交的子树有公共节点]
+\label{lem:graph-dp-subtree-helly}
+设$\mathcal T$是有限树，$T_1,\ldots,T_k$（$k\geq1$）是$\mathcal T$的非空连通子树且两两相交，则存在节点同时属于全部$T_j$。
+\end{lemma}
+
+\begin{proof}
+任选$\mathcal T$的一个节点作根。对每个非空连通子树$T_j$，其中深度最小的节点必唯一（若有两个深度最小节点，连接它们的树上路径必经过深度更小的公共祖先，由连通性该祖先也在$T_j$中，矛盾），记为$r_j$，则$T_j$的每个节点都是$r_j$的后代。取$j^\ast$使$r_{j^\ast}$的深度最大，下面证$r_{j^\ast}\in T_l$对所有$l$成立。
+
+对任意$l\neq j^\ast$，取$x\in T_l\cap T_{j^\ast}$，则$x$在$r_{j^\ast}$为根的子树内。考察$T_l$中从$x$到$r_l$的路径：若$r_l$不是$r_{j^\ast}$的后代，该路径走出$r_{j^\ast}$子树时必经$r_{j^\ast}$，故$r_{j^\ast}\in T_l$；若$r_l$是$r_{j^\ast}$的后代，由$r_{j^\ast}$深度最大必有$r_l=r_{j^\ast}$，同样有$r_{j^\ast}\in T_l$。
+\end{proof}
+
+\begin{lemma}[团被某个袋容纳]
+\label{lem:graph-dp-clique-in-bag}
+设$(\mathcal T,\{B_t\}_{t\in T})$是$\mathcal G$的树分解，$C\subseteq V$是$\mathcal G$的非空团，则存在节点$t\in T$满足$C\subseteq B_t$。
+\end{lemma}
+
+\begin{proof}
+由顶点覆盖与运行交集，每个$T_v$（$v\in C$）都是$\mathcal T$的非空连通子树；对任意$u,v\in C$，边$\{u,v\}$被某袋覆盖，故$T_u\cap T_v\neq\varnothing$。由引理~\ref{lem:graph-dp-subtree-helly}，存在节点$t\in\bigcap_{v\in C}T_v$，即$C\subseteq B_t$。
+\end{proof}
+
+图~\ref{fig:graph-dp-clique-in-bag}直观展示了证明思路：每个变量的子树向上延伸到最高节点，最高节点最深的那个袋必然被团中其余变量的子树穿过。由此，原始关系图的任意树分解都自动容纳每一个高阶局部函数的作用域。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=95.268mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-clique-in-bag/figure.pdf}
+  \caption{团$\{u,v,w\}$被某袋容纳的证明示意。$r_u,r_v,r_w$为三棵子树离根最近的节点；$r_w$最深，而$T_u,T_v$均与$T_w$相交，故必经过$r_w$，粗圈袋$B_{r_w}$同时包含$u,v,w$。}
+  \label{fig:graph-dp-clique-in-bag}
+\end{figure}
+
+\paragraph{相邻袋接口的两侧分隔}
+删去袋树的一条边$\{s,t\}$，袋树分成含$s$与含$t$的两部分；记$s$一侧全部袋出现的变量之并为$V_{s|t}$，$t$一侧为$V_{t|s}$。若某变量$v$同时出现在两侧，连接它在两侧出现位置的树上路径必经过边$\{s,t\}$，由运行交集即知$v\in B_s\cap B_t$，于是
+\begin{equation}
+V_{s|t}\cap V_{t|s}\subseteq B_s\cap B_t.
+\label{eq:graph-dp-interface-separation}
+\end{equation}
+进一步结合引理~\ref{lem:graph-dp-clique-in-bag}，每个局部函数的作用域整体落在一侧，两侧独有变量之间绝不存在直接跨接的局部项。
+
+\begin{lemma}[接口分隔两侧]
+\label{lem:graph-dp-interface-separation}
+设$(\mathcal T,\{B_t\}_{t\in T})$是原始关系图的树分解，$\{s,t\}$是袋树的一条边。则式~\eqref{eq:graph-dp-interface-separation}成立，且对每个局部函数$\phi_a$，$S_a\subseteq V_{s|t}$或$S_a\subseteq V_{t|s}$；因而没有任何局部项同时读取$V_{s|t}\setminus B_t$与$V_{t|s}\setminus B_s$中的变量。
+\end{lemma}
+
+\begin{proof}
+式~\eqref{eq:graph-dp-interface-separation}已证。由引理~\ref{lem:graph-dp-clique-in-bag}，存在袋$B_x$包含$S_a$，按$x$落在$s$侧或$t$侧即有$S_a\subseteq V_{s|t}$或$S_a\subseteq V_{t|s}$。若$\phi_a$同时含$y\in V_{s|t}\setminus B_t$与$z\in V_{t|s}\setminus B_s$，不妨设$S_a\subseteq V_{s|t}$，则$z\in V_{s|t}\cap V_{t|s}\subseteq B_s$，矛盾。
+\end{proof}
+
+图~\ref{fig:graph-dp-interface-separation}展示了接口的分隔作用：固定相邻袋的交集$\{3,4\}$后，左侧独有变量$\{1,2\}$与右侧独有变量$\{5,6\}$完全独立，这正是袋树消息递推不丢失信息的根本保证。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=103.406mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-interface-separation/figure.pdf}
+  \caption{相邻袋接口分隔两侧变量与局部项。删去虚线袋树边后，两侧变量集的交为接口$\{3,4\}$，任何局部项均整体归入某一侧，不直接跨接左侧独有变量$\{1,2\}$与右侧独有变量$\{5,6\}$。}
+  \label{fig:graph-dp-interface-separation}
+\end{figure}
+
+\subsection{树宽}
+\label{sec:graph-dp-treewidth}
+
+同一张图通常存在许多合法树分解——最粗放的做法是把全部$n$个顶点放进单个袋。但在袋树上做动态规划时，每个袋都需要联合枚举袋内全部变量的状态，因此\emph{最大袋的大小}直接决定了计算代价的指数阶。为了从“袋能压到多小”的维度比较不同分解并刻画图本身的复杂程度，引入分解宽度与图的树宽。
+
+\begin{definition}[宽度与树宽]
+\label{def:graph-dp-treewidth}
+设$(\mathcal T,\{B_t\}_{t\in T})$是有限无向图$\mathcal G=(V,E)$的一个树分解。该树分解的\emph{宽度}（width）定义为最大袋大小减一，即$\max_{t\in T}|B_t|-1$；$\mathcal G$的所有合法树分解宽度的最小值称为$\mathcal G$的\term{树宽}（treewidth），记为$\operatorname{tw}(\mathcal G)$。
+\end{definition}
+
+由于把全集$V$放入单袋总构成宽度为$n-1$的平凡树分解，任何非空有限图的树宽总有定义且不超过$n-1$。定义中减一的约定，是为了让至少含一条边的树宽度恰好等于$1$。要确定一张图的精确树宽，需要两步配合：构造一个合法分解给出上界，再用拓扑结构论证下界。下面沿“稀疏到稠密”的典型图谱系考察它们的精确树宽（图~\ref{fig:graph-dp-treewidth-examples}）。
+
+对于无边非空图，每个顶点单独成袋并任意连成树，所有袋大小均为$1$，树宽为$0$。对于至少含一条边的树，任选根$\rho$，为每个非根顶点$u$建立袋$\{u,p(u)\}$并按父子关系连接（根的各子袋依次连成链），即可验证顶点覆盖、边覆盖与运行交集全部成立且最大袋大小为$2$；森林只需对各连通分量分别分解再用空接口边连成一棵树。另一方面，只要图含至少一条边，边覆盖便迫使某个袋至少含两个顶点，因此树宽不能小于$1$，从而至少含一条边的树与森林树宽恰为$1$。
+
+一旦图中出现环，树宽便至少升至$2$。对任意含环图的任一树分解选定根，在环上取使最高节点$r_w$深度最大的顶点$w$；$w$在环上的两个邻居$u,v$均与$w$相邻，故$T_u,T_v$均与$T_w$相交，沿用引理~\ref{lem:graph-dp-subtree-helly}的证明即知$r_w\in T_u\cap T_v$，袋$B_{r_w}$同时包含$u,v,w$三点，宽度至少为$2$。由此立即推得：树宽为$1$的图恰好是至少含一条边的森林。反之，四环有分解$\{1,2,3\}-\{1,3,4\}$，任意长度的梯子图也有图~\ref{fig:graph-dp-ladder-decomposition}所示的窗口分解，宽度均为$2$，因此一切环与至少两列的梯子图树宽均恰为$2$。在谱系的另一端，完全图$K_n$的全体顶点构成$n$-团，由引理~\ref{lem:graph-dp-clique-in-bag}任何树分解都必有一个袋装下全部$n$个顶点，故$\operatorname{tw}(K_n)=n-1$，树分解对完全图没有任何节省。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=93.052mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-treewidth-examples/figure.pdf}
+  \caption{三个四顶点图及其最小宽度树分解（绿色为接口）。(a) 树：树宽$1$；(b) 四环：树宽$2$；(c) 完全图$K_4$：树宽$3$。}
+  \label{fig:graph-dp-treewidth-examples}
+\end{figure}
+
+树宽只取决于图$\mathcal G$本身的拓扑结构，与具体消元次序无关（第~\ref{sec:graph-dp-treewidth-induced-width}小节将严格证明，它恰好等于所有消元次序中的最小诱导宽度，也等于所有弦化中最小的团数减一）。直观地说，树宽衡量的是图离一棵树有多远：图越接近树，树宽越小，动态规划表的指数规模$q^{w+1}$也就越可控。
+
+\subsection{团树}
+\label{sec:graph-dp-clique-tree-properties}
+
+上一小节的树宽从“最大袋有多大”这一维度刻画了树分解的宽度下界；然而在保持相同宽度的前提下，同一张图的合法树分解在节点数量上仍可能大相径庭——许多袋可能被相邻大袋完全包含，既不增加覆盖也不提供新信息。本小节从“消除包含冗余”的维度出发，先对一般树分解建立冗余子袋的收缩规则，再在弦图上导出最紧凑的标准形态——团树，并阐明它与单一消元次序解耦的结构优势。
+
+\subsubsection{冗余子袋的收缩}
+
+在一棵合法树分解中，若某个袋$B_s$被它的相邻袋$B_t$完全包含（$B_s\subseteq B_t$），则$B_s$不覆盖任何$B_t$之外的顶点或边，在动态规划中也只做多余的原样转发——例如图~\ref{fig:graph-dp-bags-interface}中间的四节点袋树里，$\{3\}\subset\{2,3\}\subset\{2,3,4\}$便是逐层被邻袋包含的冗余子袋。下面的引理说明，反复把这类子袋收缩并入邻袋既安全又彻底。
+
+\begin{lemma}[冗余子袋的收缩]
+\label{lem:graph-dp-bag-contraction}
+设$(\mathcal T,\{B_t\}_{t\in T})$是有限无向图$\mathcal G$的树分解。若$\mathcal T$中存在相邻节点$s,t$满足$B_s\subseteq B_t$，则收缩边$\{s,t\}$（删去$s$、保留袋$B_t$，并将原本连向$s$的其余树边改连到$t$）所得袋树仍是$\mathcal G$的合法树分解，且宽度不变。反复执行上述收缩直至不再存在相邻包含关系后，树中任意两个不同节点均不再存在包含关系。
+\end{lemma}
+
+\begin{proof}
+由于$B_s\subseteq B_t$，$B_s$覆盖的全部顶点与边本已被$B_t$覆盖，故顶点覆盖与边覆盖不变，且最大袋大小不变。对任意顶点$v\in V$，若$v\in B_s$则必有$v\in B_t$，收缩两端均含$v$的树边$\{s,t\}$相当于把连通子树$T_v$中的一条边缩成一点，连通性保持；若$v\notin B_s$则$s\notin T_v$，收缩后$T_v$不变。故收缩后仍满足运行交集。
+
+每次收缩使节点数严格减一，过程必在有限步后终止于“任意相邻两袋互不包含”。此时假若树中存在不相邻两节点$u,w$满足$B_u\subseteq B_w$，取$\mathcal T$上从$u$到$w$的路径上与$u$相邻的第一个节点$s$：对每个$v\in B_u$，因$v\in B_w$且$s$位于$u$到$w$的路径上，由运行交集必有$v\in B_s$，从而$B_u\subseteq B_s$，与相邻袋互不包含矛盾。
+\end{proof}
+
+\subsubsection{极大团与团树}
+
+将引理~\ref{lem:graph-dp-bag-contraction}应用于弦图$\mathcal H$——$\mathcal H$既可以是原本无填充的弦图，也可以是第~\ref{sec:graph-dp-chordal}小节中按某消元次序补边弦化得到的填充图$\mathcal G^+_\pi$。在弦图中，若不能再添入其他顶点而保持成团，则称该团为\term{极大团}（maximal clique），注意与顶点数最多的最大团相区分。若$\mathcal H$的一棵树分解中每个袋都是$\mathcal H$的团，且已收缩到任意两袋互不包含，那么结合引理~\ref{lem:graph-dp-clique-in-bag}（$\mathcal H$的每个团必含于某袋）可知：一方面，每个极大团都包含于某个袋，而该袋本身是团，故二者必然相等；另一方面，每个袋自身也是极大团，否则它会被包含它的某个极大团所对应的袋严格包含，与互不包含矛盾。因此剩下的袋恰好不重不漏地对应$\mathcal H$的全部极大团。
+
+\begin{definition}[团树]
+\label{def:graph-dp-clique-tree}
+设$\mathcal H$是有限无向弦图。以$\mathcal H$的全部极大团为袋集合、每个极大团恰好出现一次且满足运行交集性质的树分解，称为$\mathcal H$的\term{团树}（junction tree，也称clique tree）。
+\end{definition}
+
+在保持相同宽度的前提下，团树消除了全部包含冗余，是弦图上节点最精简的树分解形式（下一节将证明弦图的极大团数不超过顶点数$n$，且任何弦图都存在团树）。
+
+图~\ref{fig:graph-dp-clique-tree-example}用一张六顶点弦图展示消去冗余子袋前后的对比。图~\ref{fig:graph-dp-clique-tree-example}(a)的弦图$\mathcal H$由中心三角形$\{2,3,4\}$与三个外接三角形$\{1,2,3\},\{2,4,5\},\{3,4,6\}$组成，恰有这四个极大团。图~\ref{fig:graph-dp-clique-tree-example}(b)是一棵宽度同为$2$的六节点树分解（可由完美消元序$(1,5,6,2,3,4)$得到），其中黄色虚线标出的$\{3,4\}$与$\{4\}$被相邻大袋$\{2,3,4\}$逐层包含；按引理~\ref{lem:graph-dp-bag-contraction}将这两个冗余子袋收缩并入$\{2,3,4\}$后，便得到图~\ref{fig:graph-dp-clique-tree-example}(c)的四节点分叉团树——中心袋$\{2,3,4\}$分别经接口$\{2,3\},\{2,4\},\{3,4\}$连接三个外围袋，不再有任何多余节点。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=106.000mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/clique-tree-example/figure.pdf}
+  \caption{六顶点弦图的含冗余袋树与团树。(a) 中心三角形$\{2,3,4\}$外接三个三角形的弦图$\mathcal H$；(b) 宽度为$2$的六节点袋树（对应完美消元序$(1,5,6,2,3,4)$），黄色虚线袋$\{3,4\}$与$\{4\}$是被$\{2,3,4\}$逐层包含的冗余子袋；(c) 收缩冗余子袋后得到的分叉团树，四个袋恰为$\mathcal H$的全部极大团，边旁绿色集合为相邻袋接口。}
+  \label{fig:graph-dp-clique-tree-example}
+\end{figure}
+
+\subsubsection{消元序无关性与换根复用}
+
+相比上一章一次性执行的单向变量消元，树分解与团树在两个层面上摆脱了对特定消元次序的依赖。
+
+\paragraph{给定弦化下的消元序无关性}
+一张弦图$\mathcal H$通常存在多条不同的完美消元序。以图~\ref{fig:graph-dp-clique-tree-example}(a)的六顶点弦图为例，$(1,5,6,2,3,4)$与$(5,6,4,1,2,3)$都是零填充的完美消元序：前者消去顶点后依次留下冗余子袋$\{3,4\}$与$\{4\}$，后者则留下冗余子袋$\{2,3\}$与$\{3\}$，两条次序生成的六步消元簇序列各不相同。然而一旦收缩掉被包含的冗余子袋，两种次序最终都落回完全相同的四个极大团$\{1,2,3\},\{2,3,4\},\{2,4,5\},\{3,4,6\}$以及同一棵分叉团树。换言之，极大团集合完全由弦图$\mathcal H$本身的拓扑结构唯一决定，不随具体采用了哪一条完美消元序而改变。
+
+需要注意区分一般非弦图的情形：在非弦图$\mathcal G$上，如果选用两条消元次序补出了\emph{不同的}填充弦图$\mathcal G^+_\pi$，它们自然对应不同的弦化与不同的团树；但只要弦化后的弦图$\mathcal H$已经选定，团树的袋集合便与具体消元序无关。
+
+\paragraph{换根自由度与双向消息复用}
+单次变量消元把“先消谁、后消谁、最后保留谁”绑定在一条单向流水线上，每换一个查询目标就必须重新排定消元次序并从头计算。树分解与团树则将局部耦合静态保存为一棵无向树，不再预设固定的消元方向。
+
+在图~\ref{fig:graph-dp-clique-tree-example}(c)的同一棵团树上，若选中心袋$\{2,3,4\}$作根并自叶向根汇总，对应于先消外围顶点$1,5,6$再处理$\{2,3,4\}$的次序$(1,5,6,2,3,4)$；若改选外围袋$\{1,2,3\}$作根，则先将$\{2,4,5\},\{3,4,6\}$汇入$\{2,3,4\}$，再经接口$\{2,3\}$汇总进$\{1,2,3\}$，对应于先消$5,6,4$的次序$(5,6,4,1,2,3)$，宽度恒保持不变。更进一步，只需沿团树边向上、向下各传递一遍消息，就能让\emph{每个袋}同时收齐来自其余全部分支的摘要信息，以约两倍于单次求优的代价一次性答复所有顶点的条件查询。明确了树分解与团树的概念、性质与优势之后，下一节给出从图构造这两类计算结构的具体算法，并严格建立它们与消元次序之间的双向等价。

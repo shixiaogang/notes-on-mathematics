@@ -1,0 +1,243 @@
+% 第9章第2节：精确贪心选择（典型可贪心问题；拟阵公理；排序贪心算法；Rado-Edmonds定理）。
+
+\section{精确贪心选择}
+\label{sec:exact-greedy-selection}
+
+当目标函数是模函数$F(S)=\sum_{v\in S}w_v$（其中每个元素$v\in V$带非负收益权重$w_v\geq0$）时，各元素的边际增益恒等于自身权重$w_v$，不随已选集合改变。此时逐轮贪心退化为最简单的策略：先把全部元素按权重从大到小排好序，再依次扫描，只要加入当前元素后仍属于可行集族$\mathcal F$就选入。
+
+一个根本问题是：究竟哪些子集选择问题可以直接用这种“按权重降序逐个选入”的贪心算法求得\emph{精确最优解}？本节先从几类具体的资源筛选问题与反例出发，找出决定贪心成败的共同结构，再将其抽象为拟阵公理，并用Rado--Edmonds定理给出充要判据。
+
+\subsection{典型可贪心问题}
+\label{sec:exact-greedy-examples}
+
+先看三类在实际筛选中常见的可行集族，它们表面形式不同，却都能直接用按权重降序的贪心算法精确求解。
+
+\paragraph{问题一：总名额上限筛选}
+从$n$个候选项目中至多选出$k$个，可行集族为$\mathcal F=\{S\subseteq V:|S|\leq k\}$。按单项收益从高到低依次选入前$k$个正权项目，显然得到最大总收益：若任一方案未选前$k$大中的某个元素，用它替换方案中权重更小的元素，总收益不降。
+
+\paragraph{问题二：带分组名额上限的资源筛选}
+设$n$个候选资源（例如申请课题、备选课程或候选人）按类别互不相交地分为$m$个组$V=V_1\sqcup V_2\sqcup\cdots\sqcup V_m$，第$j$组至多允许入选$k_j$个，即
+\[
+  \mathcal F=\bigl\{S\subseteq V:\ |S\cap V_j|\leq k_j\ \text{对每个 }j=1,\ldots,m\bigr\}.
+\]
+因为各组彼此不交，一个元素加入后是否超额只取决于它所在组$V_j$的已选个数。按全体元素的权重从大到小扫描，每遇到一个元素，只要它所在组尚未满额就选入；这等价于在每个组$V_j$内各自挑出权重最大的前$k_j$个正权元素，因而必然给出全局精确最优解。
+
+\paragraph{问题三：分层累计名额筛选}
+在分组限额的基础上，常常还有上级大类的总额限制。例如全体资源$V$分为硬件组$V_1$、软件组$V_2$与算法组$V_3$，要求硬件组至多$2$项、软件组至多$2$项、算法组至多$2$项，同时“工程大类”$V_1\cup V_2$合计至多$3$项，全盘合计至多$4$项。更一般地，设$\mathcal L\subseteq\mathcal P(V)$是一族\emph{层状集合}（laminar family），即$\mathcal L$中任意两个集合要么互不相交，要么其中一个包含另一个；每个$L\in\mathcal L$带有上限$k_L\in\mathbb N$，可行集族为
+\[
+  \mathcal F=\bigl\{S\subseteq V:\ |S\cap L|\leq k_L\ \text{对每个 }L\in\mathcal L\bigr\}.
+\]
+这一模型也包含“带截止期的单位时间任务筛选”：若任务$v$的截止期为$d_v\in\{1,\ldots,T\}$，集合$S$能全部按期完成当且仅当对每个$t=1,\ldots,T$，截止期不超过$t$的已选任务数至多为$t$——这正是取嵌套链$L_t=\{v:d_v\leq t\}$与上限$k_{L_t}=t$的特例。令人意外的是，即使多层上限相互叠加，按权重从大到小逐个检验并选入仍然总能得到精确最优解。
+
+\paragraph{对照：贪心失配的两个反例}
+并非所有看起来简单的向下封闭约束都能用按权重降序的贪心精确求解。考察下面两个反例。
+
+\begin{example}[相邻冲突与不等成本的贪心失配]
+\label{ex:exact-greedy-counterexamples}
+\begin{enumerate}
+  \item \textbf{重叠时段冲突选课}：有三门候选课程$a,b,c$，课程$b$的上课时段同时与$a$和$c$重叠，而$a$与$c$互不重叠，因此可行集族为
+  \[
+    \mathcal F=\bigl\{\varnothing,\{a\},\{b\},\{c\},\{a,c\}\bigr\}.
+  \]
+  设三门课的学分收益为$w_b=5$、$w_a=w_c=4$。按权重降序贪心先选$b$（权重$5$），随后$a$和$c$都与$b$冲突而无法再选，贪心输出$\{b\}$，总收益$5$；但最优解是$\{a,c\}$，总收益$4+4=8$（见图~\ref{fig:v1-matroid-interval-counterexample}）。
+  \item \textbf{不等成本预算筛选}：底集$\{u,w\}$，总预算$B=100$，成本$c_u=1,c_w=100$，收益权重$w_u=60,w_w=100$，可行集族为$\{\varnothing,\{u\},\{w\}\}$；按权重降序虽然此例能选$w$，但若改为底集$\{u_1,u_2,w\}$、成本$c_{u_1}=c_{u_2}=50,c_w=100$、收益$w_w=70,w_{u_1}=w_{u_2}=50$、预算$B=100$，按权重降序先选$w$得收益$70$，而最优解$\{u_1,u_2\}$收益为$100$。
+\end{enumerate}
+\end{example}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=109.407mm]{figures/01-sets-and-univariate-calculus/02-combinatorics/tikz/matroid-interval-counterexample/figure.pdf}
+  \caption{重叠时段冲突选课中排序贪心的失配与交换公理失效。左：三个时段$a,b,c$中$b$与$a,c$均重叠，权重$w_b=5$高于$w_a=w_c=4$，按权重降序贪心先选$b$后被锁死在单元素解$\{b\}$（收益$5$），错失双元素最优解$\{a,c\}$（收益$8$）。右：对比可行集$A=\{b\}$与$B=\{a,c\}$，虽然$|A|=1<2=|B|$，但$B\setminus A$中的任何元素都不能并入$A$保持可行，违反扩充交换公理。}
+  \label{fig:v1-matroid-interval-counterexample}
+\end{figure}
+
+比较正反两类例子，关键差异落在可行集族的\emph{局部扩充能力}上。在重叠时段反例中，可行集$A=\{b\}$只有$1$个元素，可行集$B=\{a,c\}$有$2$个元素，却找不到$B\setminus A$中的任何元素能加入$A$保持可行——选了$b$就会把路堵死。而在前面三类可贪心问题中，只要一个可行集$A$比另一个可行集$B$小，就总能从$B\setminus A$中挑出一个元素补进$A$而不破坏可行性。
+
+\subsection{拟阵公理}
+\label{sec:matroid-axioms}
+
+把上述局部扩充能力写成一条公理，并与独立集系统的非空性、遗传性合在一起，就得到组合数学中的\term{拟阵}（matroid）。
+
+\begin{definition}[拟阵]
+\label{def:matroid}
+设$V$为有限底集，$\mathcal I\subseteq\mathcal P(V)$为$V$的一族子集。若二元组$\mathcal M=(V,\mathcal I)$满足以下三条公理，则称$\mathcal M$为$V$上的一个\term{拟阵}（matroid），$\mathcal I$中的子集称为独立集：
+\begin{enumerate}
+  \item \textbf{非空性}：$\varnothing\in\mathcal I$。
+  \item \textbf{遗传性}：若$B\in\mathcal I$且$A\subseteq B$，则$A\in\mathcal I$。
+  \item \textbf{\term{交换公理}}（exchange axiom，亦称扩充公理）：若$A,B\in\mathcal I$且$|A|<|B|$，则存在元素$e\in B\setminus A$，使得$A\cup\{e\}\in\mathcal I$。
+\end{enumerate}
+拟阵中按包含关系极大的独立集（即再加入任何元素都不再独立的集合）称为拟阵的\emph{基}（base）。
+\end{definition}
+
+交换公理立刻推出一条基本结构性质：在同一个拟阵中，无论按什么顺序扩充独立集，最终到达的一切极大独立集（基）都必然含有完全相同数量的元素。
+
+\begin{theorem}[拟阵基的等势性]
+\label{thm:matroid-equicardinal-bases}
+设$\mathcal M=(V,\mathcal I)$为有限拟阵，则$\mathcal M$的所有基具有相同的元素个数。更一般地，对任意子集$S\subseteq V$，$S$的所有按包含关系极大的独立子集具有相同的元素个数。
+\end{theorem}
+\begin{proof}
+任取$\mathcal M$的两个基$B_1,B_2$。若$|B_1|\neq|B_2|$，不妨设$|B_1|<|B_2|$；由交换公理，存在元素$e\in B_2\setminus B_1$使得$B_1\cup\{e\}\in\mathcal I$，这与$B_1$是按包含关系极大的独立集矛盾。故必有$|B_1|=|B_2|$。
+
+更一般地，对任意子集$S\subseteq V$，令限制集族$\mathcal I|_S=\{I\in\mathcal I:I\subseteq S\}$。容易验证$(S,\mathcal I|_S)$同样满足非空性、遗传性与交换公理，因而是$S$上的拟阵，其基恰为$S$的极大独立子集。由前段结论，它们具有相同的元素个数。
+\end{proof}
+
+定理~\ref{thm:matroid-equicardinal-bases}给出了一条简洁实用的快速否定判据：只要一个独立集系统中存在两个元素个数不等的极大可行集，它就一定不是拟阵。回看例~\ref{ex:exact-greedy-counterexamples}中的两个反例：重叠时段选课中$\{b\}$（含$1$门课）与$\{a,c\}$（含$2$门课）都是不可再扩充的极大可行集；不等成本预算筛选中$\{w\}$（含$1$项）与$\{u_1,u_2\}$（含$2$项）同样大小不等。二者均违背基的等势性，因此都不是拟阵。
+
+基于定理~\ref{thm:matroid-equicardinal-bases}，对任意子集$S\subseteq V$，$S$的所有极大独立子集的共同大小唯一确定了$S$的\emph{秩}，由此定义拟阵的秩函数
+\[
+  r_{\mathcal M}(S)=\max\bigl\{|I|:I\subseteq S,\ I\in\mathcal I\bigr\},
+\]
+特别地，$r_{\mathcal M}(V)$即为拟阵所有基的共同大小，称为拟阵$\mathcal M$的秩。给定任意$X,Y\subseteq V$，先取$X\cap Y$的极大独立子集$I_0$，再将其逐步扩充为$X\cup Y$的极大独立子集$I_2\supseteq I_0$；由遗传性，$I_2\cap X\in\mathcal I$、$I_2\cap Y\in\mathcal I$且$I_2\cap X\cap Y=I_0$，于是
+\[
+  \begin{aligned}
+    r_{\mathcal M}(X)+r_{\mathcal M}(Y)
+    &\geq |I_2\cap X|+|I_2\cap Y|\\
+    &=|I_2|+|I_2\cap X\cap Y|
+     =r_{\mathcal M}(X\cup Y)+r_{\mathcal M}(X\cap Y).
+  \end{aligned}
+\]
+可见拟阵的秩函数$r_{\mathcal M}$本身正是第~\ref{chap:set-families-and-functions}章中归一化、单调且次模的整数集合函数。
+
+下面分三段逐一验证第~\ref{sec:exact-greedy-examples}小节的三类可贪心问题均满足拟阵的三条公理。
+
+\paragraph{均匀拟阵：总名额上限筛选}
+给定非负整数$k\leq|V|$，总名额上限筛选的可行集族为$\mathcal I=\{S\subseteq V:|S|\leq k\}$。空集含$0\leq k$个元素，故$\varnothing\in\mathcal I$；若$B\in\mathcal I$且$A\subseteq B$，则$|A|\leq|B|\leq k$，从而$A\in\mathcal I$。非空性与遗传性均成立。
+
+再验证交换公理：设$A,B\in\mathcal I$且$|A|<|B|$。此时必有$|A|\leq|B|-1\leq k-1$，且$B\setminus A$至少含$|B|-|A|\geq 1$个元素。从中任取一个元素$e\in B\setminus A$，并入后恰有$|A\cup\{e\}|=|A|+1\leq k$，故$A\cup\{e\}\in\mathcal I$。所得拟阵称为$V$上的\emph{均匀拟阵}（uniform matroid，当$n=|V|$时常记为$U_{k,n}$），其基恰为全部$\binom{n}{k}$个$k$元子集。
+
+\paragraph{划分拟阵：带分组名额上限的资源筛选}
+设底集划分为两两不交的$m$个组$V=V_1\sqcup V_2\sqcup\cdots\sqcup V_m$，第$j$组给定名额上限$k_j\in\mathbb N$，可行集族为
+\[
+  \mathcal I=\bigl\{S\subseteq V:\ |S\cap V_j|\leq k_j\ \text{对每个 }j=1,\ldots,m\bigr\}.
+\]
+空集在每一组中的交集大小均为$0\leq k_j$，故$\varnothing\in\mathcal I$；若$B\in\mathcal I$且$A\subseteq B$，则每组都有$|A\cap V_j|\leq|B\cap V_j|\leq k_j$，故遗传性成立。
+
+再验证交换公理：设$A,B\in\mathcal I$且$|A|<|B|$。由于$V_1,\ldots,V_m$互不相交地铺满$V$，将集合大小按组分解可得
+\[
+  \sum_{j=1}^m|A\cap V_j|=|A|<|B|=\sum_{j=1}^m|B\cap V_j|.
+\]
+若每一组都满足$|A\cap V_j|\geq|B\cap V_j|$，对所有组求和将导出$|A|\geq|B|$，与假设矛盾。因此必存在某个组下标$j^*$使得$|A\cap V_{j^*}|<|B\cap V_{j^*}|\leq k_{j^*}$。于是$(B\setminus A)\cap V_{j^*}$非空，从中任取$e$并入$A$后，第$j^*$组计数变为$|A\cap V_{j^*}|+1\leq k_{j^*}$，其余各组计数不变，故$A\cup\{e\}\in\mathcal I$。所得拟阵称为\emph{划分拟阵}（partition matroid）。
+
+\paragraph{层状拟阵：分层累计名额筛选}
+设$\mathcal L\subseteq\mathcal P(V)$为层状集合族（即对任意$X,Y\in\mathcal L$，必有$X\cap Y=\varnothing$、$X\subseteq Y$或$Y\subseteq X$三者之一），每个受限层$L\in\mathcal L$带有容量上限$k_L\in\mathbb N$，可行集族为
+\[
+  \mathcal I=\bigl\{S\subseteq V:\ |S\cap L|\leq k_L\ \text{对每个 }L\in\mathcal L\bigr\}.
+\]
+与划分拟阵同理，$\varnothing\in\mathcal I$，且向下取子集不会使任何一层超出上限$k_L$，非空性与遗传性显然成立。
+
+下面证明交换公理。设$A,B\in\mathcal I$且$|A|<|B|$，把对$A$而言已经“满额”的受限层单独挑出来，记满额层族为
+\[
+  \mathcal T=\bigl\{L\in\mathcal L:\ |A\cap L|=k_L\bigr\}.
+\]
+若$\mathcal T=\varnothing$，则每一层对$A$都留有余量（$|A\cap L|\leq k_L-1$），任取$e\in B\setminus A$并入$A$都不会超限。若$\mathcal T\neq\varnothing$，取$\mathcal T$中按包含关系\emph{极大}的成员，记为$L_1,L_2,\ldots,L_r$：因它们彼此互不包含，由$\mathcal L$的层状性质，这$r$个极大满额层必然两两不交，且它们的并集$U=L_1\sqcup L_2\sqcup\cdots\sqcup L_r$恰好覆盖了$\mathcal T$中一切满额层的全部元素。
+
+对每个$t=1,\ldots,r$，由于$L_t$对$A$已满额而$B\in\mathcal I$可行，必有$|A\cap L_t|=k_{L_t}\geq|B\cap L_t|$；将这$r$个两两不交集合上的不等式相加，得到$|A\cap U|\geq|B\cap U|$。结合总元素数$|A|<|B|$，两边减去$U$内计数即得
+\[
+  |A\setminus U|=|A|-|A\cap U|<|B|-|B\cap U|=|B\setminus U|.
+\]
+因此$(B\setminus A)\setminus U$非空，从中任取一个元素$e$。对任意包含$e$的受限层$L\in\mathcal L$，因$e\notin U$，该层$L$不可能属于满额族$\mathcal T$（否则$L$必被某个极大满额层$L_t$包含，推出$e\in L\subseteq U$，矛盾），故$|A\cap L|\leq k_L-1$，加入$e$后至多变为$k_L$；而不包含$e$的层交集不变。由此$A\cup\{e\}\in\mathcal I$，交换公理得证，所得拟阵称为\emph{层状拟阵}（laminar matroid）。
+
+\subsection{排序贪心算法}
+\label{sec:matroid-sorting-greedy}
+
+在任意独立集系统$(V,\mathcal I)$与非负权函数$w:V\to\mathbb R_+$（这里$\mathbb R_+=[0,+\infty)$）上，按权重降序逐个检查可行性的贪心算法维护以下状态：
+\begin{itemize}
+  \item 排序后的元素序列$(v_1,v_2,\ldots,v_n)$，满足$w(v_1)\geq w(v_2)\geq\cdots\geq w(v_n)$（权重相同时按预先固定的元素编号由小到大排列）；
+  \item 当前已选独立集$G$，初值为$\varnothing$；
+  \item 当前总权$W=\sum_{v\in G}w(v)$，初值为$0$。
+\end{itemize}
+第$i$步检验$G\cup\{v_i\}\in\mathcal I$：若成立（且若允许负权则还要求$w(v_i)>0$），就令$G\gets G\cup\{v_i\}$、$W\gets W+w(v_i)$；否则跳过$v_i$。
+
+\begin{algorithm}[独立集系统上的排序贪心算法]
+\label{alg:matroid-sorting-greedy}
+输入：有限底集$V$，独立集系统$\mathcal I$的可行性判定规则，非负权函数$w:V\to\mathbb R_+$。输出：可行子集$G\in\mathcal I$及总权$W$。
+\begin{enumerate}
+  \item 将$V$中元素按权重从大到小排序为$v_1,v_2,\ldots,v_n$（权重相同按编号升序）。
+  \item 令$G=\varnothing$，$W=0$。
+  \item 对$i=1,2,\ldots,n$依次执行：若$G\cup\{v_i\}\in\mathcal I$，则令$G\gets G\cup\{v_i\}$，$W\gets W+w(v_i)$。
+  \item 输出$G$与$W$。
+\end{enumerate}
+\end{algorithm}
+
+\begin{example}[分组名额上限资源筛选的执行过程]
+\label{ex:partition-matroid-trace}
+设$6$个候选资源分为两组：算法组$V_1=\{a_1,a_2,a_3\}$（名额上限$k_1=2$）与系统组$V_2=\{b_1,b_2,b_3\}$（名额上限$k_2=1$），单项收益权重为
+\[
+  \begin{gathered}
+  w(b_1)=9,\quad w(a_1)=8,\quad w(b_2)=7,\\
+  w(a_2)=6,\quad w(a_3)=5,\quad w(b_3)=3.
+  \end{gathered}
+\]
+算法~\ref{alg:matroid-sorting-greedy}按降序$(b_1,a_1,b_2,a_2,a_3,b_3)$逐步扫描（见表~\ref{tab:partition-matroid-trace}）：
+\begin{itemize}
+  \item $i=1$：考察$b_1$（权$9$），系统组当前$0<1$，选入，$G=\{b_1\}$；
+  \item $i=2$：考察$a_1$（权$8$），算法组当前$0<2$，选入，$G=\{b_1,a_1\}$；
+  \item $i=3$：考察$b_2$（权$7$），系统组已满（$1=1$），跳过；
+  \item $i=4$：考察$a_2$（权$6$），算法组当前$1<2$，选入，$G=\{b_1,a_1,a_2\}$；
+  \item $i=5,6$：$a_3$与$b_3$所在组均已满额，跳过。
+\end{itemize}
+最终输出$G=\{b_1,a_1,a_2\}$，总收益$W=9+8+6=23$，恰好达到全局最优。
+\end{example}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}ccccccl@{}}
+    \toprule
+    步 & 候选 & 所属组 & 权重 & 组内已选/上限 & 判定 & 更新后$G$与$W$ \\
+    \midrule
+    $1$ & $b_1$ & $V_2$ & $9$ & $0/1$ & 选入 & $\{b_1\}$，$9$ \\
+    $2$ & $a_1$ & $V_1$ & $8$ & $0/2$ & 选入 & $\{b_1,a_1\}$，$17$ \\
+    $3$ & $b_2$ & $V_2$ & $7$ & $1/1$ & 跳过 & $\{b_1,a_1\}$，$17$ \\
+    $4$ & $a_2$ & $V_1$ & $6$ & $1/2$ & 选入 & $\{b_1,a_1,a_2\}$，$23$ \\
+    $5$ & $a_3$ & $V_1$ & $5$ & $2/2$ & 跳过 & $\{b_1,a_1,a_2\}$，$23$ \\
+    $6$ & $b_3$ & $V_2$ & $3$ & $1/1$ & 跳过 & $\{b_1,a_1,a_2\}$，$23$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{分组名额上限筛选（$k_1=2,k_2=1$）上排序贪心算法的执行记录。}
+  \label{tab:partition-matroid-trace}
+\end{table}
+
+\subsection{Rado–Edmonds定理}
+\label{sec:rado-edmonds-theorem}
+
+下面的Rado--Edmonds定理说明：在独立集系统上，拟阵的交换公理不仅是排序贪心对一切非负模函数都精确最优的充分条件，也是必要条件。
+
+\begin{theorem}[Rado--Edmonds 贪心最优性定理]
+\label{thm:rado-edmonds}
+\label{thm:mst-matroid-greedy}
+设$(V,\mathcal I)$是满足非空性与遗传性的独立集系统。则对任意非负权函数$w:V\to\mathbb R_+$，算法~\ref{alg:matroid-sorting-greedy}都输出使$w(I)=\sum_{v\in I}w(v)$最大的独立集，当且仅当$(V,\mathcal I)$满足交换公理（即$(V,\mathcal I)$是拟阵）。
+\end{theorem}
+
+\begin{proof}
+\textbf{充分性（拟阵$\implies$排序贪心精确最优）}：设$(V,\mathcal I)$是拟阵，$w:V\to\mathbb R_+$为任意非负权函数。由权重非负，总存在一个本身是基的最大权独立集；同样，算法~\ref{alg:matroid-sorting-greedy}扫描完所有元素后输出的$G$也是极大独立集（即基）。由定理~\ref{thm:matroid-equicardinal-bases}，设拟阵所有基的共同大小为$r$，将贪心输出按选入次序记为$G=\{g_1,g_2,\ldots,g_r\}$，有$w(g_1)\geq w(g_2)\geq\cdots\geq w(g_r)$；任取一个最大权基$O=\{o_1,o_2,\ldots,o_r\}$，将其元素按权重降序排列为$w(o_1)\geq w(o_2)\geq\cdots\geq w(o_r)$。我们断言：对每个$k\in\{1,\ldots,r\}$都有$w(g_k)\geq w(o_k)$。
+
+若不然，取使$w(g_k)<w(o_k)$成立的最小下标$k$。考察$A=\{g_1,\ldots,g_{k-1}\}$与$B=\{o_1,\ldots,o_k\}$，由遗传性二者均属于$\mathcal I$。因为$|A|=k-1<k=|B|$，由交换公理必存在$o_j\in B\setminus A$（$1\leq j\leq k$）使$A\cup\{o_j\}\in\mathcal I$。此时
+\[
+  w(o_j)\geq w(o_k)>w(g_k),
+\]
+故在算法的降序扫描中，$o_j$排在$g_k$之前。当算法此前扫描到$o_j$时，当时已选集合$A'$满足$A'\subseteq A$；既已有$A\cup\{o_j\}\in\mathcal I$，由遗传性$A'\cup\{o_j\}\in\mathcal I$，算法当时就应当把$o_j$选入$A$，与$o_j\notin A$矛盾。由此对所有$k=1,\ldots,r$均有$w(g_k)\geq w(o_k)$，求和得$w(G)\geq w(O)$，故$G$是全局最优独立集。
+
+\textbf{必要性（排序贪心对一切非负权最优$\implies$交换公理）}：用反证法。假设$(V,\mathcal I)$不满足交换公理，即存在$A,B\in\mathcal I$满足$|A|<|B|$，但对每个$e\in B\setminus A$都有$A\cup\{e\}\notin\mathcal I$。记$p=|A|$；若$p=0$则由遗传性$B$中任一元素均可加入$\varnothing$，与反设矛盾，故$p\geq1$。取$0<\varepsilon<1/p$，使$p(1+\varepsilon)<p+1\leq|B|$，并定义非负权函数
+\begin{equation}
+  w(e)=
+  \begin{cases}
+    1+\varepsilon, & e\in A,\\
+    1, & e\in B\setminus A,\\
+    0, & e\in V\setminus(A\cup B).
+  \end{cases}
+  \label{eq:matroid-counterexample-weights}
+\end{equation}
+在此权重下，$A$中全部$p$个元素排在最前且独立，排序贪心第一阶段必将$A$全部选入；随后扫描权为$1$的$B\setminus A$，因每个$e\in B\setminus A$都满足$A\cup\{e\}\notin\mathcal I$而被全部跳过；其余零权元素即使选入也不增加总权。故贪心输出总权为$w(G)=p(1+\varepsilon)<p+1$。然而$B\in\mathcal I$中每个元素权重至少为$1$，故$w(B)\geq|B|\geq p+1>w(G)$，与排序贪心精确最优矛盾。因此交换公理必成立。
+\end{proof}
+
+\paragraph{复杂度与判别用法}
+若底集规模为$n=|V|$，单次独立性判定$G\cup\{v_i\}\in\mathcal I$的开销为$T_{\mathrm{ind}}$，则算法~\ref{alg:matroid-sorting-greedy}先以$O(n\log n)$时间排序，再执行$n$次独立性判定，总时间为
+\[
+  O(n\log n+n\cdot T_{\mathrm{ind}}).
+\]
+对分组名额上限筛选，只需维护每组已选计数数组，$T_{\mathrm{ind}}=O(1)$，总时间为$O(n\log n)$。若要在所有基中求\emph{最小权基}（例如边权可为任意实数的最小生成树），由于拟阵所有基同有$r$个元素，只需改用互补权重$\tilde w(v)=M-w(v)$（$M>\max_v|w(v)|$），最大化$\sum_{v\in B}\tilde w(v)=rM-w(B)$即等价于最小化$w(B)$，等价于按原权重从小到大排序贪心。
+
+Rado--Edmonds定理给出了判别新问题能否直接用排序贪心精确求解的清晰路线：若目标为非负模函数，先检查可行集族是否满足非空性与遗传性，再检验交换公理（或检查是否存在大小不等的两个极大可行集作为快速否定判据）。后续\BookChapterRef{chap:minimum-spanning-tree}{卷三“最小生成树”章}将把无向图的森林族纳入这一框架，证明其构成图拟阵，从而解释为何Kruskal算法按边权排序贪心总能求得最小生成树。
+
+若目标函数不再是模函数，而只是次模函数（如传感器覆盖），即使在最简单的均匀拟阵（基数约束）上，排序贪心也不再精确最优——这正是下一节的主题。

@@ -1,0 +1,150 @@
+% 第14章第4节：计算结构上的计数与求和（计数；加权求和；交换半环的统一解释；混合汇总的顺序限制）。
+
+\section{计算结构上的计数与求和}
+\label{sec:graph-dp-semiring}
+\label{sec:graph-dp-counting-sums}
+
+前三章与本章前几节围绕配置优化，始终执行“局部项相加、对变量取最小”。本节说明：无论是第~\ref{chap:variable-elimination}章的变量消元，还是本章的树分解袋树递推（乃至第~\ref{chap:local-functions-tree-dp}章的树上消息），只要把“相加与取最小”平行替换为“相乘与求和”，完全相同的消元次序与计算结构就能直接解决第~\ref{sec:graph-dp-problem}节提出的两类汇总计算——可行配置计数与局部权重加权求和。
+
+\subsection{计数}
+\label{sec:graph-dp-feasible-count}
+\label{sec:graph-dp-four-cycle-sums}
+
+给定局部成本函数$\{\phi_a\}_{a\in A}$，将每项替换为它的可行性指示函数
+\[
+\iota_a(\bm x_{S_a})=\begin{cases}1,&\phi_a(\bm x_{S_a})<+\infty,\\0,&\phi_a(\bm x_{S_a})=+\infty\end{cases}.
+\]
+一个配置$\bm x$可行，当且仅当所有局部指示全为$1$（即乘积为$1$），因此可行配置总数为
+\begin{equation}
+N=\sum_{\bm x\in\mathcal X}\ \prod_{a\in A}\iota_a(\bm x_{S_a}).
+\label{eq:graph-dp-feasible-count}
+\end{equation}
+
+在变量消元中，消去$x_i$只需将当前含$i$的全部指示函数相乘并对$x_i$求和，即$\psi_i(\bm x_{S_i})=\sum_{x_i\in\mathcal X_i}\prod_{f\in\mathcal F_i}f$。在树分解的袋树上，非根节点$u$先将归入它的指示值与子袋发来的计数消息相乘，
+\begin{equation}
+h_u(\bm x_{B_u})=\prod_{a\in A_u}\iota_a(\bm x_{S_a})\cdot\prod_{c\in\operatorname{ch}(u)}n_{c\to u}(\bm x_{S_c}),
+\label{eq:graph-dp-count-merge}
+\end{equation}
+再对内部变量$\bm x_{I_u}$求和得到发往父袋的消息：
+\begin{equation}
+n_{u\to p(u)}(\bm x_{S_u})=\sum_{\bm x_{I_u}}h_u(\bm x_{S_u},\bm x_{I_u}).
+\label{eq:graph-dp-count-message}
+\end{equation}
+这里消息$n_{u\to p(u)}(\bm x_{S_u})$的含义是：接口取定$\bm x_{S_u}$时，$u$下方所有内部变量有多少种取值能满足下方全部约束。计数汇总全部可行配置，不存在单一最优解，因而不再需要回溯表。
+
+与最小成本不同，空乘积取$1$、空和取$0$。特别地，若图中存在不受任何局部项约束的孤立变量$x_v$，它单独成袋$\{v\}$时$h_v\equiv1$，但仍须对全部状态求和得出计数$|\mathcal X_v|$（不能错设为$1$）；若图有多个互不相连的分量，不同分量的可行配置自由组合，各分量经空接口传回的标量计数在根处\emph{相乘}（图~\ref{fig:graph-dp-count-product}），与最小成本中各分量相加不同。计数结果为$0$等价于原问题无可行配置（即$F^\star=+\infty$）。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=104.937mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-count-product/figure.pdf}
+  \caption{独立分量的可行配置数相乘。不受约束的孤立变量$x_5\in\{0,1,2\}$贡献因子$3$，与另一个独立分量的$4$种可行对自由组合出$3\times4=12$种配置。}
+  \label{fig:graph-dp-count-product}
+\end{figure}
+
+\subsection{加权求和}
+\label{sec:graph-dp-weighted-sum}
+\label{sec:graph-dp-total-aggregation}
+\label{sec:graph-dp-retained-aggregation}
+
+把$0$--$1$指示值进一步推广为任意非负有限局部权重$w_a(\bm x_{S_a})\geq0$，定义配置$\bm x$的权重为各局部权重之积$W(\bm x)=\prod_{a\in A}w_a(\bm x_{S_a})$，求全部配置的权重总和：
+\begin{equation}
+Z=\sum_{\bm x\in\mathcal X}\ \prod_{a\in A}w_a(\bm x_{S_a}).
+\label{eq:graph-dp-weighted-sum}
+\end{equation}
+可行配置计数正是取$w_a=\iota_a$的特例。注意一般加权和$Z=0$并不自动意味着无可行配置，因为允许在可行组合上赋予零权重。
+
+在变量消元中，每步将含$x_i$的权重相乘并对$x_i$求和（常称和积消元）；在袋树上，非根节点将本地权重乘积与子消息相乘得$h_u$，再对内部变量求和得消息
+\begin{equation}
+z_{u\to p(u)}(\bm x_{S_u})=\sum_{\bm x_{I_u}}h_u(\bm x_{B_u}),
+\label{eq:graph-dp-sum-message}
+\end{equation}
+根处对$B_r$求和即得总量
+\begin{equation}
+Z=\sum_{\bm x_{B_r}}h_r(\bm x_{B_r}).
+\label{eq:graph-dp-root-sum}
+\end{equation}
+与条件最小成本查询完全平行，若指定保留集$R$（变量消元只消$V\setminus R$，或袋树选包含$R$的根袋只对$B_r\setminus R$求和），即得保留集上的条件累计表
+\begin{equation}
+Z_R(\bm x_R)=\sum_{\bm x_{B_r\setminus R}}h_r(\bm x_{B_r}),
+\label{eq:graph-dp-retained-sum}
+\end{equation}
+而沿袋树做两遍和积消息可一次算出所有袋和所有顶点的边际累计表。在链状依赖上，一步和积更新$\sum_{x_{k-1}}h_{k-1}(x_{k-1})w_{k-1,k}(x_{k-1},x_k)$就是行向量右乘矩阵；在一般袋上则是沿指定轴的张量缩并（可参考\BookChapterRef{chap:linear-operations}{卷二“向量、矩阵与张量的运算”章}）。
+
+表~\ref{tab:graph-dp-weights}为三元作用域算例配上非负权重（在原禁止组合处取$0$），表~\ref{tab:graph-dp-three-aggregations}在两袋结构$\{1,2,3\}-\{2,3,4\}$上并列展示了最小成本、可行计数与加权求和的接口消息与根处汇总结果：三种任务共用同一袋树、同一接口与同阶运算量，输出分别为$F^\star=0$、$N=10$与$Z=19$。
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{ccccccccc}
+    \toprule
+    取值 & $000$ & $001$ & $010$ & $011$ & $100$ & $101$ & $110$ & $111$\\
+    \midrule
+    $w_A$ & $1$ & $2$ & $1$ & $0$ & $2$ & $1$ & $1$ & $1$\\
+    $w_B$ & $1$ & $1$ & $2$ & $0$ & $0$ & $2$ & $1$ & $2$\\
+    \bottomrule
+  \end{tabular}
+  \caption{三元作用域算例的非负局部权重（权重为$0$处恰对应表~\ref{tab:graph-dp-ternary-tables}的$+\infty$）。}
+  \label{tab:graph-dp-weights}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{ccccccc}
+    \toprule
+    & \multicolumn{2}{c}{最小成本} & \multicolumn{2}{c}{计数} & \multicolumn{2}{c}{加权求和}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    $(x_2,x_3)$ & 左 & 右 & 左 & 右 & 左 & 右\\
+    \midrule
+    $(0,0)$ & $0$ & $1$ & $2$ & $2$ & $3$ & $2$\\
+    $(0,1)$ & $0$ & $0$ & $2$ & $1$ & $3$ & $2$\\
+    $(1,0)$ & $1$ & $0$ & $2$ & $1$ & $2$ & $2$\\
+    $(1,1)$ & $2$ & $1$ & $1$ & $2$ & $1$ & $3$\\
+    \midrule
+    根处 & \multicolumn{2}{c}{$\min(1,0,1,3)=0$} & \multicolumn{2}{c}{$4+2+2+2=10$} & \multicolumn{2}{c}{$6+6+4+3=19$}\\
+    \bottomrule
+  \end{tabular}
+  \caption{三元作用域算例在接口$\{2,3\}$上三种任务的对照。“左”为袋$\{1,2,3\}$对$x_1$汇总的消息，“右”为根袋$\{2,3,4\}$对$x_4$汇总的结果。}
+  \label{tab:graph-dp-three-aggregations}
+\end{table}
+
+\subsection{交换半环的统一解释}
+\label{sec:graph-dp-sum-correctness}
+
+最小成本、计数与加权求和之所以能原样共用变量消元与袋树递推，是因为它们背后的代数运算满足同一组结构规则。对于非负有限权重上的求和与乘法，第~\ref{sec:graph-dp-tree-idea}节的三条最小值规则有完全平行的版本：
+\[
+\begin{gathered}
+\sum_{y,z}h(y,z)=\sum_z\sum_y h(y,z),\qquad
+\sum_y c\,g(y)=c\sum_y g(y),\\
+\sum_{y_1,\ldots,y_k}\prod_j g_j(y_j)=\prod_j\sum_{y_j}g_j(y_j).
+\end{gathered}
+\]
+由此，定理~\ref{thm:graph-dp-elimination}与定理~\ref{thm:graph-dp-bag-message}的证明逐字适用于计数与加权求和，保证每个配置恰被累计一次，且在纯求和中改变消元次序不改变最终结果。
+
+把这一共性抽象为代数结构：设集合$\mathcal S$配备两种二元运算——$\oplus$负责跨不同配置\emph{汇总}，$\otimes$负责在单个配置内\emph{组合}各局部项。若$\oplus$与$\otimes$均满足结合律与交换律，各有单位元$\bar0$与$\bar1$，满足吸收律$\bar0\otimes a=\bar0$，并且$\otimes$对$\oplus$满足分配律
+\[
+a\otimes(b\oplus c)=(a\otimes b)\oplus(a\otimes c),
+\]
+就称$(\mathcal S,\oplus,\otimes,\bar0,\bar1)$为交换\term{半环}（semiring）。其中最核心的是分配律——它允许把与当前被消去变量无关的项$a$提到汇总运算之外，从而避免全局展开。
+
+本部分涉及的任务分别对应不同的交换半环：最小成本对应$(\mathbb R\cup\{+\infty\},\min,+,\allowbreak+\infty,0)$；计数对应$(\mathbb N,+,\times,0,1)$；加权求和对应$(\mathbb R_{\geq0},+,\times,0,1)$；只判定是否存在可行配置则对应布尔半环$(\{0,1\},\lor,\land,0,1)$。所有正确性证明均不依赖减法或除法，因此在上述任一交换半环上都自动成立。
+
+\subsection{混合汇总的顺序限制}
+\label{sec:graph-dp-mixed-order}
+
+纯最小化中可以任意重排$\min$的顺序，纯求和中也可以任意重排$\sum$的顺序；但如果同一问题对不同变量\emph{混用}求和与取最小（或取最大），就不能随意交换运算次序。
+
+取$2\times2$表$h(y,z)$，两行分别为$(0,1)$与$(1,0)$。先逐行对$z$求和再对$y$取最小得
+\[
+\min_y\sum_z h(y,z)=\min(1,1)=1,
+\]
+而先逐列对$y$取最小再对$z$求和却得
+\[
+\sum_z\min_y h(y,z)=0+0=0.
+\]
+如图~\ref{fig:graph-dp-mixed-aggregation}所示，前者要求所有$z$共用同一个$y$，后者允许$y$随$z$变化，二者回答的是不同的问题。因此遇到混合汇总任务时，消元次序不再自由，必须按目标表达式从内层到外层的顺序先消去内层变量，所需中间表也往往比单一汇总更大。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=91.468mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-mixed-aggregation/figure.pdf}
+  \caption{求和与取最小不能任意换序。(a) 先逐行求和再选一整行，最小和为$1$；(b) 每列各自选最小项再相加，得到$0$。}
+  \label{fig:graph-dp-mixed-aggregation}
+\end{figure}

@@ -1,56 +1,117 @@
-% 第3章第1节：路径成本与松弛（路径成本与最短路问题；距离标签与松弛）。
+% 第4章第1节：最短路问题（问题的定义；问题的三类结果；松弛操作；最优性条件）。
 
-\section{路径成本与松弛}
+\section{最短路问题}
 \label{sec:shortest-path-foundations}
 
-不论是只从单一源点出发，还是同时求所有顶点对之间的路线，最短路问题都建立在同一套基础概念之上：先规定怎样度量一条行走的成本、在什么范围内比较长短，再用距离上界标签与逐弧松弛作为推进搜索和核验最优性的共同机制。第~\ref{sec:graph-opt-sp-problem}小节界定路径成本、单源与全源最短路距离以及负环导致的三类结果；第~\ref{sec:graph-opt-sp-relaxation}小节建立距离标签、松弛操作、逐弧三角不等式最优性条件与前驱树恢复。
+不论是只从单一源点出发，还是同时求所有顶点对之间的路线，最短路问题都建立在同一套基础概念与机制之上。第~\ref{sec:graph-opt-sp-problem}小节先定义行走成本与最短路距离，区分单源与全源两类查询，并以序列编辑距离说明状态图建模；第~\ref{sec:graph-opt-negative-cycles}小节分析负环如何把距离分成三类结果；第~\ref{sec:graph-opt-sp-relaxation}小节引入距离上界标签与逐弧松弛；第~\ref{sec:graph-opt-optimality}小节建立单源与全源的最优性条件，并说明标签稳定后如何沿前驱恢复路线。
 
-\subsection{路径成本与最短路问题}
+\subsection{问题的定义}
 \label{sec:graph-opt-sp-problem}
 \label{sec:graph-opt-path-cost}
 
-输入是有限有向图$\mathcal G=(V,E)$，以及每条弧$u\to v$上的一个实数\emph{长度}（或称弧权）$\ell_{u,v}\in\mathbb R$（在全源最短路中亦记作$w(u,v)$）。长度可以表示距离、时间或转换代价，也允许为负，例如某次转换带来收益。候选对象是连接两个顶点的路线，比较的是路线的总成本。对一条从$u=v_0$到$v=v_k$的行走$W=(v_0,v_1,\ldots,v_k)$，规定它的成本为沿途弧长之和：
+输入是有限有向图$\mathcal G=(V,E)$，其中每条弧$u\to v$带有一个实数长度（或称弧权）$\ell_{u,v}\in\mathbb R$。长度可以表示距离、时间或转换代价，也允许取负值，例如某次转换带来净收益。给定一条从$u=v_0$到$v=v_k$的行走$W=(v_0,v_1,\ldots,v_k)$，其总成本定义为沿途各条弧的长度之和：
 \begin{equation}
-  \ell(W)=\sum_{r=1}^{k}\ell_{v_{r-1},v_r}
-  \quad\Bigl(\text{或记作 }w(W)=\sum_{r=1}^{k}w(v_{r-1},v_r)\Bigr).
+  \ell(W)=\sum_{r=1}^{k}\ell_{v_{r-1},v_r}.
   \label{eq:graph-opt-walk-cost}
 \end{equation}
-只含一个顶点的零步行走成本为零。
+只含单个顶点的零步行走没有任何弧，约定其成本为$0$。
 
-所有长度都等于$1$时，成本就是边数，回到第~\ref{sec:graph-bfs}节广度优先遍历的情形；一般长度下两者不再一致。例如$s$到$t$有一条长$5$的直达弧，又有经过$u$、两段各长$1$的路线，两步路线反而更短。我们要对关注的顶点对$(u,v)$输出从$u$到$v$的最低成本，以及一条达到这个成本的路线。
+当所有弧的长度都等于$1$时，行走成本就是所含边数，问题退化为第~\ref{sec:graph-bfs}节广度优先遍历处理的情形；当弧长互不相同时，经过边数少不再等于总成本低。例如从$s$到$t$有一条长度为$5$的直达弧，另有经$u$中转的两条弧、长度均为$1$，则两步路线的总成本只有$2$，比一步直达更短。
 
-“最短路线”还要先说清在哪些路线中比较。一种选择只允许简单路径，即不重复经过顶点的路径；另一种允许一般的行走，顶点和弧都可以重复。有限图中简单路径只有有限条，因此只要终点可达，最小值一定存在；行走可以无限地绕圈，候选有无穷多个，只能谈成本的下确界。
+给出“最短”的精确定义之前，先要明确比较的范围。简单路径不重复经过任何顶点，在有限图中只有有限多条，只要终点可达，简单路径上的最小成本总是存在。
 
-\begin{definition}[最短路距离、单源最短路与全源最短路]
+一般行走则允许重复经过顶点和弧，在有环的图上可以无限次绕圈，候选行走有无穷多条，成本集合未必有下界。直接在全体有限行走上取下确界，既能用空集的下确界自然表达“不可达”（$+\infty$），也能统一刻画绕负权环无限压低成本的情形（$-\infty$）。
+
+\begin{definition}[最短路距离]
 \label{def:graph-opt-shortest-path}
-给定有限有向图$\mathcal G=(V,E)$与弧长$\ell_{u,v}\in\mathbb R$（或$w(u,v)\in\mathbb R$）。对任意有序顶点对$(u,v)\in V\times V$，记$\mathcal W_{u,v}$为从$u$到$v$的全部有限行走组成的集合，称
+给定有限有向图$\mathcal G=(V,E)$与弧长$\ell_{u,v}\in\mathbb R$。对任意有序顶点对$(u,v)\in V\times V$，记$\mathcal W_{u,v}$为从$u$到$v$的全部有限行走组成的集合，定义从$u$到$v$的\term{最短路}（shortest path）距离为
 \begin{equation}
-  d^*(u,v)=\inf_{W\in\mathcal W_{u,v}}\ell(W)
+  d^*(u,v)=\inf_{W\in\mathcal W_{u,v}}\ell(W),
   \label{eq:graph-opt-shortest-distance}
 \end{equation}
-为从$u$到$v$的\term{最短路}（shortest path）距离，约定空集的下确界为$+\infty$。若某条行走$W\in\mathcal W_{u,v}$满足$\ell(W)=d^*(u,v)$，就称$W$是一条从$u$到$v$的最短路。
-\begin{enumerate}
-  \item 固定单一源点$s\in V$，简记$\delta(v)=d^*(s,v)$，求出从$s$到全部顶点$v\in V$的距离$\delta(v)$及相应路线的问题称为\emph{单源最短路}（single-source shortest paths）问题。
-  \item 同时求出所有有序顶点对$(u,v)\in V\times V$之间的距离矩阵$\bm D=(d^*(u,v))_{u,v\in V}$及相应路线的问题称为\term{全源最短路}（all-pairs shortest paths, APSP）问题。
-\end{enumerate}
+其中空集的下确界约定为$+\infty$。若存在行走$W\in\mathcal W_{u,v}$满足$\ell(W)=d^*(u,v)$，就称$W$是一条从$u$到$v$的最短路。
 \end{definition}
 
-本章的算法计算的都是行走下确界$d^*(u,v)$（单源情形记作$\delta(v)$）。在多数情形中它与简单路径的最小值一致，原因是行走中的绕圈部分可以删掉。
+按查询规模的不同，最短路问题分为两类。固定单一源点$s\in V$，简记$\delta(v)=d^*(s,v)$，求出从$s$到全部顶点$v\in V$的距离$\delta(v)$与相应路线，称为单源最短路（single-source shortest paths）问题。
 
-设行走$W$两次经过顶点$x$，两次之间的一段是从$x$回到$x$的闭行走$C$，删去$C$得到更短的行走$W'$，并且
+同时求出所有有序顶点对$(u,v)\in V\times V$之间的距离矩阵$\bm D=(d^*(u,v))_{u,v\in V}$与相应路线，称为\term{全源最短路}（all-pairs shortest paths，APSP）问题。第~\ref{sec:all-pairs-shortest-paths}节以矩阵形式讨论全源最短路时，按惯例也将弧长写作$w(u,v)$。
+
+\paragraph{编辑距离}
+最短路问题不仅出现在公路网、通信网这类显式给出的图上；许多分步决策问题虽然表面上没有现成的图，只要把中间状态看作顶点、把单步操作及其代价看作带权有向弧，求最低总代价就会转化为状态转移图上的最短路问题。序列比较中的编辑距离就是典型一例。
+
+比较两段序列$\bm a=(a_1,\ldots,a_p)$与$\bm b=(b_1,\ldots,b_q)$时，常问把$\bm a$改写成$\bm b$最少需要多少次单元素操作（插入、删除或替换）。为此构造一张以全体前缀长度对$(i,j)$（$0\leq i\leq p,\ 0\leq j\leq q$）为顶点的有向图，顶点$(i,j)$表示“已把$\bm a$的前$i$个元素改写成$\bm b$的前$j$个元素”。
+
+抵达状态$(i,j)$的最后一步对应至多三条入弧：从$(i-1,j)$到$(i,j)$（$i\geq 1$）表示删去$a_i$，弧长为$1$；从$(i,j-1)$到$(i,j)$（$j\geq 1$）表示插入$b_j$，弧长为$1$；从$(i-1,j-1)$到$(i,j)$（$i,j\geq 1$）表示令$a_i$与$b_j$对应，当$a_i=b_j$时弧长为$0$，当$a_i\neq b_j$时执行一次替换、弧长为$1$。
+
+在这张状态图中，从$(0,0)$到$(i,j)$的每条行走对应一种前缀改写方案，行走成本恰为操作次数；由于每条弧都使$i+j$严格增加，图中没有有向环。记最短路距离为$E(i,j)=d^*\bigl((0,0),(i,j)\bigr)$，则边界为$E(i,0)=i$、$E(0,j)=j$，对$i,j\geq 1$满足递推关系
+\begin{equation}
+  E(i,j)=\min\bigl\{E(i-1,j)+1,\ E(i,j-1)+1,\ E(i-1,j-1)+\mathbb I\{a_i\neq b_j\}\bigr\},
+  \label{eq:graph-opt-edit-distance}
+\end{equation}
+其中$\mathbb I\{\cdot\}$在条件成立时取$1$、否则取$0$。终点距离$E(p,q)$就是把整段$\bm a$改写成$\bm b$的最少操作数，称为两段序列的\term{编辑距离}（edit distance）。若为插入、删除和替换指定不同的固定代价，只需把相应弧长改为对应代价。
+
+例如把$\bm a=(A,B)$改写为$\bm b=(A,C,B)$时，图~\ref{fig:graph-opt-edit-distance-dag}展示了局部状态入弧与整张$3\times 4$状态转移图，按式~\eqref{eq:graph-opt-edit-distance}逐行算出各状态的距离如表~\ref{tab:graph-opt-edit-distance}所示：沿路径$(0,0)\to(1,1)\to(1,2)\to(2,3)$（依次匹配$A$、插入$C$、匹配$B$）的三条弧长之和为$0+1+0=1$，故编辑距离为$E(2,3)=1$。这类无环状态图为何只需按固定次序一遍算出全部最短距离，将在第~\ref{sec:graph-opt-dag-sp}小节给出一般算法与证明。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=106.172mm]{figures/03-graphs/02-combinatorial-optimization/tikz/edit-distance-dag/figure.pdf}
+  \caption{序列编辑距离的有向无环状态转移图。(a) 状态$(i,j)$接受来自$(i-1,j)$（删除$a_i$，权$1$）、$(i,j-1)$（插入$b_j$，权$1$）和$(i-1,j-1)$（匹配权$0$或替换权$1$）的三条入弧。(b) 将$\bm a=(A,B)$改写为$\bm b=(A,C,B)$的$3\times 4$状态图，圆圈内为最短距离$E(i,j)$，绿色粗弧标出最优路径$(0,0)\to(1,1)\to(1,2)\to(2,3)$（总成本$0+1+0=1$）。}
+  \label{fig:graph-opt-edit-distance-dag}
+\end{figure}
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    & $j=0$ & $j=1$（$A$） & $j=2$（$C$） & $j=3$（$B$） \\
+    \midrule
+    $i=0$ & $0$ & $1$ & $2$ & $3$ \\
+    $i=1$（$A$） & $1$ & $0$ & $1$ & $2$ \\
+    $i=2$（$B$） & $2$ & $1$ & $1$ & $1$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{$\bm a=(A,B)$改写为$\bm b=(A,C,B)$的编辑距离表。第$i$行第$j$列为$E(i,j)$，按式~\eqref{eq:graph-opt-edit-distance}逐行计算；右下角$E(2,3)=1$。}
+  \label{tab:graph-opt-edit-distance}
+\end{table}
+
+\subsection{问题的三类结果}
+\label{sec:graph-opt-negative-cycles}
+
+虽然定义~\ref{def:graph-opt-shortest-path}是在全体有限行走上取下确界，但只要途中不存在总长为负的绕行，最短行走就可以化简为简单路径。设一条从$s$到$v$的行走$W$两次经过同一顶点$x$，切去两次出现之间从$x$回到$x$的闭行走$C$，就得到一条同起点同终点、所含弧数更少的新行走$W'$，其成本满足
 \[
   \ell(W')=\ell(W)-\ell(C).
 \]
-只要$C$的成本非负，删去它就不会增加成本。反复删除，直到不再有重复顶点，便得到一条成本不超过$\ell(W)$的简单路径。
+当$\ell(C)\geq 0$时，删去$C$不会使成本升高；若沿途所有闭行走的成本都非负，反复删除重复顶点之间的闭合段，便能将$W$化为一条成本不超过$\ell(W)$的简单路径。
 
-\paragraph{负环与三类结果}
-删除闭合段的论证只在闭合段成本非负时有效。成本为负的有向环称为\term{负环}（negative cycle）。若能从源点$s$走到某个负环，绕若干圈后再走到$v$，则每多绕一圈，成本就再降低一次，于是$\delta(v)=d^*(s,v)=-\infty$。这并不表示存在一条“长度为负无穷的路径”，而是说任何有限成本都能被另一条行走打破。
+反之，当弧长允许为负时，就可能出现总成本严格小于零的有向环，称为\term{负环}（negative cycle）。如果某个负环$C$既能从源点$s$到达，又能从环上继续走到$v$，那么从$s$走到环上、绕环任意多圈后再走向$v$，每多绕一圈总成本就减少$|\ell(C)|>0$。
 
-反过来，若没有这样“从$s$可达、又能到达$v$”的负环，那么$s$到$v$的行走中出现的任一闭合段也不可能为负。原因是一条成本为负的闭行走，在第一个重复顶点处切开，总能分出一个简单环，剩下的部分仍是闭行走。重复这一切分，闭行走的成本就写成若干个简单环的成本之和，其中必有一个为负；这个环位于闭合段上，所以同样从$s$可达、又能到达$v$，与假设矛盾。因此在这种情形下，所有闭合段都可以删除，$\delta(v)$等于简单路径的最小成本，并且由一条简单路径达到。
+此时任何有限成本都能被绕圈更多的行走打破，从而$\delta(v)=-\infty$。需要注意，$\delta(v)=-\infty$并不表示存在一条“长度为负无穷的路径”，而是表明行走成本没有下界。
 
-综上，对任一固定源点$s$，每个顶点$v$的距离属于三类之一：不可达时$\delta(v)=+\infty$；可达且不受负环影响时$\delta(v)$为有限值，并由一条简单路径达到；能从某个$s$可达的负环到达时$\delta(v)=-\infty$。算法的输出也应按这三类给出。
+下面的定理说明，对于固定源点$s$与任意终点$v$，距离$\delta(v)$只有不可达、受可达负环影响和有限最小值这三种可能，且后一种情形必定由简单路径达到。
 
-三类顶点可以出现在同一张图中。图~\ref{fig:graph-opt-distance-outcomes}中，负环$a\to b\to a$只影响它自己及其后继$t$；旁支$u$不能从这个负环到达，距离仍是有限的$4$；另一个负环$x\to y\to x$从$s$出发到不了，对本次查询没有任何影响。所以不能因为图中某处有负环，就把全部顶点都标成负无穷。
+\begin{theorem}[最短路距离的三类结果]
+\label{thm:graph-opt-distance-trichotomy}
+给定有限有向图$\mathcal G=(V,E)$、弧长$\ell_{u,v}\in\mathbb R$与源点$s\in V$，每个顶点$v\in V$的最短路距离$\delta(v)=d^*(s,v)$必属于以下三类之一：
+\begin{enumerate}
+  \item 若$v$从$s$不可达，则$\delta(v)=+\infty$；
+  \item 若存在某个负环从$s$可达且能到达$v$，则$\delta(v)=-\infty$；
+  \item 若$v$从$s$可达且不存在上述负环，则$\delta(v)$为有限实数，并且存在一条至多含$n-1$条弧的简单路径达到$\delta(v)$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+第（1）项由空集下确界的约定直接得到，第（2）项已由上述绕环构造说明。下证第（3）项。
+
+先说明从$s$到$v$的任意行走$W$中，任何闭行走$C$都满足$\ell(C)\geq 0$。用反证法，假设$W$上存在成本$\ell(C)<0$的闭行走$C$。只要$C$除首尾重合外还有重复顶点，就在首次重复处切开，取出一段简单有向环，剩余部分仍是闭行走。
+
+重复这一有限次切分，$C$的成本分解为若干简单有向环成本之和。因总和为负，其中至少有一个简单有向环成本为负；它位于行走$W$上，故既从$s$可达又能到达$v$，与条件矛盾。
+
+于是，对从$s$到$v$的任意行走$W$，反复删去重复顶点所夹的非负闭合段，便得到一条成本不超过$\ell(W)$的简单路径。这表明$\mathcal W_{s,v}$上的下确界等于简单路径成本的最小值。有限图中简单路径至多含$n-1$条弧，当$v$可达时它们构成非空有限集，因此最小值在有限实数处由一条至多含$n-1$条弧的简单路径达到。
+\end{proof}
+
+这三类顶点可以同时出现在同一张图中，负环只影响能从源点经由该环到达的终点。图~\ref{fig:graph-opt-distance-outcomes}中，负环$a\to b\to a$从$s$可达，使环上的$a,b$及其后继$t$的距离变为$-\infty$；旁支$u$无法从该负环到达，距离仍为有限值$4$；另一个负环$x\to y\to x$从$s$不可达，对本次查询没有任何影响。因此算法不能一见图中存在负环就把所有顶点都判为$-\infty$。
+
+在全源最短路问题中，每个有序顶点对$(u,v)$的距离$d^*(u,v)$同样落入这三类。与单源查询的区别在于，全源查询中每个顶点都作为源点出现，一旦图中存在任一负环$C$，环上顶点$u$就满足$d^*(u,u)=-\infty$。因此，全源距离矩阵$\bm D$不含$-\infty$项，当且仅当整张图$\mathcal G$中不存在任何负环。
 
 \begin{figure}[!htb]
   \centering
@@ -59,23 +120,25 @@
   \label{fig:graph-opt-distance-outcomes}
 \end{figure}
 
-无向图中的负边需要特别注意。把无向边$\{u,v\}$换成两条同长的反向弧$u\to v$与$v\to u$以后，一条长为负的无向边自己就构成负环：沿它走过去再走回来，成本是两倍的负长度。因此，把含负边的无向图换成有向图后，本章的负环检测算法会将受影响的距离报告为$-\infty$，不能据此求出“只允许简单路径”时的最小值。下文只在无向边长度非负时用这类转换求有限最短路。
+\paragraph{无向图中的负边}
+将无向图的最短路问题化为有向图时，若把无向边$\{u,v\}$替换为两条等长的反向弧$u\to v$与$v\to u$，一条长度为负的无向边自身就会构成成本为$2\ell_{u,v}<0$的负环：沿它走过去再折返，成本会持续下降。因此，将含负边的无向图直接展开为双向有向图后，负环检测算法会把受影响的距离报告为$-\infty$，不能据此求出“只允许简单路径”时的最小值。本章只在无向边长度非负时采用这种转换求有限最短路。
 
-\subsection{距离标签与松弛}
+\subsection{松弛操作}
 \label{sec:graph-opt-sp-relaxation}
 \label{sec:graph-opt-relaxation}
 
-最短路算法都不直接枚举行走，而是为每个顶点保存一个当前已知的最好成本，在发现更好的路线时更新它。以固定源点$s$为例，设想已经知道一条从$s$到$u$、成本为$d(u)$的路线，又有弧$u\to v$，那么把这条弧接在路线末尾，就得到一条到$v$、成本为$d(u)+\ell_{u,v}$的路线。如果它比$v$目前记录的成本更低，就应该改用它。
+最短路算法不直接枚举行走，而是为每个顶点保存当前已知的最好路线成本，并在发现更短的路线时逐步改小它。具体而言，为每个顶点$v\in V$维护\term{距离标签}（distance label）$d(v)\in\mathbb R\cup\{+\infty\}$与前驱指针$p(v)$，分别记录当前找到的从$s$到$v$的最佳成本及该路线上$v$的前一个顶点；全源最短路则对每个源点$u$分别维护一行$d(u,v)$与$\pi(u,v)$。
 
-\paragraph{松弛操作}
-为每个顶点$v$保存一个\term{距离标签}（distance label）$d(v)\in\mathbb R\cup\{+\infty\}$和一个前驱$p(v)$（在全源最短路中则对每个源点$u$维护一行距离标签$d(u,v)$与前驱$\pi(u,v)$）。单源初始化时令$d(s)=0$，其余顶点$d(v)=+\infty$，前驱为空。对一条弧$u\to v$执行\term{松弛}（relaxation），是指比较当前标签$d(v)$与候选值$d(u)+\ell_{u,v}$：若$d(u)<+\infty$且
+单源算法初始化时令$d(s)=0$，其余顶点$v\neq s$置$d(v)=+\infty$，所有前驱均置为空。
+
+假设当前已经知道从$s$到$u$的一条路线，成本为有限标签$d(u)<+\infty$，而图中又有弧$u\to v$，那么把这条弧接在路线末尾就得到一条到$v$、成本为$d(u)+\ell_{u,v}$的候选路线。对弧$u\to v$执行\term{松弛}（relaxation），就是将当前标签$d(v)$与这一候选成本比较：若$d(u)<+\infty$且严格满足
 \begin{equation}
   d(u)+\ell_{u,v}<d(v),
   \label{eq:graph-opt-relaxation}
 \end{equation}
-就令$d(v)\leftarrow d(u)+\ell_{u,v}$、$p(v)\leftarrow u$；否则什么也不做。只有严格改善时才更新，因而标签只会下降，不会上升。
+就同步更新$d(v)\leftarrow d(u)+\ell_{u,v}$与$p(v)\leftarrow u$；否则保持原状。由于只有严格变小时才改写，每个顶点的标签只会单调下降、不会上升。
 
-图~\ref{fig:graph-opt-relaxation}画出一次松弛的两种结果：候选值$5$小于原标签$8$时，标签与前驱一起改写；原标签已是$4$时，两者都不变。距离数组和前驱数组必须同步修改：如果只改距离而不改前驱，回溯得到的路线成本就不再等于标签。
+图~\ref{fig:graph-opt-relaxation}展示了松弛操作的两类结果：候选值$5$严格小于原标签$8$时，标签与前驱一起改写；原标签已是$4$时，两者都保持不变。距离标签与前驱指针必须同步修改：若只改小了$d(v)$而忘记把$p(v)$改为$u$，事后沿前驱回溯得到的路线成本就不再等于$d(v)$。
 
 \begin{figure}[!htb]
   \centering
@@ -84,28 +147,84 @@
   \label{fig:graph-opt-relaxation}
 \end{figure}
 
-\paragraph{上界不变量与三角不等式最优性条件}
-松弛只从有限标签出发延长路线，由此得到所有最短路算法共用的一个\emph{上界不变量}：每个有限标签$d(v)$都等于某条从$s$到$v$的行走的成本。初始时只有$d(s)=0$有限，对应零步行走。若松弛把$d(v)$改为$d(u)+\ell_{u,v}$，则把$u$的那条行走接上弧$u\to v$，就得到成本恰为新标签的行走。由此立即得到$d(v)\geq\delta(v)$：标签永远是真实距离的上界。后面每种算法要做的，都是说明在适当的条件下，这个上界最终会降到$\delta(v)$。
+\paragraph{上界不变量}
+松弛操作只从有限标签出发延长已有路线，由此建立所有最短路算法共用的上界不变量：从初始状态（$d(s)=0$，其余$d(v)=+\infty$）出发，只要仅通过松弛更新标签，则在任意时刻对每个有限标签$d(v)<+\infty$，都存在一条从$s$到$v$、成本恰好等于$d(v)$的实际行走。
 
-反过来，当没有一条弧还能通过松弛继续改善标签时，即对每条起点标签有限的弧$u\to v$都满足\emph{逐弧三角不等式}
-\begin{equation}
-  d(v)\leq d(u)+\ell_{u,v},
-  \label{eq:graph-opt-shortest-path-certificate}
-\end{equation}
-且$d(s)=0$，则任取一条从$s$到$v$的行走$W=(s=w_0,w_1,\ldots,w_k=v)$，沿$W$把式~\eqref{eq:graph-opt-shortest-path-certificate}逐条相加，中间顶点的标签一正一负恰好裂项相消，得到
+对松弛步数归纳即可看出这一点：初始时只有$d(s)=0$有限，对应$s$处的零步行走；若某次松弛弧$u\to v$把$d(v)$更新为$d(u)+\ell_{u,v}$，将见证$d(u)$的行走接上弧$u\to v$，便得到一条成本恰为新标签的行走。因此任何时刻总有
 \[
-  d(v)\leq d(s)+\ell(W)=\ell(W).
+  d(v)\geq\delta(v),
 \]
-对所有行走$W\in\mathcal W_{s,v}$取下确界即得下界$d(v)\leq\delta(v)$。结合上界不变量$d(v)\geq\delta(v)$，立即确认$d(v)=\delta(v)$。因此，“前驱路线见证上界”与“逐弧三角不等式式~\eqref{eq:graph-opt-shortest-path-certificate}提供下界”合在一起，就构成了不依赖具体算法过程的\emph{最短路最优性证书}。
+即距离标签始终是真实最短距离的上界。后面各类最短路算法所做的，都是在各自条件下安排松弛顺序，使这一上界在有限步内压低到$\delta(v)$。
 
-需要注意，为什么算法不能脱离“从源为零、其余为无穷出发逐弧松弛”的过程，而直接去求解局部不动点方程
+\subsection{最优性条件}
+\label{sec:graph-opt-optimality}
+
+松弛不断压低标签，那么当没有任何一条弧还能通过松弛继续改善标签时，如何确定当前标签就已经等于真实的最短距离？此时每条弧都满足的逐弧三角不等式，恰好与上界不变量一起提供反向的下界证明。下面约定对任意实数$\ell\in\mathbb R$有$+\infty+\ell=+\infty$。
+
+\paragraph{单源最短路}
+先考察固定源点$s\in V$的情形：若算法停止后给出一组距离标签$d:V\to\mathbb R\cup\{+\infty\}$，如何不依赖具体求解过程就确认$d(v)$恰好等于真实距离$\delta(v)$？
+
+\begin{theorem}[单源最短路的最优性条件]
+\label{thm:graph-opt-optimality}
+给定有限有向图$\mathcal G=(V,E)$、弧长$\ell_{u,v}\in\mathbb R$与源点$s\in V$。若标签函数$d:V\to\mathbb R\cup\{+\infty\}$满足以下两个条件：
+\begin{enumerate}
+  \item \textbf{上界见证}：$d(s)\leq 0$，且对每个满足$d(v)<+\infty$的顶点$v\in V$，都存在一条从$s$到$v$、成本等于$d(v)$的有限行走；
+  \item \textbf{逐弧三角不等式}：对图中的每条弧$u\to v\in E$，都有
+    \begin{equation}
+      d(v)\leq d(u)+\ell_{u,v};
+      \label{eq:graph-opt-shortest-path-certificate}
+    \end{equation}
+\end{enumerate}
+则对所有顶点$v\in V$均有$d(v)=\delta(v)$，且图中不存在从$s$可达的负环。
+\end{theorem}
+
+\begin{proof}
+若顶点$v$从$s$不可达，由条件（1）的路线见证可知不可能有$d(v)<+\infty$，因此$d(v)=+\infty=\delta(v)$。
+
+若顶点$v$从$s$可达，任取一条从$s$到$v$的有限行走$W=(s=w_0,w_1,\ldots,w_k=v)$。因为$d(s)\leq 0<+\infty$，沿$W$的每条弧依次应用式~\eqref{eq:graph-opt-shortest-path-certificate}，可知途中每个顶点$w_0,w_1,\ldots,w_k$的标签都只能是有限实数。将各步的实数不等式$d(w_r)\leq d(w_{r-1})+\ell_{w_{r-1},w_r}$（$r=1,\ldots,k$）相加，中间顶点的标签一正一负恰在两侧裂项相消，得到
 \[
-  \delta(v)=\min_{u\to v}\{\delta(u)+\ell_{u,v}\}\quad(v\neq s),\qquad \delta(s)=0\text{？}
+  d(v)\leq d(s)+\sum_{r=1}^{k}\ell_{w_{r-1},w_r}=d(s)+\ell(W)\leq\ell(W).
 \]
-原因在于满足这组局部等式的数组不一定有真实路线支撑。设$s\to a$长$5$，$a\to b$与$b\to a$长都为$0$，则对任意$c\leq5$，取$D(s)=0$、$D(a)=D(b)=c$都满足
+对全体行走$W\in\mathcal W_{s,v}$取下确界，即得下界$d(v)\leq\delta(v)$。这一不等式说明有限标签$d(v)$排除了$\delta(v)=-\infty$的可能，因而图中不存在从$s$可达并能到达$v$的负环（取遍所有可达顶点即知无任何从$s$可达的负环）。另一方面，条件（1）直接给出了上界$d(v)\geq\delta(v)$。两方向合起来，必有$d(v)=\delta(v)$。
+\end{proof}
+
+\paragraph{全源最短路}
+在全源最短路问题中，候选距离矩阵$\bm D=(d(u,v))_{u,v\in V}\in(\mathbb R\cup\{+\infty\})^{n\times n}$的第$u$行$d(u,\cdot)$对应以$u$为源点的一组距离标签。将单源情形的“上界见证”与“逐弧三角不等式~\eqref{eq:graph-opt-shortest-path-certificate}”同时应用于所有源点$u\in V$，便得到全源距离矩阵的最优性条件。
+
+\begin{theorem}[全源最短路的最优性条件]
+\label{thm:graph-opt-apsp-optimality}
+给定有限有向图$\mathcal G=(V,E)$与弧长$\ell_{u,v}\in\mathbb R$。若矩阵$\bm D=(d(u,v))_{u,v\in V}\in(\mathbb R\cup\{+\infty\})^{n\times n}$满足以下两个条件：
+\begin{enumerate}
+  \item \textbf{上界见证}：对每个顶点$u\in V$有$d(u,u)\leq 0$，且对每对满足$d(u,v)<+\infty$的顶点$(u,v)\in V\times V$，都存在一条从$u$到$v$、成本等于$d(u,v)$的有限行走；
+  \item \textbf{逐弧三角不等式}：对每个源点$u\in V$与图中的每条弧$x\to y\in E$，都有
+    \begin{equation}
+      d(u,y)\leq d(u,x)+\ell_{x,y};
+      \label{eq:graph-opt-apsp-optimality}
+    \end{equation}
+\end{enumerate}
+则整张图$\mathcal G$中不存在任何负环，且对所有顶点对$(u,v)\in V\times V$均有$d(u,v)=d^*(u,v)$（特别地，对角线元素恒满足$d(u,u)=0$）。
+\end{theorem}
+
+\begin{proof}
+固定任意顶点$u\in V$，将$\bm D$的第$u$行看作源点为$u$的标签函数$d_u(v)=d(u,v)$，它满足定理~\ref{thm:graph-opt-optimality}的条件（1）与式~\eqref{eq:graph-opt-apsp-optimality}给出的条件（2）。由定理~\ref{thm:graph-opt-optimality}，对所有$v\in V$均有$d(u,v)=d^*(u,v)$，且图中不存在从$u$可达的负环。
+
+令$u$取遍全部顶点：若图中存在某个负环$C$，取$C$上任一顶点$u$即知$C$从$u$可达，矛盾。故$\mathcal G$中不含任何负环，每个顶点的闭行走成本均非负，结合零步行走成本为$0$即得$d(u,u)=d^*(u,u)=0$。
+\end{proof}
+
+真实的全源最短距离还满足三点三角不等式$d^*(u,y)\leq d^*(u,x)+d^*(x,y)$，第~\ref{sec:all-pairs-shortest-paths}节的动态规划正是按中间顶点递推压缩这一关系；而定理~\ref{thm:graph-opt-apsp-optimality}说明，连同路线见证一起，只需逐弧满足式~\eqref{eq:graph-opt-apsp-optimality}就足以确定全部距离。若图中含有负环，则不存在取值于$\mathbb R\cup\{+\infty\}$并同时满足这两项条件的矩阵（沿负环累加式~\eqref{eq:graph-opt-apsp-optimality}会导出矛盾）。
+
+\paragraph{局部不动点方程的局限}
+上述两类最优性条件中的“上界见证”与“逐弧三角不等式”缺一不可。真实距离满足$\delta(s)=0$及局部不动点方程$\delta(v)=\min_{u\to v}\{\delta(u)+\ell_{u,v}\}$（$v\neq s$），但算法不能脱离“从源为零、其余为无穷出发逐弧松弛”的过程，直接去求满足这组局部方程的解。
+
+原因在于只满足局部方程的数组只蕴含了下界方向（条件（2）），却不一定有路线见证（条件（1））。设想图中有$s\to a$长度为$5$，以及一对零成本弧$a\to b$与$b\to a$（长均为$0$）。那么对任意实数$c\leq 5$，赋值$D(s)=0$、$D(a)=D(b)=c$都满足
 \[
   D(a)=\min\{D(s)+5,\ D(b)+0\}=c,\qquad D(b)=D(a)+0=c,
 \]
-而真实距离是$\delta(a)=\delta(b)=5$。这里的零成本环让$a,b$互相“支撑”着一个过低的值，却没有任何从$s$出发的实际路线达到它。初值“源为零、其余为无穷”加松弛更新，恰好保证了每个有限标签都有实际路线见证。
+而真实的最短距离是$\delta(a)=\delta(b)=5$。零成本环让$a$和$b$彼此“循环支撑”出过低的伪解，却没有任何从$s$出发的实际路线能达到这个成本。从“源为零、其余为无穷”出发并只用松弛推进，恰好保证了上界不变量，杜绝了这种假值。
 
-各算法都同时保存标签与前驱。前驱$p(v)$记录最近一次改善该标签时所用的最后一条弧，用于事后恢复最短路树（shortest-path tree），但只在标签不再变化以后才能放心回溯：在一般有环图中，计算中途的前驱指针可能尚未形成从$s$出发的树；若存在可达负环，前驱指针甚至可能首尾相接成环。
+\paragraph{路线恢复}
+各算法都在维护距离标签的同时维护单份前驱指针$p(v)$。每当松弛弧$u\to v$满足$d(u)+\ell_{u,v}<d(v)$时，算法才改写$p(v)\leftarrow u$；由于标签只降不升，任一时刻每条已写入的前驱弧都满足$d(p(w))+\ell_{p(w),w}\leq d(w)$。
+
+当松弛结束、有限距离顶点的标签稳定在$d(v)=\delta(v)$且不受可达负环影响时，这些顶点之间的前驱指针不会成环：若成环，考察环上最后被改写的指针，在它写入前其余前驱弧满足上述不等式而它满足严格不等式，沿环相加即得该环成本为负，与不受可达负环影响矛盾。因此从$v$沿前驱不断回溯必在有限步内回到源点$s$，沿途不等式相加说明所得简单路径的成本恰好等于$\delta(v)$。所有有限距离顶点（除$s$外）的前驱弧合起来组成一棵以$s$为根的最短路树；无负环全源最短路的前驱矩阵$\bm\Pi$的第$u$行同样给出一棵以$u$为根的最短路树。
+
+必须注意，前驱指针只在标签稳定之后才能安全回溯：计算中途前驱还可能被更短的路线改写，而存在可达负环时，循环松弛会让受影响顶点的前驱首尾相接形成有向环。

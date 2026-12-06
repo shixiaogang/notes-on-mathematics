@@ -1,0 +1,483 @@
+% 第13章：一般图上的变量消元（从树到含环图；变量消元算法；消元次序的选择；本章小结）。
+
+\chapter{一般图上的变量消元}
+\label{chap:variable-elimination}
+
+上一章在链和树上利用“删去一条边即可把变量分成只通过单点相连的两侧”，用单变量接口消息在$O(nq^2)$时间内求得全局最优配置。实际配置问题中，依赖图常常含环，局部项也可能同时读取三个及以上变量，这时单变量接口不再足够。
+
+本章把树上“消去一个叶顶点并留下单变量消息”的动作直接推广到任意局部函数集合，建立\term{变量消元}（variable elimination）方法。第~\ref{sec:graph-dp-tree-to-general}节先定义消去单个变量的一般操作，再说明消去变量如何在原始关系图上产生填充边、将其剩余邻居耦合为不可拆分的多变量接口。第~\ref{sec:graph-variable-elimination}节给出完整的变量消元算法——既能全部消完并逆序回溯求全局最优，也能只消去部分变量直接回答保留集的条件最小成本查询——并证明任意消元次序均保持结果正确。第~\ref{sec:graph-dp-order-heuristics}节集中讨论怎样选择消元次序以控制中间表规模，依次研究次序对填充边的影响、无填充理想情形下的弦图与完美消元序，以及一般图上的最小度与最小填充贪心选序。
+
+\section{从树到含环图}
+\label{sec:graph-dp-tree-to-general}
+
+树上动态规划之所以只需单变量接口，是因为总能先消去度为$1$的叶顶点。一旦依赖图含环或局部函数涉及三个及以上变量，图中可能不存在叶顶点，此时需要先明确“消去任意单个变量”的一般规则，再观察这一操作如何改写依赖图并形成多变量接口。
+
+\subsection{单步变量消元}
+\label{sec:graph-dp-elimination-clusters}
+\label{sec:graph-dp-four-cycle}
+
+在树上消去叶顶点$u$时，计算消息$m_{u\to p(u)}$的本质是：取出当前所有作用域含$u$的函数，将它们相加并对$x_u$取最小，再用所得新表替换这些旧函数。由第~\ref{sec:graph-dp-min-rules}小节的无关项外提规则~\eqref{eq:graph-dp-min-rule-shift}与分步取最小规则~\eqref{eq:graph-dp-min-rule-nested}，这一动作对任意局部函数集合中的任意变量都有严格定义，并不依赖图是否无环或顶点度数是否为$1$。
+
+设当前有一组局部函数$\mathcal F$，准备消去变量$x_i$。先取出$\mathcal F$中作用域包含$i$的全部函数，记为$\mathcal F_i$；把它们的作用域之并去掉$i$，记为$S_i=\bigl(\bigcup_{f\in\mathcal F_i}S_f\bigr)\setminus\{i\}$。不含$i$的函数留在最小化之外，含$i$的函数一起合并并对$x_i$取最小，生成以$S_i$为作用域的新函数：
+\begin{equation}
+\psi_i(\bm x_{S_i})=\min_{x_i\in\mathcal X_i}\sum_{f\in\mathcal F_i}f(\bm x_{S_f}),
+\label{eq:graph-dp-elimination-step}
+\end{equation}
+随后从$\mathcal F$中删去$\mathcal F_i$并加入$\psi_i$。若$\mathcal F_i$为空（即$x_i$不出现在任何函数中），则$S_i=\varnothing$，消去$x_i$产生常数$0$（记任意状态为达到者）。这一操作称为\emph{消去}变量$x_i$，这一步同时涉及的变量集合$B_i=\{i\}\cup S_i$称为\term{消元簇}（elimination cluster）。消去$x_i$之后，$x_i$不再出现在剩余函数中，它对后续优化的全部影响都浓缩在$\psi_i(\bm x_{S_i})$里。当$x_i$是成对树上的叶顶点时，$|S_i|=1$，式~\eqref{eq:graph-dp-elimination-step}正好退回上一章的单变量消息；而当$|S_i|\geq 2$时，新函数$\psi_i$便必须同时以$S_i$中的多个变量为索引。
+
+以最简单的无叶图——四个二值变量$x_1,x_2,x_3,x_4\in\{0,1\}$排成的环$1-2-3-4-1$为例，总成本为四条边上的成对项之和（无一元项）：
+\begin{equation}
+F(\bm x)=\phi_{1,2}(x_1,x_2)+\phi_{2,3}(x_2,x_3)+\phi_{3,4}(x_3,x_4)+\phi_{1,4}(x_1,x_4),
+\label{eq:graph-dp-four-cycle}
+\end{equation}
+四张成对成本表见表~\ref{tab:graph-dp-four-cycle-costs}，其中$\phi_{3,4}(1,1)=+\infty$与$\phi_{1,4}(0,1)=+\infty$表示禁止组合。逐一枚举全部$16$种配置可得表~\ref{tab:graph-dp-four-cycle-enumeration}：共有$10$个可行配置，全局最小成本为$F^\star=3$，在唯一最优配置$\bm x^\star=(1,0,0,1)$处达到。
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{cccc}
+    \toprule
+    $\phi_{1,2}(x_1,x_2)$ & $\phi_{2,3}(x_2,x_3)$ & $\phi_{3,4}(x_3,x_4)$ & $\phi_{1,4}(x_1,x_4)$\\
+    \midrule
+    $\begin{bmatrix}3&0\\1&2\end{bmatrix}$ &
+    $\begin{bmatrix}1&3\\1&1\end{bmatrix}$ &
+    $\begin{bmatrix}0&1\\0&+\infty\end{bmatrix}$ &
+    $\begin{bmatrix}3&+\infty\\3&0\end{bmatrix}$\\
+    \bottomrule
+  \end{tabular}
+  \caption{四环算例的局部成本。每张表的行对应作用域中编号较小变量取$0,1$，列对应编号较大变量取$0,1$；例如$\phi_{1,4}(0,1)=+\infty$。}
+  \label{tab:graph-dp-four-cycle-costs}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}cccccccc@{}}
+    \toprule
+    $0000$ & $0001$ & $0010$ & $0011$ & $0100$ & $0101$ & $0110$ & $0111$\\
+    $7$ & $+\infty$ & $9$ & $+\infty$ & $4$ & $+\infty$ & $4$ & $+\infty$\\
+    \midrule
+    $1000$ & $1001$ & $1010$ & $1011$ & $1100$ & $1101$ & $1110$ & $1111$\\
+    $5$ & $3$ & $7$ & $+\infty$ & $6$ & $4$ & $6$ & $+\infty$\\
+    \bottomrule
+  \end{tabular}
+  \caption{四环算例全部$16$种配置的总成本（按$(x_1,x_2,x_3,x_4)$字典序排列）。}
+  \label{tab:graph-dp-four-cycle-enumeration}
+\end{table}
+
+环上每个顶点都与两个邻居相连，不存在度为$1$的叶顶点。按式~\eqref{eq:graph-dp-elimination-step}先消去$x_1$：含$1$的局部项为$\mathcal F_1=\{\phi_{1,2},\phi_{1,4}\}$，剩余作用域$S_1=\{2,4\}$，消元簇$B_1=\{1,2,4\}$，将两项相加并对$x_1$取最小得到二元函数
+\[
+\psi_1(x_2,x_4)=\min_{x_1\in\{0,1\}}\bigl[\phi_{1,2}(x_1,x_2)+\phi_{1,4}(x_1,x_4)\bigr].
+\]
+逐项比较$x_1=0,1$两个候选，算出
+\[
+\begin{aligned}
+\psi_1(0,0)&=\min(3+3,\ 1+3)=4,&\qquad \psi_1(0,1)&=\min(3+\infty,\ 1+0)=1,\\
+\psi_1(1,0)&=\min(0+3,\ 2+3)=3,&\qquad \psi_1(1,1)&=\min(0+\infty,\ 2+0)=2,
+\end{aligned}
+\]
+达到最小值的$x_1$依次为$1,1,0,1$。用$\psi_1(x_2,x_4)$替换$\phi_{1,2},\phi_{1,4}$后，原四变量问题便精确化归为$(x_2,x_3,x_4)$上对$\psi_1(x_2,x_4)+\phi_{2,3}(x_2,x_3)+\phi_{3,4}(x_3,x_4)$的三变量最小化。
+
+\subsection{边的填充与多变量接口}
+\label{sec:graph-dp-fill-in}
+\label{sec:graph-dp-cycle-interface}
+
+在原始关系图上看，单步变量消元对应一个直接的结构变化。由于两个变量在当前图中相邻当且仅当它们共同出现在某个当前函数的作用域中，消去$x_i$时的剩余作用域$S_i$恰好是$i$在当前图中的邻居集合。用新函数$\psi_i(\bm x_{S_i})$替换$\mathcal F_i$后，$S_i$中的所有变量共同出现在$\psi_i$的作用域里，因此在图上必须将$S_i$中尚不相邻的顶点两两连边，再删去$i$及其关联边。这种在消元过程中因新函数产生联合依赖而补入的边称为\term{填充边}（fill-in edge）。
+
+从动态规划的视角看，补成团后的邻居集合$S_i$正是消去$x_i$后留下的\emph{多变量接口}：一旦固定$\bm x_{S_i}$，被消去的$x_i$便与剩余变量完全解耦，所有跨过$S_i$的牵制都已装入$\psi_i(\bm x_{S_i})$。在上面的四环算例中（图~\ref{fig:graph-dp-cycle-interface}），若仿照树上做法只删去单条边$\{1,2\}$，剩余路径$1-4-3-2$依然连通，无法切出只经$x_2$与外部相连的一侧；而消去$x_1$后，原本不相邻的两个邻居$2$与$4$之间补入填充边$\{2,4\}$，从而得到以$(x_2,x_4)$为索引的双变量接口表$\psi_1(x_2,x_4)$。
+
+同理，在第~\ref{sec:graph-dp-scopes}节的三元作用域算例中（图~\ref{fig:graph-dp-elimination-step}），若先消去$x_2$，由于$\phi_A(x_1,x_2,x_3)$与$\phi_B(x_2,x_3,x_4)$均包含$x_2$，其当前邻居集合为$S_2=\{1,3,4\}$。消元后原图中不相邻的$1$与$4$之间补入填充边$\{1,4\}$，三个剩余变量构成三变量接口，所携带的三元条件最小成本表为
+\[
+\psi_2(x_1,x_3,x_4)=\min_{x_2}\bigl[\phi_A(x_1,x_2,x_3)+\phi_B(x_2,x_3,x_4)\bigr]=(3,2,0,+\infty,2,1,2,4).
+\]
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=106.000mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/cycle-multivariable-interface/figure.pdf}
+  \caption{四环$1-2-3-4-1$中消去$x_1$导致的边填充与双变量接口。(a) 删去单条边$\{1,2\}$后，蓝色路径$1-4-3-2$仍把$x_1$与$x_2$连在一起，单点$x_2$无法构成接口。(b) 消去$x_1$（蓝色虚线框）并合并$\phi_{1,2},\phi_{1,4}$后，在邻居$2,4$之间补入绿色虚线填充边$\{2,4\}$，两个黄色顶点共同构成双变量接口，携带$2\times 2$耦合成本表$\psi_1(x_2,x_4)$。}
+  \label{fig:graph-dp-cycle-interface}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=102.687mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-elimination-step/figure.pdf}
+  \caption{三元作用域算例中消去$x_2$时的函数更新与图更新。左：消元前$x_2$同时属于$\phi_A,\phi_B$，当前邻居为$1,3,4$。右：消元后两项被新函数$\psi_2(x_1,x_3,x_4)$取代，删去$x_2$并在邻居间补入绿色虚线填充边$\{1,4\}$，形成三变量接口$\{1,3,4\}$。}
+  \label{fig:graph-dp-elimination-step}
+\end{figure}
+
+\paragraph{多变量接口的不可拆分性}
+填充边并非人为增加了新约束，而是把原来经由被消去变量传递的间接牵制显式记录下来，因此产生的新表一般不能拆回若干单变量表之和。在四环算例中，任何形如$g'(x_2)+h'(x_4)$的有限函数都必满足
+\[
+\bigl[g'(0)+h'(0)\bigr]+\bigl[g'(1)+h'(1)\bigr]=\bigl[g'(0)+h'(1)\bigr]+\bigl[g'(1)+h'(0)\bigr],
+\]
+而前面算出的$\psi_1$却有$\psi_1(0,0)+\psi_1(1,1)=6\neq4=\psi_1(0,1)+\psi_1(1,0)$。若强行分别取最小$g(x_2)=\min_{x_1}\phi_{1,2}=(1,0)$与$h(x_4)=\min_{x_1}\phi_{1,4}=(3,0)$，就会允许两项各自为同一个$x_1$挑选互相矛盾的取值；若在含环图上照搬式~\eqref{eq:graph-dp-tree-message}让各顶点循环发单变量消息，同一部分成本又会沿环被反复计入，不再保证精确。
+
+类似地，在三元作用域算例中当$x_3=1$时，若$x_1=0$，则$\phi_A(0,1,1)=+\infty$迫使$x_2=0$，而$\phi_B(0,1,1)=+\infty$又禁止$x_4=1$，故$\psi_2(0,1,1)=+\infty$，但$\psi_2(0,1,0)=0$与$\psi_2(1,1,1)=4$均有限，说明$\psi_2$必须同时以$x_1,x_4$为索引。因此，一般图上的精确递推必须允许接口同时保留多个变量。
+
+给定一个\term{消元次序}（elimination order）$\pi=(v_1,\ldots,v_n)$，按$\pi$依次在原始关系图上执行“当前邻居补成团并删点”，记第$i$步的新接口——即$v_i$在当前图中的剩余邻居——为$S_i=N^+_\pi(v_i)$，对应的消元簇为$B_i=\{v_i\}\cup S_i$。将全部补入的填充边加入原图得到的图称为$\pi$的\term{填充图}（filled graph），记为$\mathcal G^+_\pi$；最大接口规模$\max_i|S_i|=\max_i|B_i|-1$称为$\pi$的\term{诱导宽度}（induced width）。
+
+\section{变量消元算法}
+\label{sec:graph-variable-elimination}
+\label{sec:graph-dp-elimination-algorithm}
+
+本节将单步变量消元组织为完整的全消元与部分消元算法，给出高阶作用域算例上的追踪过程，并建立消元不变量与诱导宽度复杂度分析。
+
+\subsection{问题与思路}
+
+按指定消元次序$\pi$逐个执行式~\eqref{eq:graph-dp-elimination-step}，每一步都在计算$\psi_i(\bm x_{S_i})$的同时，对每个使$\psi_i(\bm x_{S_i})$有限的$\bm x_{S_i}$记下达到最小值的$x_i$（并列时取编号最小者），作为回溯表$b_i(\bm x_{S_i})$。
+
+\paragraph{全局最小化}
+当全部$n$个变量消完时，当前函数集合$\mathcal F$中只剩下若干空作用域的常数项，它们的总和正是全局最小成本$F^\star$。若$F^\star$有限，按消元的\emph{逆序}逐个恢复变量：轮到$v_i$时，$S_i$中的所有变量均排在$v_i$之后被消去，因而在逆序中均已确定取值，直接查$b_i(\bm x_{S_i}^\star)$即可读出$x_{v_i}^\star$。
+
+\paragraph{部分消元与条件最小成本查询}
+变量消元同样可以直接回答第~\ref{sec:graph-dp-problem}节的条件最小成本查询。若指定保留变量集$R\subseteq V$，只需构造$V\setminus R$的一个消元次序，\emph{只消去$V\setminus R$中的变量、停在$R$不消}。此时剩余函数集合$\mathcal F$中所有函数的作用域均含于$R$，将它们按同一$\bm x_R$相加，直接得到条件最小成本表
+\[
+F_R(\bm x_R)=\sum_{f\in\mathcal F}f(\bm x_{S_f})=\min_{\bm x_{V\setminus R}}F(\bm x_R,\bm x_{V\setminus R}).
+\]
+对任意使$F_R(\bm x_R)$有限的固定配置$\bm x_R$，按已消去变量的逆序查回溯表，同样恢复出一个条件最优配置。
+
+不过，单向变量消元也有明显的复用短板：每跑一遍消元只服务于一个固定的消元次序与保留集。如果想如第~\ref{sec:graph-dp-tree-two-pass}小节那样同时求出\emph{所有顶点}各自的条件最小成本表$F_{\{v\}}(x_v)$，单靠变量消元只能把不同顶点轮流留到最后重跑多遍消元。怎样将消元产生的中间结果组织成一棵可双向复用的树结构，是第~\ref{chap:tree-decomposition-dp}章的主题。
+
+\subsection{算法实现}
+
+实现时为每个变量维护一张函数索引表，记录当前作用域含它的函数，消去$v$时直接取出$\mathcal F_v$而不必扫描全部函数。算法~\ref{alg:graph-dp-variable-elimination}统一给出了全消元（$R=\varnothing$）与部分消元（$R\neq\varnothing$）的步骤。
+
+\begin{algorithm}[变量消元]
+\label{alg:graph-dp-variable-elimination}
+\begin{algorithmic}[1]
+\Require 状态集$\{\mathcal X_i\}$，局部函数集$\mathcal F=\{\phi_a\}_{a\in A}$，保留集$R\subseteq V$，$V\setminus R$的消元次序$\pi$
+\Ensure $R=\varnothing$时返回$(F^\star,\bm x^\star)$或不可行；$R\neq\varnothing$时返回条件表$F_R$与回溯表$\{b_v\}$
+\For{每个$v$按$\pi$依次遍历}
+  \State $\mathcal F_v\gets\{f\in\mathcal F:v\in S_f\}$;\quad $S_v\gets\bigl(\bigcup_{f\in\mathcal F_v}S_f\bigr)\setminus\{v\}$
+  \ForAll{$\bm x_{S_v}\in\prod_{u\in S_v}\mathcal X_u$}
+    \State $\psi_v(\bm x_{S_v})\gets\min_{x_v\in\mathcal X_v}\sum_{f\in\mathcal F_v}f(\bm x_{S_f})$ \Comment{式~\eqref{eq:graph-dp-elimination-step}}
+    \If{$\psi_v(\bm x_{S_v})<+\infty$}
+      \State $b_v(\bm x_{S_v})\gets\argmin_{x_v\in\mathcal X_v}\sum_{f\in\mathcal F_v}f(\bm x_{S_f})$
+    \EndIf
+  \EndFor
+  \State $\mathcal F\gets (\mathcal F\setminus\mathcal F_v)\cup\{\psi_v\}$ \Comment{同步更新变量函数索引}
+\EndFor
+\If{$R=\varnothing$}
+  \State $F^\star\gets\sum_{f\in\mathcal F}f$
+  \If{$F^\star=+\infty$} \Return 不可行 \EndIf
+  \For{每个$v$按$\pi$的逆序遍历}
+    \State $x_v^\star\gets b_v(\bm x_{S_v}^\star)$
+  \EndFor
+  \State \Return $(F^\star,\ \bm x^\star)$
+\Else
+  \State $\forall\bm x_R,\ F_R(\bm x_R)\gets\sum_{f\in\mathcal F}f(\bm x_{S_f})$
+  \State \Return $\bigl(F_R,\ \{b_v\}_{v\in V\setminus R}\bigr)$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程（三元作用域算例的全消元）}
+在表~\ref{tab:graph-dp-ternary-tables}的三元作用域算例上取$R=\varnothing$，按次序$(1,4,2,3)$执行算法~\ref{alg:graph-dp-variable-elimination}（表~\ref{tab:graph-dp-elimination-trace}汇总了四步数值）。
+
+第$1$步消去$x_1$：只有$\phi_A$含$1$，$S_1=\{2,3\}$。对$(x_2,x_3)$的四种取值比较$x_1=0,1$，得$\psi_1=(0,0,1,2)$、$b_1=(1,0,1,1)$，集合更新为$\{\psi_1,\phi_B\}$。
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics[width=81.284mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/reading-steps/eliminate-x1.pdf}
+  \caption{消去$x_1$：将读取它的$\phi_A$替换为$\psi_1(x_2,x_3)$，$\phi_B$保持不变。}
+  \label{fig:graph-dp-elimination-trace}
+\end{BookInlineFigure}
+
+第$2$步消去$x_4$：只有$\phi_B$含$4$，$S_4=\{2,3\}$，比较$x_4=0,1$得$\psi_4=(1,0,0,1)$、$b_4=(1,0,1,0)$，集合更新为$\{\psi_1,\psi_4\}$。
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics[width=67.035mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/reading-steps/eliminate-x4.pdf}
+  \caption{消去$x_4$：$\phi_B$被$\psi_4(x_2,x_3)$替换，两张新表仅共享接口$x_2,x_3$。}
+  \label{fig:graph-dp-elimination-trace-x4}
+\end{BookInlineFigure}
+
+第$3$步消去$x_2$：$\psi_1,\psi_4$均含$2$，相加后对$x_2$取最小，$S_2=\{3\}$。$x_3=0$时候选$0+1=1$与$1+0=1$并列，按约定取$x_2=0$；$x_3=1$时候选$0+0=0$与$2+1=3$，取$x_2=0$。得$\psi_2'=(1,0)$、$b_2=(0,0)$。
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics[width=66.784mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/reading-steps/eliminate-x2.pdf}
+  \caption{消去$x_2$：将$\psi_1$与$\psi_4$相加并对$x_2$取最小，合并为一元表$\psi_2'(x_3)$。}
+  \label{fig:graph-dp-elimination-trace-x2}
+\end{BookInlineFigure}
+
+第$4$步消去$x_3$：对$\psi_2'$取最小得常数$F^\star=0$，在$x_3^\star=1$处达到，$b_3=1$。
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics[width=55.785mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/reading-steps/eliminate-x3.pdf}
+  \caption{消去$x_3$：对一元表$\psi_2'$取最小，得到最终常数$0$。}
+  \label{fig:graph-dp-elimination-trace-x3}
+\end{BookInlineFigure}
+
+随后按逆序$3,2,4,1$查回溯表，依次得$x_3^\star=1$、$x_2^\star=b_2(1)=0$、$x_4^\star=b_4(0,1)=0$、$x_1^\star=b_1(0,1)=0$，恢复最优配置$(0,0,1,0)$，与第~\ref{sec:graph-dp-scopes}节的枚举结果完全一致。
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics[width=85.785mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/reading-steps/elimination-recovery.pdf}
+  \caption{按消元逆序查回溯表，由$x_3$起依次还原$(x_1,x_2,x_3,x_4)=(0,0,1,0)$。}
+  \label{fig:graph-dp-elimination-trace-recovery}
+\end{BookInlineFigure}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    消去 & 取出$\mathcal F_i$ & $S_i$ & 新函数$\psi_i$ & 回溯表$b_i$ & 消元后的$\mathcal F$\\
+    \midrule
+    $x_1$ & $\phi_A$ & $\{2,3\}$ & $(0,0,1,2)$ & $(1,0,1,1)$ & $\{\psi_1,\phi_B\}$\\
+    $x_4$ & $\phi_B$ & $\{2,3\}$ & $(1,0,0,1)$ & $(1,0,1,0)$ & $\{\psi_1,\psi_4\}$\\
+    $x_2$ & $\psi_1,\psi_4$ & $\{3\}$ & $(1,0)$ & $(0,0)$ & $\{\psi_2'\}$\\
+    $x_3$ & $\psi_2'$ & $\varnothing$ & $0$ & $1$ & $\{0\}$\\
+    \bottomrule
+  \end{tabular}
+  \caption{按次序$(1,4,2,3)$对三元作用域算例消元。表项按剩余变量的字典序列出。}
+  \label{tab:graph-dp-elimination-trace}
+\end{table}
+
+\paragraph{执行过程（四环算例的部分消元查询）}
+在表~\ref{tab:graph-dp-four-cycle-costs}的四环算例上，若要求保留集$R=\{1,3\}$的条件最小成本表$F_R(x_1,x_3)$，只需对$V\setminus R=\{2,4\}$按次序$(2,4)$执行部分消元：先消去$x_2$，取出$\phi_{1,2},\phi_{2,3}$，按$(x_1,x_3)$字典序算得$\psi_2(x_1,x_3)=(1,1,2,3)$与$b_2=(1,1,0,1)$；再消去$x_4$，取出$\phi_{3,4},\phi_{1,4}$，算得$\psi_4(x_1,x_3)=(3,3,1,3)$与$b_4=(0,0,1,0)$。停在$R=\{1,3\}$，将剩余两表相加即得条件最小成本表
+\[
+F_R(x_1,x_3)=\psi_2+\psi_4=(4,\ 4,\ 3,\ 6),
+\]
+其中$x_1=1,x_3=0$处成本最低为$3$，查回溯表得$x_2=b_2(1,0)=0$、$x_4=b_4(1,0)=1$，与表~\ref{tab:graph-dp-four-cycle-enumeration}的全局最优配置$(1,0,0,1)$一致。
+
+\subsection{算法分析}
+\label{sec:graph-dp-elimination-analysis}
+
+\paragraph{正确性}
+变量消元的正确性由一个对任意消元次序均成立的不变量保证。设已经消去变量子集$Z\subseteq V$，记剩余变量的一个配置为$\bm y=\bm x_{V\setminus Z}$，则每步之后当前函数集合$\mathcal F$恒满足
+\begin{equation}
+\sum_{f\in\mathcal F}f(\bm y)=\min_{\bm x_Z}F(\bm x_Z,\bm y)\qquad\text{对每个剩余配置}\ \bm y.
+\label{eq:graph-dp-elimination-invariant}
+\end{equation}
+
+\begin{theorem}[变量消元的正确性]
+\label{thm:graph-dp-elimination}
+设各变量状态集合有限，总成本由式~\eqref{eq:graph-dp-local-sum}给出。从$\mathcal F=\{\phi_a:a\in A\}$出发，按任意次序反复执行式~\eqref{eq:graph-dp-elimination-step}，则每步之后不变量~\eqref{eq:graph-dp-elimination-invariant}恒成立。特别地，消去全部变量后剩余常数之和等于$\min_{\bm x}F(\bm x)$；仅消去$V\setminus R$时，剩余函数之和在每个$\bm x_R$处等于$\min_{\bm x_{V\setminus R}}F(\bm x_R,\bm x_{V\setminus R})$。
+\end{theorem}
+
+\begin{proof}
+初始$Z=\varnothing$时当前函数之和即$F$，不变量成立。设消去$x_i$前不变量对$Z$成立，将当前函数分为含$i$的$\mathcal F_i$与不含$i$的$\mathcal F_{-i}$。固定$Z\cup\{i\}$之外的变量，由式~\eqref{eq:graph-dp-min-rule-shift}将$\mathcal F_{-i}$移出对$x_i$的最小化：
+\[
+\min_{x_i}\Bigl[\sum_{f\in\mathcal F_{-i}}f+\sum_{f\in\mathcal F_i}f\Bigr]
+=\sum_{f\in\mathcal F_{-i}}f+\min_{x_i}\sum_{f\in\mathcal F_i}f
+=\sum_{f\in\mathcal F_{-i}}f+\psi_i.
+\]
+左端由归纳假设与式~\eqref{eq:graph-dp-min-rule-nested}等于$\min_{\bm x_{Z\cup\{i\}}}F$，右端恰为消去$x_i$后的函数之和，故不变量对$Z\cup\{i\}$成立。对消元步数归纳即证。
+\end{proof}
+
+当所得最小值（或固定$\bm x_R$处的条件最小值）有限时，逆序回溯每一步选出的$x_v^\star=b_v(\bm x_{S_v}^\star)$都恰好实现了式~\eqref{eq:graph-dp-elimination-step}的最小值，顺次代回即证恢复配置的总成本等于所求最小值；若结果为$+\infty$则表明无可行配置，算法不作恢复。特别地，定理~\ref{thm:graph-dp-elimination}说明在纯最小化中\emph{改变消元次序绝不改变最终结果}，改变的只是中间表规模与计算代价。
+
+\paragraph{复杂度}
+设每个变量至多有$q$个状态，消元次序$\pi$的诱导宽度为$w=\max_i|S_i|$。消去第$i$个变量时，要枚举消元簇$B_i=\{v_i\}\cup S_i$的至多$q^{|S_i|+1}\leq q^{w+1}$种配置，每种配置读取$\mathcal F_i$中全部函数并更新最小表项，耗时$O\bigl((|\mathcal F_i|+1)q^{w+1}\bigr)$。由于原始局部项共$|A|$个、消元新生成的中间函数至多$n$个，且每个函数恰被取出一次，有$\sum_i|\mathcal F_i|\leq|A|+n$，因此总求值时间为
+\[
+O\bigl((|A|+n)\,q^{w+1}\bigr).
+\]
+每步产生的中间表$\psi_i$与回溯表$b_i$各有至多$q^w$项，逆序回溯仅需$O(n)$次查表（若要输出$F_R$则另需写入$|\mathcal X_R|$项）。
+
+\paragraph{适用范围}
+变量消元适用于任意有限状态、任意阶局部作用域、非次模成本与含$+\infty$硬约束的一般图配置优化，也天然支持单次保留集条件查询。其效率瓶颈完全落在指数$w+1$上：诱导宽度$w$较小时远快于$O(|A|q^n)$枚举；一旦$w$过大（如稠密图），中间表规模会急剧膨胀。
+
+\section{消元次序的选择}
+\label{sec:graph-dp-order-heuristics}
+\label{sec:graph-dp-elimination-orders}
+
+定理~\ref{thm:graph-dp-elimination}说明任意消元次序都得出相同的正确结果，而复杂度分析表明计算时间随诱导宽度$w$指数增长。本节专门研究怎样选择消元次序以尽量压低填充边与诱导宽度。
+
+\subsection{消元次序对表规模的影响}
+
+在三元作用域算例（表~\ref{tab:graph-dp-ternary-tables}）上比较两种次序：前面使用的$(1,4,2,3)$，以及先消$x_2$的$(2,1,3,4)$。前者每一步被消去顶点的邻居都已两两相邻，全程不产生任何填充边，最大中间表只有$4$项；后者第一步消去$x_2$就要补入填充边$\{1,4\}$，同时枚举$4$个变量的$16$种取值并输出$8$项表（表~\ref{tab:graph-dp-elimination-orders}，图~\ref{fig:graph-dp-elimination-orders}）。
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{cccccccc}
+    \toprule
+    \multicolumn{4}{c}{次序$(1,4,2,3)$} & \multicolumn{4}{c}{次序$(2,1,3,4)$}\\
+    \cmidrule(lr){1-4}\cmidrule(lr){5-8}
+    消去 & 新作用域 & 枚举 & 输出 & 消去 & 新作用域 & 枚举 & 输出\\
+    \midrule
+    $x_1$ & $\{2,3\}$ & $8$ & $4$ & $x_2$ & $\{1,3,4\}$ & $16$ & $8$\\
+    $x_4$ & $\{2,3\}$ & $8$ & $4$ & $x_1$ & $\{3,4\}$ & $8$ & $4$\\
+    $x_2$ & $\{3\}$ & $4$ & $2$ & $x_3$ & $\{4\}$ & $4$ & $2$\\
+    $x_3$ & $\varnothing$ & $2$ & $1$ & $x_4$ & $\varnothing$ & $2$ & $1$\\
+    \midrule
+    合计 & & $22$ & $11$ & 合计 & & $30$ & $15$\\
+    \bottomrule
+  \end{tabular}
+  \caption{三元作用域算例上两种消元次序的逐步规模。“枚举”为消元簇上的配置数，“输出”为新函数表项数。}
+  \label{tab:graph-dp-elimination-orders}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=105.004mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-elimination-orders/figure.pdf}
+  \caption{两种消元次序下原始关系图的变化。上行按$(1,4,2,3)$消元，全程无填充，新函数至多读取两个变量；下行按$(2,1,3,4)$消元，先消$2$补入绿色虚线$\{1,4\}$，新函数读取三个变量。}
+  \label{fig:graph-dp-elimination-orders}
+\end{figure}
+
+若每个变量有$q$个状态，诱导宽度多$1$意味着中间表扩大$q$倍。次序选得不好时，即便在树上也会人为制造大团：在图~\ref{fig:graph-dp-message-side}的五顶点树上，按后序消叶全程零填充、宽度为$1$；若先消中心点$3$，邻居$1,2,4$会两两补边成三角形，宽度立即升为$3$。
+
+\subsection{无填充情况下的完美消元序}
+\label{sec:graph-dp-chordal}
+\label{sec:graph-dp-peo-construction}
+
+最理想的情况是存在一条全程不产生任何填充边的消元次序。消去顶点$v$不产生填充边，当且仅当$v$的当前邻居已经两两相邻——这样的顶点称为\term{单纯顶点}（simplicial vertex；度数不超过$1$的顶点自动是单纯顶点）。若一个消元次序使每个顶点被消去时都是当前图中的单纯顶点，就称为\term{完美消元序}（perfect elimination ordering）。
+
+什么样的图才拥有完美消元序？观察图~\ref{fig:graph-dp-chordal-four-cycle}(a)中的无弦四环$1-2-3-4-1$：每个顶点的两个邻居都不相邻，第一步就找不到单纯顶点；而一旦补入对角边$\{1,3\}$（图~\ref{fig:graph-dp-chordal-four-cycle}(b)），顶点$2$的两个邻居$1,3$已经相连，成为单纯顶点，按$(2,1,3,4)$消去便全程无填充。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=106.306mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-chordal-four-cycle/figure.pdf}
+  \caption{无弦四环与补弦后的图。(a) 四环中每个顶点的两邻居均缺边（红色虚线），不存在单纯顶点。(b) 补入弦$\{1,3\}$（蓝色）后，按$(2,1,3,4)$逐个删除黄色单纯顶点，全程无填充。}
+  \label{fig:graph-dp-chordal-four-cycle}
+\end{figure}
+
+在长度至少为$4$的环上，连接两个环上不相邻顶点的边称为该环的\term{弦}（chord）。每个长度至少为$4$的环都有弦的有限无向图称为\term{弦图}（chordal graph）。树和森林不含环，自然是弦图。
+
+\begin{theorem}[弦图与完美消元序]
+\label{thm:graph-dp-chordal-peo}
+有限无向图是弦图，当且仅当它存在完美消元序。
+\end{theorem}
+
+\begin{proof}
+先证充分性：设图有完美消元序，若存在长度至少为$4$的无弦环，取环上最早被消去的顶点$v$。它在环上的两个邻居$u,w$此时仍在图中，因$v$是单纯顶点且全程无填充，$\{u,w\}$必为原图的边，构成该环的弦，矛盾。
+
+再证必要性，关键引理为：每个非空有限弦图都存在单纯顶点；若它不是完全图，则存在两个不相邻的单纯顶点。对顶点数归纳：设$S$是分离两个不相邻顶点$a,b$的极小分隔集，则$S$必为团（否则$S$中两个不相邻顶点经含$a$、含$b$两分量内的最短路相连，会围成长至少$4$的无弦环）。对含$a$与含$b$分量各自添上$S$得到的诱导子图应用归纳假设：若子图是完全图，可任选该分量内一点；否则子图有两个不相邻的单纯顶点，而$S$是团，二者不能同在$S$中，故两侧各得一个不在$S$中的单纯顶点，且它们在原图中仍是单纯顶点并互不相邻。最后，弦图的诱导子图仍是弦图，因此反复删除单纯顶点的过程可一直进行至图为空，删除次序即为完美消元序。
+\end{proof}
+
+\paragraph{完美消元序的构造}
+在无填充的理想情形（即输入图是弦图）下，定理~\ref{thm:graph-dp-chordal-peo}的证明直接给出了构造完美消元序的方法（算法~\ref{alg:graph-dp-peo-construction}）：反复在当前诱导子图中寻找并删除任意一个单纯顶点；由于弦图的诱导子图仍是弦图，这一过程必然消完所有顶点而不会中途受阻。反之，若某个非空余图中找不到单纯顶点，该余图即证输入并非弦图。
+
+\begin{algorithm}[逐次删除单纯顶点]
+\label{alg:graph-dp-peo-construction}
+\begin{algorithmic}[1]
+\Require 有限无向图$\mathcal G=(V,E)$
+\Ensure 完美消元序$\pi$，或“非弦图”及无单纯顶点的诱导子图$\mathcal H$
+\State $\mathcal H\gets\mathcal G$;\quad $\pi\gets [\ ]$
+\While{$V(\mathcal H)\neq\varnothing$}
+  \State 寻找$V(\mathcal H)$中编号最小且$N_{\mathcal H}(v)$为团的顶点$v$
+  \If{不存在此类$v$} \Return $(\text{非弦图},\ \mathcal H)$ \EndIf
+  \State $\pi.\operatorname{append}(v)$;\quad $\mathcal H\gets\mathcal H-\{v\}$
+\EndWhile
+\State \Return $\pi$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程与分析}
+在图~\ref{fig:graph-dp-chordal-four-cycle}(b)补弦$\{1,3\}$后的四环上，第$1$轮跳过不单纯的顶点$1$后选中并删除$2$，随后在三角形$\{1,3,4\}$中依次删除$1,3,4$，输出完美消元序$(2,1,3,4)$；在图~\ref{fig:graph-dp-chordal-four-cycle}(a)的无弦四环上，第$1$轮即找不到单纯顶点并返回整个四环。
+
+算法的正确性直接来自定理~\ref{thm:graph-dp-chordal-peo}与弦图对诱导子图的封闭性。直接实现每轮检查至多$n$个顶点、每点检查邻居对需$O(|N(v)|^2)$，最坏时间为$O(n^4)$；专门的字典序广度优先搜索（LexBFS）可在$O(n+m)$线性时间内求得弦图的完美消元序，而验证任意给定候选序是否为完美消元序仅需检查各顶点在原图中的后续邻居是否两两相邻，耗时$O\bigl(n+m+\sum_v|N^+_\pi(v)|^2\bigr)$。
+
+\paragraph{填充图与弦化}
+如果原图$\mathcal G=(V,E)$本身不是弦图，按定理~\ref{thm:graph-dp-chordal-peo}，无论怎样挑选消元次序，消元过程中都不可避免会出现填充边。前面追踪单步消元时，看到的是每消去一个顶点就不断缩小的剩余图；若反过来保留原图的全部顶点和原边，把按次序$\pi=(v_1,\ldots,v_n)$全程补入的所有填充边集合$F_\pi$一并添回原图，就会得到一张记录全部依赖关系的超图——这正是第~\ref{sec:graph-dp-fill-in}小节定义的填充图$\mathcal G^+_\pi=(V,E\cup F_\pi)$。
+
+以图~\ref{fig:graph-dp-filled-chordal}(a)的无弦五环$1-2-3-4-5-1$为例。按次序$\pi=(1,2,3,4,5)$消元时，第$1$步消去$1$会在邻居间补入填充边$\{2,5\}$；第$2$步消去$2$时，它在剩余图中的邻居因刚补入的边而变为$\{3,5\}$，于是继续补入第二条填充边$\{3,5\}$；此后余下的$\{3,4,5\}$已是三角形，不再产生新边（图~\ref{fig:graph-dp-filled-chordal}(b)）。将这两条填充边添回原五环，所得填充图$\mathcal G^+_\pi$（图~\ref{fig:graph-dp-filled-chordal}(c)）恰好用两条对角弦将五环剖分成三个三角形，图中不再有任何长度至少为$4$的无弦环，成为一张弦图。一般地，向图$\mathcal G$中添加一批边使其成为弦图的操作，以及由此得到的弦超图$\mathcal H=(V,E\cup F)$，统称为原图$\mathcal G$的\term{弦化}（chordal completion；当$\mathcal G$本身已是弦图时，不添边即为其平凡弦化）。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=106.000mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/filled-graph-chordal/figure.pdf}
+  \caption{无弦五环按$\pi=(1,2,3,4,5)$消元得到的填充图与弦化。(a) 原图$\mathcal G$为无弦五环；(b) 依次消去$1,2$补入绿色虚线填充边$\{2,5\}$与$\{3,5\}$，余下$\{3,4,5\}$已成三角形；(c) 将全部填充边添回原图得填充图$\mathcal G^+_\pi$，五环被剖分为三个三角形而成为弦图，且$\pi$恰是其完美消元序。}
+  \label{fig:graph-dp-filled-chordal}
+\end{figure}
+
+上述现象并非五环的特例。下面先说明任意消元次序所得填充图都是原图的弦化且其最大团规模刻画了诱导宽度，再反向建立最小诱导宽度与最小弦化团数的精确等价关系。
+
+\begin{lemma}[填充图的弦性与诱导宽度]
+\label{lem:graph-dp-filled-chordal-forward}
+设$\mathcal G=(V,E)$是非空有限无向图。对$V$的任意消元次序$\pi=(v_1,\ldots,v_n)$，填充图$\mathcal G^+_\pi=(V,E\cup F_\pi)$是$\mathcal G$的一个弦化，且$\pi$恰好是$\mathcal G^+_\pi$的完美消元序；$\pi$在$\mathcal G$上的诱导宽度等于$\mathcal G^+_\pi$的团数减一，即
+\[
+\max_{1\leq i\leq n}\bigl|N^+_\pi(v_i)\bigr|=\omega(\mathcal G^+_\pi)-1.
+\]
+\end{lemma}
+
+\begin{proof}
+对每个$i\in\{1,\ldots,n\}$，记$V_i=\{v_i,\ldots,v_n\}$，记在$\mathcal G$上按$\pi$消去$v_1,\ldots,v_{i-1}$后的当前图为$\mathcal G_i$，则$v_i$在该步的剩余邻居为$S_i=N^+_\pi(v_i)=N_{\mathcal G_i}(v_i)$。由于第$i$步补边只在$S_i\subseteq V_{i+1}$内部连边、而第$i$步之后$v_i$已被删去，后续步骤不会再产生与$v_i$关联的新边，因此$v_i$在填充图诱导子图$\mathcal G^+_\pi[V_i]$中的邻域恰好就是$S_i$。又第$i$步已将$S_i$两两连成团，故$v_i$在$\mathcal G^+_\pi[V_i]$中是单纯顶点。由此可知$\pi$是$\mathcal G^+_\pi$的完美消元序，再由定理~\ref{thm:graph-dp-chordal-peo}立得$\mathcal G^+_\pi$是弦图，即$\mathcal G$的弦化。对于团数，一方面每个消元簇$B_i=\{v_i\}\cup S_i$都是$\mathcal G^+_\pi$中大小为$|S_i|+1$的团，故$\max_i|S_i|+1\leq\omega(\mathcal G^+_\pi)$；另一方面，任取$\mathcal G^+_\pi$的团$K$，设$v_i$是$K$中在$\pi$里排在最前的顶点，则$K\setminus\{v_i\}\subseteq N_{\mathcal G^+_\pi[V_i]}(v_i)=S_i$，从而$|K|\leq|S_i|+1$，取最大得$\omega(\mathcal G^+_\pi)\leq\max_i|S_i|+1$，等式成立。
+\end{proof}
+
+反之，给定原图的任意一个弦化，其完美消元序在原图上产生的填充图必包含于该弦化之中，由此可得消元最小诱导宽度与最小弦化团数的极小值等式。
+
+\begin{theorem}[最小诱导宽度与弦化]
+\label{thm:graph-dp-filled-chordal}
+设$\mathcal G=(V,E)$是非空有限无向图。若$\mathcal H=(V,E\cup F)$是$\mathcal G$的任意一个弦化、$\sigma$是$\mathcal H$的任意完美消元序，则按$\sigma$消元原图$\mathcal G$所得填充图满足$\mathcal G^+_\sigma\subseteq\mathcal H$，其诱导宽度至多为$\omega(\mathcal H)-1$。结合引理~\ref{lem:graph-dp-filled-chordal-forward}，有
+\[
+\min_{\pi}\max_{1\leq i\leq n}\bigl|N^+_\pi(v_i)\bigr|=\min_{\mathcal H}\omega(\mathcal H)-1,
+\]
+其中左端$\pi$取遍$V$的全部消元次序，右端$\mathcal H$取遍$\mathcal G$的全部弦化。
+\end{theorem}
+
+\begin{proof}
+记$\sigma=(u_1,\ldots,u_n)$、$U_i=\{u_i,\ldots,u_n\}$，记在$\mathcal G$上按$\sigma$消去前$i-1$个顶点后的当前图为$\mathcal G'_i$。对$i$归纳证$\mathcal G'_i\subseteq\mathcal H[U_i]$：$i=1$时$\mathcal G'_1=\mathcal G\subseteq\mathcal H$显然成立；若$\mathcal G'_i\subseteq\mathcal H[U_i]$，则$N_{\mathcal G'_i}(u_i)\subseteq N_{\mathcal H[U_i]}(u_i)$，因$\sigma$是$\mathcal H$的完美消元序，后者在$\mathcal H$中已是团，故第$i$步在$N_{\mathcal G'_i}(u_i)$内补入的填充边全属于$\mathcal H$，从而$\mathcal G'_{i+1}\subseteq\mathcal H[U_{i+1}]$。归纳即知全部填充边均落在$\mathcal H$中，即$\mathcal G^+_\sigma\subseteq\mathcal H$。由引理~\ref{lem:graph-dp-filled-chordal-forward}立得$\sigma$在$\mathcal G$上的诱导宽度为$\omega(\mathcal G^+_\sigma)-1\leq\omega(\mathcal H)-1$。综合两个方向，两端取最小即得极小值等式。
+\end{proof}
+
+由此可见，在一般图上寻找诱导宽度尽量小的消元次序，本质上就是寻找最大团尽量小的弦化。
+
+\subsection{一般情况下的贪心选序}
+
+当依赖图不是弦图时，填充边不可避免，而在一般图上寻找诱导宽度最小的消元次序（即最大团最小的弦化）是困难的组合优化问题。实践中常在当前剩余图$\mathcal H$上为每个顶点计算局部评分，每轮贪心消去评分最小的顶点。第一种常用策略是\term{最小度启发式}（min-degree）：直接以顶点$v$在当前图$\mathcal H$中的度数$d_{\mathcal H}(v)=|N_{\mathcal H}(v)|$为评分，每轮选择当前度数最小的顶点。由于消去$v$所得消元簇的大小为$d_{\mathcal H}(v)+1$、新接口包含$d_{\mathcal H}(v)$个变量，该规则直接压低当前一步中间表的规模。
+
+第二种策略是\term{最小填充启发式}（min-fill）：考察将当前邻域$N_{\mathcal H}(v)$补成团所需新增的填充边条数（即$N_{\mathcal H}(v)$内部尚不相邻的顶点对数，简称缺边数），定义评分为
+\[
+f_{\mathcal H}(v)=\binom{d_{\mathcal H}(v)}{2}-\bigl|E\bigl(\mathcal H[N_{\mathcal H}(v)]\bigr)\bigr|.
+\]
+每轮选择$f_{\mathcal H}(v)$最小的顶点消去，以尽量减少向剩余图中添加的新边，延缓图变稠密；特别地，$f_{\mathcal H}(v)=0$当且仅当$v$是单纯顶点。
+
+图~\ref{fig:graph-dp-min-degree-min-fill}用一张六顶点图对比两者的评分与行为。该图的上排顶点$\{3,4,6\}$与下排顶点$\{2,1,5\}$之间两两相连，下排另有边$\{1,5\}$，共$10$条边，每个顶点旁标注了当前的度数与缺边数“$d/f$”。其中顶点$1$与$5$的度数均为$d=4$，邻域内已有$3$条边，补成团还缺$f=\binom{4}{2}-3=3$条边（标为“$4/3$”）。其余四个顶点$2,3,4,6$的度数同为$d=3$，但邻域内部连接疏密不同：顶点$2$的邻域$\{3,4,6\}$内部没有边，需补入$3$条填充边，故$f(2)=3$（标为“$3/3$”）；而顶点$3,4,6$的邻域均为$\{1,2,5\}$，其中已有边$\{1,5\}$，只需补入$\{1,2\}$与$\{2,5\}$两条边，故$f=2$（标为“$3/2$”）。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=96.072mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-min-degree-min-fill/figure.pdf}
+  \caption{最小度与最小填充规则在六顶点图上的第一步选择（顶点旁“$d/f$”依次为当前度数与当前缺边数）。(a) 最小度规则从$d=3$并列的$\{2,3,4,6\}$中按编号选中$2$，补入三条绿色虚线填充边，剩余五点变为完全图，最终诱导宽度为$4$。(b) 最小填充规则从$f=2$最小的$\{3,4,6\}$中选中$3$，仅补两条绿色虚线填充边即令下排成团，此后全程零填充，最终诱导宽度为$3$。}
+  \label{fig:graph-dp-min-degree-min-fill}
+\end{figure}
+
+由此可见，两条规则在第一步便做出不同选择。最小度规则只比较当前度数$d$，从$d=3$并列最小的$\{2,3,4,6\}$中按编号选中顶点$2$（图~\ref{fig:graph-dp-min-degree-min-fill}(a)）；这虽然使当步接口保持为$3$，却一次补入$3$条填充边，使剩余五个顶点$\{1,3,4,5,6\}$连成完全图$K_5$，下一步各点度数均升至$4$，最终诱导宽度达到$4$。最小填充规则则比较缺边数$f$，避开需补$3$条边的顶点$2$，从$f=2$最小的$\{3,4,6\}$中选中顶点$3$（图~\ref{fig:graph-dp-min-degree-min-fill}(b)）；仅补入$\{1,2\}$与$\{2,5\}$两条边便使$\{1,2,5\}$成团，此后上排剩余顶点$4,6$的邻域缺边数均降为$0$，后续各轮不再产生填充边，最终诱导宽度控制在$3$。
+
+算法~\ref{alg:graph-dp-greedy-order}给出按给定局部评分逐轮选序的完整流程；表~\ref{tab:graph-dp-greedy-order-trace}并列了上述六顶点图上两条规则全部六轮的选择与补边记录。
+
+\begin{algorithm}[贪心选择消元次序]
+\label{alg:graph-dp-greedy-order}
+\begin{algorithmic}[1]
+\Require 非空有限无向图$\mathcal G=(V,E)$，评分函数$s_{\mathcal H}(v)\in\{d_{\mathcal H}(v),\,f_{\mathcal H}(v)\}$
+\Ensure 消元次序$\pi$、各步消元簇$\{B_v\}$与填充边集$F$
+\State $\mathcal H\gets\mathcal G$;\quad $\pi\gets [\ ]$;\quad $F\gets\varnothing$
+\While{$V(\mathcal H)\neq\varnothing$}
+  \State $v\gets\argmin_{u\in V(\mathcal H)} s_{\mathcal H}(u)$ \Comment{并列取编号最小者}
+  \State $S_v\gets N_{\mathcal H}(v)$;\quad $B_v\gets\{v\}\cup S_v$
+  \State $F_v\gets\bigl\{\{x,y\}\subseteq S_v:x\neq y,\ \{x,y\}\notin E(\mathcal H)\bigr\}$;\quad $F\gets F\cup F_v$
+  \State $\mathcal H\gets \bigl(V(\mathcal H)\setminus\{v\},\ (E(\mathcal H)\cup F_v)\text{删去与}v\text{关联的边}\bigr)$;\quad $\pi.\operatorname{append}(v)$
+\EndWhile
+\State \Return $\bigl(\pi,\ \{B_v\}_{v\in V},\ F\bigr)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{最小度} & \multicolumn{3}{c}{最小填充}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    轮 & 选中 & 消元簇 & 补边 & 选中 & 消元簇 & 补边\\
+    \midrule
+    $1$ & $2$（$3$） & $\{2,3,4,6\}$ & $3$ & $3$（$2$） & $\{1,2,3,5\}$ & $2$\\
+    $2$ & $1$（$4$） & $\{1,3,4,5,6\}$ & $0$ & $4$（$0$） & $\{1,2,4,5\}$ & $0$\\
+    $3$ & $3$（$3$） & $\{3,4,5,6\}$ & $0$ & $1$（$0$） & $\{1,2,5,6\}$ & $0$\\
+    $4$ & $4$（$2$） & $\{4,5,6\}$ & $0$ & $2$（$0$） & $\{2,5,6\}$ & $0$\\
+    $5$ & $5$（$1$） & $\{5,6\}$ & $0$ & $5$（$0$） & $\{5,6\}$ & $0$\\
+    $6$ & $6$（$0$） & $\{6\}$ & $0$ & $6$（$0$） & $\{6\}$ & $0$\\
+    \midrule
+    宽度 & \multicolumn{3}{c}{$4$} & \multicolumn{3}{c}{$3$}\\
+    \bottomrule
+  \end{tabular}
+  \caption{两条贪心规则在六顶点图上的各轮选择。括号内为当轮评分（当前度数$d_{\mathcal H}$或当前缺边数$f_{\mathcal H}$），“补边”列为新增填充边数。}
+  \label{tab:graph-dp-greedy-order-trace}
+\end{table}
+
+\paragraph{启发式的性质与代价}
+当输入图本身就是弦图时，每轮当前诱导子图必存在缺边数为$0$的单纯顶点，最小填充规则会自动步步选中单纯顶点，退化为上一小节的无填充完美消元序构造。在一般图上，两条规则都只看当前一步，无法保证全局最小诱导宽度（在上例中穷举$720$个排列可验证最小诱导宽度确为$3$，但换图后最小填充也可能非最优），因此贪心结果只给出最优宽度的上界。更新图时若仅重算受影响顶点（被删点邻居及新增边端点与公共邻居）的评分，可显著减少重算开销。此外，当各变量状态数$|\mathcal X_i|$悬殊时，可把最小度评分改为消元簇上的状态数乘积$\prod_{u\in\{v\}\cup N_{\mathcal H}(v)}|\mathcal X_u|$，更直接地压低实际表项规模。
+
+\FloatBarrier
+\section{本章小结}
+\label{sec:variable-elimination-summary}
+
+本章将树上的单变量消叶推广为一般图上的变量消元。当依赖图含环或含高阶局部函数时，消去单个变量会将其当前邻居通过新中间表$\psi_i(\bm x_{S_i})$直接耦合，在原始关系图上体现为把邻居补成团并加入填充边。
+
+按任意消元次序逐点消元并记录回溯表，既可全消元配合逆序回溯求全局最小成本与最优配置，也可只消去$V\setminus R$直接回答保留集$R$的条件最小成本查询；消元不变量保证了结果与次序无关，计算复杂度$O((|A|+n)q^{w+1})$由诱导宽度$w$决定。
+
+为控制诱导宽度，选择消元次序本质上是寻找最大团尽量小的图弦化：弦图存在零填充的完美消元序，一般图则常采用最小度或最小填充等贪心启发式。不过变量消元仍是一次性单向过程，难以高效复用求解全部顶点的条件成本表；下一章（第~\ref{chap:tree-decomposition-dp}章）将把消元耦合显式组织为可复用的树分解与团树。

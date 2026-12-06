@@ -1,0 +1,372 @@
+% 第12章：树上的动态规划（分步最小化的基本原理；链上的动态规划；树上的动态规划；本章小结）。
+
+\chapter{树上的动态规划}
+\label{chap:local-functions-tree-dp}
+\label{chap:graph-dynamic-programming}
+
+上一章借助次模条件与最小$s$--$t$割，在任意无向图上精确求解了二值成对配置问题。一旦成本违反次模条件、包含禁止特定组合的$+\infty$硬约束，或每个变量允许取三种及以上状态，图割构造便不再适用。从本章起，我们走第~\ref{sec:graph-config-two-routes}节提出的第二条路线：放弃对次模性的依赖，转而利用依赖图的稀疏结构做动态规划。
+
+本章先处理最简单的无环成对情形——依赖图是一条链或一棵树，总成本由一元项与成对项组成：
+\[
+F(\bm x)=\sum_{i\in V}\phi_i(x_i)+\sum_{\{u,v\}\in E}\phi_{u,v}(x_u,x_v),
+\]
+其中每个变量$x_i$在有限状态集合$\mathcal X_i$中取值，成本取值于$\mathbb R\cup\{+\infty\}$（允许任意非次模项与硬约束；没有一元项的顶点可视作$\phi_i\equiv0$）。
+
+第~\ref{sec:graph-tree-dp}节先通过三变量链建立本部分反复使用的核心机制：固定接口变量拆分子问题、保留整张条件最小成本表，以及有限集上取最小值的三条运算规则。第~\ref{sec:graph-dp-chain}节与第~\ref{sec:graph-dp-tree-messages}节依次在链和树上展开单变量接口递推与最优配置回溯，并给出两遍消息一次性求全部顶点条件最小成本表的方法。本章用到第~\ref{sec:graph-trees-forests}节的选根、父点与子树概念，以及第~\ref{chap:graph-traversal}章由深度优先遍历得到的后序。
+
+\section{分步最小化的基本原理}
+\label{sec:graph-tree-dp}
+\label{sec:graph-dp-tree-idea}
+
+依赖图无环且局部项至多读取两个变量时，删去一个中间顶点或一条边，就能把其余变量分成互不直接耦合的两侧。本节看清怎样利用这一分隔性质把全局最小化拆成逐步汇总。
+
+\subsection{固定接口拆分子问题}
+
+回到第~\ref{sec:graph-dp-scopes}节的三台相邻设备，总成本为$F(x_1,x_2,x_3)=\phi_{1,2}(x_1,x_2)+\phi_{2,3}(x_2,x_3)$。三个变量之所以不能各自独立选优，是因为中间变量$x_2$同时出现在两项成本中，把左侧的$x_1$与右侧的$x_3$牵制在一起。
+
+不过，$x_1$和$x_3$从不直接出现在同一项成本里，它们之间唯一的联系都经过$x_2$——这里$x_2$起着\term{接口}（interface）的作用。好比两个房间之间只有一扇门，只要先把门的状态定下来，每个房间里怎样安排最省就可以各自独立决定。具体来说，一旦把接口变量$x_2$暂时固定为某个状态$s$，$\phi_{1,2}(x_1,s)$只剩$x_1$可变，$\phi_{2,3}(s,x_3)$只剩$x_3$可变，两项不再共享任何自由变量，联合最小化立即拆成左右两个互不相干的单变量子问题：
+\[
+\min_{x_1,x_3}\bigl[\phi_{1,2}(x_1,s)+\phi_{2,3}(s,x_3)\bigr]
+=\min_{x_1}\phi_{1,2}(x_1,s)+\min_{x_3}\phi_{2,3}(s,x_3).
+\]
+
+看一个三档取值的三变量链算例：链为$1-2-3$，每个变量取$\{0,1,2\}$，总成本$F=\phi_{1,2}(x_1,x_2)+\phi_{2,3}(x_2,x_3)$，两张成对成本表为
+\[
+\bigl[\phi_{1,2}(x_1,x_2)\bigr]=\begin{bmatrix}4&1&3\\2&3&5\\3&4&2\end{bmatrix},\qquad
+\bigl[\phi_{2,3}(x_2,x_3)\bigr]=\begin{bmatrix}1&3&2\\4&3&5\\2&2&4\end{bmatrix},
+\]
+左表的行对应$x_1=0,1,2$、列对应$x_2=0,1,2$，右表的行对应$x_2$、列对应$x_3$。若直接枚举全部$(x_1,x_2,x_3)$，需要检查$3^3=27$种配置。
+
+利用接口拆分后，对固定状态$x_2=0$，左侧只需在左表第$1$列中独立挑最小，得$\phi_{1,2}(1,0)=2$；右侧只需在右表第$1$行中独立挑最小，得$\phi_{2,3}(0,0)=1$，合计为$3$。同理，固定$x_2=1$与$x_2=2$时两侧也各自只需比较$3$个数，从而把联合搜索拆成彼此独立的单变量选择。
+
+\subsection{按接口状态汇总子问题}
+
+固定接口把两侧解耦了，但要进一步把这一观察变成“从左到右分步推进”的算法，还须回答一个关键问题：如果先处理左侧，想把$x_1$彻底汇总掉、以后不再回头查看$x_1$和$\phi_{1,2}$，左侧应当向右侧传递什么？
+
+一个直观却错误的做法是局部贪心：单看左表$\phi_{1,2}$，全表成本最低的一格是$(x_1,x_2)=(0,1)$，成本仅为$1$。如果处理左侧时据此提前将$x_2$固定为$1$，右侧就只能在$x_2=1$下挑选$x_3$，成本至少为$\min(4,3,5)=3$，合起来总成本为$1+3=4$。而在真正的全局最优方案$(1,0,0)$中，左侧退一步允许$x_2=0$（多付$1$，代价为$2$），却让右侧代价降为$1$，总成本随之降为$3$。
+
+局部贪心之所以失效，是因为单独处理左侧时尚未计入右侧成本，不能单方面确定接口变量$x_2$的取值。正确的做法是\emph{延迟对接口变量$x_2$的决策}：对接口$x_2$的每一种可能状态，分别替$x_1$挑出最佳取值并算出左侧最低成本，汇总为只依赖$x_2$的条件最小成本函数
+\[
+m_{1\to2}(x_2)=\min_{x_1}\phi_{1,2}(x_1,x_2)=(2,\,1,\,2),
+\]
+同时记下各状态对应的最优$x_1$依次为$1,0,2$。
+
+用$m_{1\to2}(x_2)$取代原来的$\phi_{1,2}(x_1,x_2)$后，内部变量$x_1$便被完全消去，原三变量问题精确化归为$(x_2,x_3)$上的二变量问题
+\[
+\min_{x_2,x_3}\bigl[m_{1\to2}(x_2)+\phi_{2,3}(x_2,x_3)\bigr].
+\]
+此时再与右侧成本汇合：对$x_2=0,1,2$，括号内对$x_3$取最小依次得到$2+1=3$、$1+3=4$与$2+2=4$，由此选出最优接口状态$x_2=0$（及$x_3=0$），再回查前面记下的选择得$x_1=1$。图~\ref{fig:graph-dp-interface-options}把两侧的条件最小成本按$x_2$对齐：左侧单独最便宜的是中列，汇合后全局最便宜的却是左列；只有按接口各状态分别汇总，才能在不丢失全局最优解的前提下逐个消去内部变量。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=83.608mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-interface-options/figure.pdf}
+  \caption{按接口状态汇总以保留全局折中余地。沿用三档链的两张成本表，上排是对$x_1$取最小得到的$m_{1\to2}=(2,1,2)$，中排是对$x_3$取最小得到的$m_{3\to2}=(1,3,2)$，下排按同一$x_2$逐列相加。黄色边框标出整体最优值$3$所在的$x_2=0$，它并不对应上排的最小值。}
+  \label{fig:graph-dp-interface-options}
+\end{figure}
+
+\subsection{最小值的运算规则}
+\label{sec:graph-dp-min-rules}
+
+上述分步汇总之所以严格等价于全局最小化，依靠的是有限集合上取最小值的三条基本规则。下文在允许成本取有限实数或$+\infty$的约定下，逐条说明它们的公式、成立原因及在动态规划中的作用。
+
+\paragraph{无关项外提}
+设$g:\mathcal Y\to\mathbb R\cup\{+\infty\}$，$c\in\mathbb R\cup\{+\infty\}$是不依赖变量$y$的量，则$c$可以直接提到对$y$取最小值的符号之外：
+\begin{equation}
+\min_{y\in\mathcal Y}\bigl[g(y)+c\bigr]=\Bigl(\min_{y\in\mathcal Y}g(y)\Bigr)+c.
+\label{eq:graph-dp-min-rule-shift}
+\end{equation}
+当$c$为有限实数时，给每个候选值$g(y)$加上同一个数$c$只是整体平移，不改变任意两个候选值的高低顺序，因而取得最小值的$y$不变，最小值恰好平移$c$；当$c=+\infty$时，按第~\ref{sec:graph-dp-scopes}节的运算约定，左端每一项$g(y)+(+\infty)$与右端$\bigl(\min_y g(y)\bigr)+(+\infty)$均为$+\infty$，等式同样成立。在链、树以及一般图变量消元中，每当对某个变量$x_i$取最小时，所有作用域不含$x_i$的局部项之所以能留在最小化之外（例如三变量链对$x_1$求最小时把$\phi_{2,3}(x_2,x_3)$视为常数$c$移出），靠的正是这条加法对取最小的分配律。
+
+\paragraph{分步取最小}
+设变量组$y,z$分别在非空有限集合$\mathcal Y,\mathcal Z$中取值，$h:\mathcal Y\times\mathcal Z\to\mathbb R\cup\{+\infty\}$为任意函数，则联合最小化可以拆成任意顺序的两层最小化：
+\begin{equation}
+\min_{(y,z)\in\mathcal Y\times\mathcal Z}h(y,z)
+=\min_{z\in\mathcal Z}\Bigl(\min_{y\in\mathcal Y}h(y,z)\Bigr)
+=\min_{y\in\mathcal Y}\Bigl(\min_{z\in\mathcal Z}h(y,z)\Bigr).
+\label{eq:graph-dp-min-rule-nested}
+\end{equation}
+无论一次性在$\mathcal Y\times\mathcal Z$上搜索，还是先固定外层变量$z$对$y$求条件最小值、再跨所有$z$取最小，比较的都是同一个有限数集$\{h(y,z):y\in\mathcal Y,\,z\in\mathcal Z\}$中的元素。若该集合全为$+\infty$，等式两边同为$+\infty$；只要存在有限值，全局最小元$(y^\star,z^\star)$必使内层在$z^\star$处达到最小值，外层随之取到同一最小值，且先消$y$还是先消$z$不影响最终结果。在三变量链中，将$\min_{x_1,x_2,x_3}F$先拆为外层$(x_2,x_3)$、内层$x_1$，再配合式~\eqref{eq:graph-dp-min-rule-shift}移出$\phi_{2,3}(x_2,x_3)$，便得到先汇总$m_{1\to2}(x_2)$、再对$(x_2,x_3)$求最小的分步化归。
+
+\paragraph{分组取最小}
+设变量组$y_1\in\mathcal Y_1,\ldots,y_k\in\mathcal Y_k$互不相交，每个函数$g_r:\mathcal Y_r\to\mathbb R\cup\{+\infty\}$只读取第$r$组变量，则总和的最小化等于各部分分别取最小后再相加：
+\begin{equation}
+\min_{y_1,\ldots,y_k}\sum_{r=1}^{k}g_r(y_r)=\sum_{r=1}^{k}\min_{y_r\in\mathcal Y_r}g_r(y_r).
+\label{eq:graph-dp-min-rule-separable}
+\end{equation}
+一方面，对任意取值$(y_1,\ldots,y_k)$总有$g_r(y_r)\geq\min_{\mathcal Y_r}g_r$，逐项相加可知左端不小于右端；另一方面，由于各组变量$y_1,\ldots,y_k$互不重叠，可以让每组变量同时独立取到各自的最小点，从而精确达到右端下界（也可以反复交替使用式~\eqref{eq:graph-dp-min-rule-shift}与式~\eqref{eq:graph-dp-min-rule-nested}归纳导出；若某一项的最小值为$+\infty$，说明该子问题不可行，左右两端同为$+\infty$）。在三变量链中固定接口$x_2$后，$\phi_{1,2}(x_1,x_2)$与$\phi_{2,3}(x_2,x_3)$分别只剩互不相交的$x_1$与$x_3$，得以左右各自选优正是应用了式~\eqref{eq:graph-dp-min-rule-separable}；下一节树上一个父点同时汇总多棵互不相连的子树，同样直接依赖这条规则。
+
+\section{链上的动态规划}
+\label{sec:graph-dp-chain}
+
+本节将三变量链上的接口汇总推广到任意长度的链，建立前缀条件最小成本递推、回溯恢复以及时间与空间复杂度分析。
+
+\subsection{问题与思路}
+
+考虑$n\geq1$个变量排成的链$1-2-\cdots-n$，总成本包含一元项$\phi_k(x_k)$与相邻成对项$\phi_{k-1,k}(x_{k-1},x_k)$。将上一节在三变量链上的汇总从左端逐步向右推进，每一步把接口向右移动一个变量。
+
+推进到第$k$个变量时，前缀$x_1,\ldots,x_{k-1}$已经全部汇总掉，留下一张以当前接口$x_k$为索引的表$D_k(x_k)$，记录固定$x_k$时前$k$个变量所能达到的最小部分成本：
+\[
+D_k(x_k)=\min_{x_1,\ldots,x_{k-1}}\Bigl[\sum_{i=1}^{k}\phi_i(x_i)+\sum_{i=2}^{k}\phi_{i-1,i}(x_{i-1},x_i)\Bigr].
+\]
+初始时$D_1(x_1)=\phi_1(x_1)$。由第$k-1$步推进到第$k$步只需汇总$x_{k-1}$：对$x_k$的每个状态，将前一步的条件最小成本与边成本$\phi_{k-1,k}(x_{k-1},x_k)$相加后对$x_{k-1}$取最小，再叠加上$x_k$自身的一元成本：
+\begin{equation}
+\begin{gathered}
+D_1(x_1)=\phi_1(x_1),\\
+D_k(x_k)=\phi_k(x_k)+\min_{x_{k-1}\in\mathcal X_{k-1}}\bigl[D_{k-1}(x_{k-1})+\phi_{k-1,k}(x_{k-1},x_k)\bigr],\quad k=2,\ldots,n.
+\end{gathered}
+\label{eq:graph-dp-chain-recursion}
+\end{equation}
+推到末端后，整条链的最小成本为$F^\star=\min_{x_n\in\mathcal X_n}D_n(x_n)$。图~\ref{fig:graph-dp-chain-interface-shift}以四变量链为例展示了接口依次向右移动一个变量的推进过程：每一步只读取上一接口的条件最小成本表$D_{k-1}$与相邻边成本$\phi_{k-1,k}$，对$x_{k-1}$取最小后便将已汇总前缀向右扩大一格，不再回看更早的变量。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=106.000mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/chain-interface-progression/figure.pdf}
+  \caption{链上动态规划中接口依次右移的推进过程（以四变量链$1-2-3-4$为例）。每一步利用上一接口表$D_{k-1}(x_{k-1})$与边成本$\phi_{k-1,k}$对$x_{k-1}$取最小，将虚线框内的已汇总前缀向右扩展一个变量，并把当前接口（黄色顶点）推进至$x_k$；到达末端后对$x_4$取最小即得全局最小成本$F^\star$。}
+  \label{fig:graph-dp-chain-interface-shift}
+\end{figure}
+
+这种将问题按阶段拆开、为每个子问题保存最优值表并由前表推后表的做法称为\term{动态规划}（dynamic programming）。
+
+若还要恢复达到$F^\star$的最优配置，不能只保存数值表$D_k$，因为取最小值时丢失了“究竟是哪个$x_{k-1}$取得了最小”。因此在计算每个$D_k(x_k)$时，同步记录达到最小值的状态$x_{k-1}$（并列时约定取编号最小者），组成\term{回溯表}$p_k(x_k)$。递推结束后从末端选取使$D_n$最小的状态$x_n^\star$，再按$x_{k-1}^\star=p_k(x_k^\star)$逆向查表即可还原完整配置。
+
+\subsection{算法实现}
+
+实现按阶段顺序维护前缀条件成本表$D_k$与回溯表$p_k$（并列最小者约定取编号最小状态），正向填表后逆序查表恢复最优配置（算法~\ref{alg:graph-dp-chain}）。
+
+\begin{algorithm}[链上的最小成本递推]
+\label{alg:graph-dp-chain}
+\begin{algorithmic}[1]
+\Require 状态集$\mathcal X_1,\ldots,\mathcal X_n$，一元项$\phi_k$，成对项$\phi_{k-1,k}$
+\Ensure 最小成本$F^\star$与最优配置$\bm x^\star$，或报告不可行
+\State $\forall x_1\in\mathcal X_1,\ D_1(x_1)\gets\phi_1(x_1)$
+\For{$k=2,\ldots,n$}
+  \ForAll{$x_k\in\mathcal X_k$}
+    \State $p_k(x_k)\gets\argmin_{x_{k-1}\in\mathcal X_{k-1}}\bigl(D_{k-1}(x_{k-1})+\phi_{k-1,k}(x_{k-1},x_k)\bigr)$
+    \State $D_k(x_k)\gets\phi_k(x_k)+D_{k-1}\bigl(p_k(x_k)\bigr)+\phi_{k-1,k}\bigl(p_k(x_k),x_k\bigr)$
+  \EndFor
+\EndFor
+\State $F^\star\gets\min_{x_n\in\mathcal X_n}D_n(x_n)$
+\If{$F^\star=+\infty$} \Return 不可行 \EndIf
+\State $x_n^\star\gets\argmin_{x_n\in\mathcal X_n}D_n(x_n)$
+\For{$k=n,\ldots,2$}
+  \State $x_{k-1}^\star\gets p_k(x_k^\star)$
+\EndFor
+\State \Return $(F^\star,\ \bm x^\star)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+取$n=4$的二值链，一元项为$\phi_1=(0,3)$、$\phi_2=(2,0)$、$\phi_3=(3,0)$、$\phi_4=(1,2)$（括号内依次为取$0$与取$1$的成本）；相邻成对项在两端状态相同时为$0$、不同时为$2$。表~\ref{tab:graph-dp-chain-trace}逐轮列出候选值、成本表与回溯表。
+
+第$1$轮初始化$D_1=(0,3)$。第$2$轮中，$x_2=0$的候选为$0+0=0$与$3+2=5$，加一元项$2$得$D_2(0)=2$；$x_2=1$的候选为$0+2=2$与$3+0=3$，加一元项$0$得$D_2(1)=2$，两处均由$x_1=0$达到，故$p_2=(0,0)$。同理第$3$轮得$D_3=(5,2)$、$p_3=(0,1)$；第$4$轮得$D_4=(5,4)$、$p_4=(1,1)$。
+
+末端最小成本为$F^\star=\min(5,4)=4$，在$x_4^\star=1$处达到。逆向查表依次读出
+\[
+x_3^\star=p_4(1)=1,\qquad x_2^\star=p_3(1)=1,\qquad x_1^\star=p_2(1)=0,
+\]
+得到最优配置$(0,1,1,1)$（图~\ref{fig:graph-dp-chain-recursion}）。作为对照，若每个变量只按自身一元项贪心挑选，会选出$(0,1,1,0)$，总成本为$5$；递推得到的$(0,1,1,1)$让$x_4$多付$1$的一元成本，却省去了$2$的边成本，总成本降为$4$。
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}cccccccc@{}}
+    \toprule
+    & & \multicolumn{3}{c}{$x_k=0$} & \multicolumn{3}{c}{$x_k=1$}\\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    $k$ & $\phi_k$ & 候选 & $D_k(0)$ & $p_k(0)$ & 候选 & $D_k(1)$ & $p_k(1)$\\
+    \midrule
+    $1$ & $(0,3)$ & — & $0$ & — & — & $3$ & —\\
+    $2$ & $(2,0)$ & $0,\ 5$ & $2$ & $0$ & $2,\ 3$ & $2$ & $0$\\
+    $3$ & $(3,0)$ & $2,\ 4$ & $5$ & $0$ & $4,\ 2$ & $2$ & $1$\\
+    $4$ & $(1,2)$ & $5,\ 4$ & $5$ & $1$ & $7,\ 2$ & $4$ & $1$\\
+    \bottomrule
+  \end{tabular}
+  \caption{四变量二值链上的逐轮递推。“候选”列为式~\eqref{eq:graph-dp-chain-recursion}方括号中对$x_{k-1}=0,1$的两个值；$D_k$等于一元项加较小候选值，$p_k$记录达到较小者的$x_{k-1}$。}
+  \label{tab:graph-dp-chain-trace}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=109.587mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-chain-recursion/figure.pdf}
+  \caption{四变量二值链上的递推表。每列是一个变量，上下两格分别为$D_k(0)$与$D_k(1)$，列上方为对应一元项。列间灰线为全部候选，箭头表示回溯表$p_k$记录的最优前驱。末列$D_4(1)=4$最小，沿绿色箭头逆向读出最优配置$(0,1,1,1)$；逐点贪心则得到成本为$5$的$(0,1,1,0)$。}
+  \label{fig:graph-dp-chain-recursion}
+\end{figure}
+
+\subsection{算法分析}
+
+\paragraph{正确性}
+对前缀长度$k$归纳证明$D_k(x_k)$确为固定$x_k$时前$k$个变量的最小部分成本。$k=1$时无须汇总，由定义直接成立。设结论对$k-1$成立，前$k$个变量的部分成本可写为前$k-1$个变量的部分成本加上$\phi_{k-1,k}(x_{k-1},x_k)+\phi_k(x_k)$。由式~\eqref{eq:graph-dp-min-rule-nested}与式~\eqref{eq:graph-dp-min-rule-shift}，对$x_1,\ldots,x_{k-1}$取最小可以先对$x_1,\ldots,x_{k-2}$取最小（后两项移出，归纳假设给出$D_{k-1}(x_{k-1})$），再对$x_{k-1}$取最小并将$\phi_k(x_k)$移出，恰好得到式~\eqref{eq:graph-dp-chain-recursion}。取$k=n$即有$\min_{x_n}D_n(x_n)=F^\star$。
+
+当$F^\star$有限时，逆向回溯的每一步均满足
+\[
+D_k(x_k^\star)=\phi_k(x_k^\star)+\phi_{k-1,k}(x_{k-1}^\star,x_k^\star)+D_{k-1}(x_{k-1}^\star),
+\]
+从$k=n$逐项展开至$D_1(x_1^\star)=\phi_1(x_1^\star)$即得$F(\bm x^\star)=F^\star$。当$F^\star=+\infty$时，所有配置成本均为$+\infty$，算法报告不可行而不做恢复。
+
+\paragraph{复杂度}
+设每个变量至多有$q$个状态。每轮对$x_k$的至多$q$个状态各比较至多$q$个候选，整条链共需$O(nq^2)$次基本运算。同时保存所有$D_k$与$p_k$需$O(nq)$存储；若只需最小成本$F^\star$而不恢复配置，滚动保留当前与上一轮的成本表即可，存储降至$O(q)$。
+
+\paragraph{适用范围}
+算法适用于依赖图为线性链、局部项至多成对的任意有限状态配置问题，不要求次模性，且允许任意正负实数与$+\infty$硬约束。
+
+\section{树上的动态规划}
+\label{sec:graph-dp-tree-messages}
+
+当依赖图是带分支的一般树时，可以任选一个根顶点，将各子树的结果化为单变量消息自底向上汇总，并通过两遍消息传递一次性求出全部顶点的条件最小成本表。
+
+\subsection{问题与思路}
+
+一般的树没有链那样的天然线性顺序，但任选一个顶点$\rho$作为根后，每个非根顶点$u$都有唯一的父点$p(u)$（第~\ref{sec:graph-trees-forests}节）。与链上只需合并左侧单条前缀不同，树上的一个顶点可能连接多棵子树，需要分别汇总后再合并。
+
+对树上任意一条边$\{u,v\}$，删去它将树分成互不相连的两侧，记含$u$一侧的顶点集为$V_{u|v}$。这一侧的变量只通过边$\{u,v\}$与其余部分发生耦合，因此$x_v$就是$u$一侧与外部的唯一接口：只要$x_v$的状态固定，$u$一侧所有变量的最优取值和最低成本便完全确定。
+
+把“$x_v$取各状态时，$u$一侧（含跨边$\phi_{u,v}$）能达到的最低成本”列成一张以$x_v$为索引的表，称为从$u$发往$v$的\term{消息}（message），记作$m_{u\to v}(x_v)$。可以把消息直观地理解为$u$一侧向$v$提供的条件成本清单：针对$x_v$的每一种候选状态，给出$u$一侧所能达到的最低成本。图~\ref{fig:graph-dp-message-side}在一个五顶点树上展示了边$\{3,4\}$处$4$一侧的消息。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=104.902mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-message-side/figure.pdf}
+  \caption{树上消息是一侧的条件报价单。左：删去边$\{3,4\}$（虚线，异态成本为$2$），绿色区域为$4$一侧$V_{4|3}=\{4,5\}$，边$\{4,5\}$异态成本为$1$。右：$x_3$取各状态时$4$一侧的最低成本及最优取值，得出消息$m_{4\to3}=(1,1)$与回溯表$b_{4\to3}=(0,1)$。}
+  \label{fig:graph-dp-message-side}
+\end{figure}
+
+消息可以自底向上逐层算出：$u$一侧除$u$之外按$u$的其他邻居$r\in N(u)\setminus\{v\}$分成若干互不相连的子树，各子树已通过消息$m_{r\to u}(x_u)$报出条件最低成本；于是$u$把自身一元项、各子树入消息和边成本$\phi_{u,v}$相加，再对$x_u$取最小：
+\begin{equation}
+m_{u\to v}(x_v)=\min_{x_u\in\mathcal X_u}\Bigl[\phi_u(x_u)+\phi_{u,v}(x_u,x_v)+\sum_{r\in N(u)\setminus\{v\}}m_{r\to u}(x_u)\Bigr].
+\label{eq:graph-dp-tree-message}
+\end{equation}
+叶顶点没有其他邻居，求和项为空。沿树自叶向根收齐全部消息后，根$\rho$把自身一元项与所有入消息相加得到$g_\rho(x_\rho)$，再对$x_\rho$取最小即得全局最小成本。计算每条消息时同步记录达到最小值的$x_u$作为回溯表$b_{u\to v}(x_v)$，根选定最优状态后沿树向下查表即可恢复整个配置。
+
+\subsection{算法实现}
+
+算法先任选根$\rho$并用DFS建立父指针$p(\cdot)$与后序（子点排在父点之前），从而确保按后序计算消息$m_{u\to p(u)}$时所有子消息均已就绪；根处求得有限$F^\star$后，按前序（后序之逆）查回溯表$b_{u\to p(u)}$还原全局最优配置（算法~\ref{alg:graph-dp-tree-messages}）。
+
+\begin{algorithm}[树上的消息递推]
+\label{alg:graph-dp-tree-messages}
+\begin{algorithmic}[1]
+\Require 依赖树$\mathcal T=(V,E)$，状态集$\{\mathcal X_u\}$，一元项$\phi_u$，成对项$\phi_{u,v}$
+\Ensure 最小成本$F^\star$与最优配置$\bm x^\star$，或报告不可行
+\State 任选根$\rho\in V$，经DFS求父指针$p(\cdot)$与后序序列$L_{\mathrm{post}}$
+\For{每个非根顶点$u$按$L_{\mathrm{post}}$遍历}
+  \State $v\gets p(u)$;\quad $\forall x_u\in\mathcal X_u,\ h_u(x_u)\gets\phi_u(x_u)+\sum_{r\in\operatorname{ch}(u)}m_{r\to u}(x_u)$
+  \ForAll{$x_v\in\mathcal X_v$}
+    \State $b_{u\to v}(x_v)\gets\argmin_{x_u\in\mathcal X_u}\bigl(h_u(x_u)+\phi_{u,v}(x_u,x_v)\bigr)$
+    \State $m_{u\to v}(x_v)\gets h_u\bigl(b_{u\to v}(x_v)\bigr)+\phi_{u,v}\bigl(b_{u\to v}(x_v),x_v\bigr)$ \Comment{式~\eqref{eq:graph-dp-tree-message}}
+  \EndFor
+\EndFor
+\State $\forall x_\rho\in\mathcal X_\rho,\ g_\rho(x_\rho)\gets\phi_\rho(x_\rho)+\sum_{r\in N(\rho)}m_{r\to\rho}(x_\rho)$;\quad $F^\star\gets\min_{x_\rho}g_\rho(x_\rho)$
+\If{$F^\star=+\infty$} \Return 不可行 \EndIf
+\State $x_\rho^\star\gets\argmin_{x_\rho}g_\rho(x_\rho)$
+\For{每个非根顶点$u$按$L_{\mathrm{post}}$逆序遍历}
+  \State $x_u^\star\gets b_{u\to p(u)}(x_{p(u)}^\star)$
+\EndFor
+\State \Return $(F^\star,\ \bm x^\star)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+沿用图~\ref{fig:graph-dp-message-side}的五顶点树，边为$\{1,3\},\{2,3\},\{3,4\},\{4,5\}$，以$3$为根；二值一元项为$\phi_1=(0,2)$、$\phi_2=(2,0)$、$\phi_3=(1,0)$、$\phi_4=(0,1)$、$\phi_5=(3,0)$；四条边的成对项在两端状态相同时为$0$，不同时分别为$1,1,2,1$。取后序$1,2,5,4,3$，自底向上依次计算四条消息（表~\ref{tab:graph-dp-tree-trace}）。叶顶点$1,2,5$没有子消息，直接算得$m_{1\to3}=(0,1)$、$b_{1\to3}=(0,0)$，$m_{2\to3}=(1,0)$、$b_{2\to3}=(1,1)$，以及$m_{5\to4}=(1,0)$、$b_{5\to4}=(1,1)$。接着处理顶点$4$：先汇总$\phi_4+m_{5\to4}=(1,1)$，再加上边$\{3,4\}$的异态成本$2$并对$x_4$取最小，得$m_{4\to3}=(1,1)$、$b_{4\to3}=(0,1)$。最后在根$3$处合并全部入消息，得$g_3(0)=1+0+1+1=3$、$g_3(1)=0+1+0+1=2$，故全局最小成本$F^\star=2$，在$x_3^\star=1$处达到。
+随后按前序$3,4,5,2,1$查表恢复：
+\[
+\begin{gathered}
+x_4^\star=b_{4\to3}(1)=1,\qquad x_5^\star=b_{5\to4}(1)=1,\\
+x_2^\star=b_{2\to3}(1)=1,\qquad x_1^\star=b_{1\to3}(1)=0,
+\end{gathered}
+\]
+得到最优配置$(0,1,1,1,1)$，总成本为$2$（图~\ref{fig:graph-dp-tree-messages}）。整个过程仅算$4$条消息（每条比较$4$个候选），远少于直接枚举$2^5=32$个配置。
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{接收端取$0$} & \multicolumn{3}{c}{接收端取$1$}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    消息 & 候选 & 值 & 回溯 & 候选 & 值 & 回溯\\
+    \midrule
+    $m_{1\to3}$ & $0+0,\ 2+1$ & $0$ & $0$ & $0+1,\ 2+0$ & $1$ & $0$\\
+    $m_{2\to3}$ & $2+0,\ 0+1$ & $1$ & $1$ & $2+1,\ 0+0$ & $0$ & $1$\\
+    $m_{5\to4}$ & $3+0,\ 0+1$ & $1$ & $1$ & $3+1,\ 0+0$ & $0$ & $1$\\
+    $m_{4\to3}$ & $0+0+1,\ 1+2+0$ & $1$ & $0$ & $0+2+1,\ 1+0+0$ & $1$ & $1$\\
+    \bottomrule
+  \end{tabular}
+  \caption{五顶点树上按后序计算的消息。“候选”栏为式~\eqref{eq:graph-dp-tree-message}方括号中对$x_u=0,1$的两个值，依次由一元项、边成对项与子点消息相加得到；消息值取较小者，回溯栏记录对应$x_u$。}
+  \label{tab:graph-dp-tree-trace}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=108.514mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-tree-messages/figure.pdf}
+  \caption{分叉树上的消息与回溯。左：以$3$为根按后序$1,2,5,4$向上发消息，箭头旁二元组为接收端取$0,1$时的消息值，根合并得$(3,2)$。右：根取$x_3=1$后沿树向外查回溯表恢复最优配置$(0,1,1,1,1)$，总成本为$2$。}
+  \label{fig:graph-dp-tree-messages}
+\end{figure}
+
+\subsection{算法分析}
+\label{sec:graph-dp-tree-analysis}
+
+\paragraph{正确性}
+树上递推的正确性取决于每条消息是否严格等于发送侧的条件最低成本。
+
+\begin{theorem}[树上消息的含义]
+\label{thm:graph-dp-tree-message}
+设依赖图$\mathcal G=(V,E)$是有限树，总成本由式~\eqref{eq:graph-dp-pairwise-cost}给出。对任意边$\{u,v\}$，记$F_{u|v}$为$u$一侧的部分成本（包含$V_{u|v}$内所有顶点一元项、两端均在$V_{u|v}$的边成对项，以及跨边项$\phi_{u,v}$）。则对每个$x_v\in\mathcal X_v$，
+\[
+m_{u\to v}(x_v)=\min_{\bm x_{V_{u|v}}}F_{u|v}(\bm x_{V_{u|v}},x_v).
+\]
+进一步，对任意选定的根$\rho$，
+\[
+\min_{\bm x}F(\bm x)=\min_{x_\rho}\Bigl[\phi_\rho(x_\rho)+\sum_{r\in N(\rho)}m_{r\to\rho}(x_\rho)\Bigr].
+\]
+\end{theorem}
+
+\begin{proof}
+对$|V_{u|v}|$归纳。叶顶点时$V_{u|v}=\{u\}$，式~\eqref{eq:graph-dp-tree-message}中求和为空，结论由定义直接成立。
+
+设$|V_{u|v}|>1$。删去$u$后，$V_{u|v}\setminus\{u\}$按$u$的其他邻居$r\in N(u)\setminus\{v\}$划分为互不相交的顶点集$V_{r|u}$。由树中路径的唯一性，不同部分之间没有边相连，否则会与$u$围成环。于是$F_{u|v}$精确拆分为
+\[
+F_{u|v}=\phi_u(x_u)+\phi_{u,v}(x_u,x_v)+\sum_{r\in N(u)\setminus\{v\}}F_{r|u},
+\]
+每个局部项恰出现一次。固定$x_u$后，各变量组$\bm x_{V_{r|u}}$两两不交，由式~\eqref{eq:graph-dp-min-rule-shift}与式~\eqref{eq:graph-dp-min-rule-separable}可将$\phi_u+\phi_{u,v}$移出并对各子树独立取最小，结合归纳假设得$\sum_r m_{r\to u}(x_u)$；再由式~\eqref{eq:graph-dp-min-rule-nested}对$x_u$取最小即得式~\eqref{eq:graph-dp-tree-message}。根处等式将$V\setminus\{\rho\}$按$\rho$的邻居分解，同理得证。
+\end{proof}
+
+链是树的特例：以末端$n$为根时恰有$D_k(x_k)=\phi_k(x_k)+m_{k-1\to k}(x_k)$。当$F^\star$有限时，对子树大小归纳即知：固定$x_v^\star$后，按回溯表给$u$一侧赋值所得部分成本$F_{u|v}$恰好等于$m_{u\to v}(x_v^\star)$，因此在根处合起来必实现$F(\bm x^\star)=F^\star$。回溯表恢复的是按既定并列规则选出的一个最优配置；若需列举全部并列最优配置，须在每个状态保存全部达到者，而其总数本身可能随$n$指数增长。
+
+\paragraph{复杂度}
+设每个变量至多有$q$个状态。处理非根顶点$u$时，汇总入消息需$O(|N(u)|q)$次加法，计算式~\eqref{eq:graph-dp-tree-message}需$O(q^2)$次加法与比较。由树中$\sum_u|N(u)|=2(n-1)$，向上一遍总时间为$O(nq^2)$，根处合并与前序回溯仅需$O(nq)$。存储$n-1$张消息表与回溯表共需$O(nq)$空间。
+
+\paragraph{适用范围}
+算法要求依赖图无环且局部项至多成对，不要求次模性，允许任意实值成本与$+\infty$硬约束。若依赖图是不连通的森林，只需对各连通树分别求解后将最小成本相加即可。一旦依赖图含环或出现三元及以上高阶局部项，删去一条边便不再把变量分成只经单点相连的两侧，需要后两章的一般图方法。
+
+\subsection{各顶点的条件最小成本表}
+\label{sec:graph-dp-tree-two-pass}
+
+有时我们不仅想知道一个全局最优配置，还想对\emph{每个}顶点$v\in V$求出条件最小成本表$F_{\{v\}}(x_v)=\min_{\bm x_{-v}}F(\bm x)$，以判断任意顶点改取其他状态会增加多少总成本。
+
+向上一遍结束后，根$\rho$已经收齐来自所有邻居的消息，因此$g_\rho$正是根的条件最小成本表；但其他顶点只收到了来自子树的向上消息，还缺少来自父点一侧的消息。为此，只需再按前序从根向叶发送一遍反向消息，仍沿用式~\eqref{eq:graph-dp-tree-message}：父点$v$向子点$u$发送的$m_{v\to u}$，汇总$v$自身一元项、$v$的父点消息以及$v$的其他子点消息。两遍结束后，每个顶点$u$都收齐了全部邻居的入消息，由定理~\ref{thm:graph-dp-tree-message}（视$u$为根），即得
+\[
+F_{\{u\}}(x_u)=\phi_u(x_u)+\sum_{r\in N(u)}m_{r\to u}(x_u).
+\]
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=107.500mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/tree-two-pass/figure.pdf}
+  \caption{两遍消息为树上每个顶点收齐各侧信息。(a) 以$3$为根自叶向根发送蓝色向上消息；(b) 按前序自根向外发送绿色向下消息。两遍共传递$2(n-1)$条消息，每条消息均以接收端状态为索引。}
+  \label{fig:graph-tree-two-pass}
+\end{figure}
+
+两遍共计算$2(n-1)$条消息（图~\ref{fig:graph-tree-two-pass}）。注意两点实现细节：第一，若某个顶点$v$度数很大，对每个子点重新累加其余邻居的消息会造成重复计算，且不能用“全部入消息之和减去单条消息”的方式替代（因为可能出现$+\infty-(+\infty)$）；正确做法是对每个状态$x_v$按邻居次序预先缓存入消息的前缀和与后缀和，用前后两段相加即可在常数时间内得到排除任意单邻居的和，总时间仍为$O(nq^2)$。第二，第二遍向外传递的仍是整张条件成本表，与前面沿固定父点状态查单一最优值的回溯不同。
+
+在五顶点树算例中，根向顶点$1$发出的反向消息为
+\[
+m_{3\to1}(x_1)=\min_{x_3}\bigl[\phi_3(x_3)+\phi_{1,3}(x_1,x_3)+m_{2\to3}(x_3)+m_{4\to3}(x_3)\bigr]=(2,1),
+\]
+于是$F_{\{1\}}=\phi_1+m_{3\to1}=(2,3)$。同理算出其余各顶点的条件最小成本表：$x_2$为$(4,2)$，$x_3$为$(3,2)$，$x_4$为$(3,2)$，$x_5$为$(5,2)$。每张表的最小值都等于全局最小成本$2$，且均在最优配置$(0,1,1,1,1)$的对应分量处达到。
+
+\FloatBarrier
+\section{本章小结}
+\label{sec:tree-dp-chapter-summary}
+
+本章在无环成对依赖结构上建立了动态规划的完整机制。当删去一个接口变量或一条边能把其余变量隔成互不耦合的两侧时，借助有限集上取最小值的交换、常数外提与独立分离三条规则，就能把全局最小化分解为逐层传递条件最小成本表的局部递推。
+
+在链上，算法自左向右维护前缀条件成本表$D_k$与回溯表$p_k$，末端求得$F^\star$后逆向恢复最优配置；在树上，选根后按后序向上传递单变量消息$m_{u\to p(u)}$，根处汇总后再按前序回溯恢复，时间均为$O(nq^2)$。若再按前序补发一遍由根向叶的反向消息，还能在同一$O(nq^2)$时间内一次求出全部顶点的条件最小成本表。
+
+这套做法依赖无环与成对作用域带来的单变量接口。一旦依赖图含环或出现高阶局部函数，删去单边不再分隔两侧，下一章（第~\ref{chap:variable-elimination}章）将把树上的消叶操作推广为一般图上的变量消元。

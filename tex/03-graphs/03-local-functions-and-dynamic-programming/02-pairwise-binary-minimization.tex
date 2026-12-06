@@ -1,0 +1,407 @@
+% 第11章：成对二值函数的最小化（二值成对配置问题；图割表示；算法实现；算法分析；本章小结）。
+
+\chapter{成对二值函数的最小化}
+\label{sec:graph-pairwise-binary-cut}
+\label{chap:pairwise-binary-minimization}
+
+上一章建立了图上配置优化的一般框架，并指出精确求解有两条互补的途径。本章先研究第一条途径——目标函数满足特殊结构性质的简单情形：每个顶点只取二值状态$0$或$1$，成本仅由有限的顶点一元项与边成对项构成。
+
+当每条边的成对成本满足次模条件时，无论图是否含环、连接有多稠密，都可以不经指数级枚举，直接将问题转化为第~\ref{chap:max-flow-min-cut}章的最小$s$--$t$割问题，在多项式时间内精确求出全局最优配置。
+
+第~\ref{sec:graph-setfn-pairwise-problem}节将第~\ref{chap:configuration-optimization-problem}章的一般模型特化为二值成对设定并给出贯穿全章的两顶点算例。第~\ref{sec:graph-setfn-cut-representation}节说明怎样把配置对应到$s$--$t$割、分解成对成本、导出边成本的非负（次模）条件与点成本负值的移位处理，并构造等价的非负容量网络。第~\ref{sec:graph-setfn-cut-solving}节给出完整算法并在算例上演示执行过程。第~\ref{sec:graph-setfn-cut-analysis}节分别分析算法的正确性、复杂度、适用范围，并与卷一的约束子集选择作比较。
+
+\section{二值成对配置问题}
+\label{sec:graph-setfn-pairwise-problem}
+\label{sec:graph-setfn-problem-def}
+
+将第~\ref{chap:configuration-optimization-problem}章的一般配置问题限制到最简洁的情形：给定无向图$\mathcal G=(V,E)$，其中有$n=|V|$个顶点和$m=|E|$条边，每个顶点$i\in V$的状态集合均为二值集合$\mathcal X_i=\{0,1\}$，全部顶点的取值排成二值配置$\bm x=(x_i)_{i\in V}\in\{0,1\}^V$。
+
+开销同样由顶点与边两部分组成，且本章限定各项均取有限实数（不含$+\infty$硬约束）：每个顶点$i$取$0$或$1$分别产生成本$\phi_i(0),\phi_i(1)\in\mathbb R$；每条边$\{i,j\}\in E$（按顶点编号固定次序$i<j$）根据两端状态组合$(x_i,x_j)\in\{0,1\}^2$产生成本$\phi_{i,j}(x_i,x_j)\in\mathbb R$。
+
+例如在通信网络制式升级中，每个站点保留旧制式（$0$）或升级新制式（$1$）各有设备费用；而有链路直接相连的两个站点若采用不同制式，还需在链路上加装转换设备，产生额外的兼容费用。我们的目标是选出一组零一配置，使全部顶点成本与全部边成本的总和最低。
+
+\begin{definition}[成对二值最小化问题]
+\label{def:graph-setfn-pairwise-problem}
+给定无向图$\mathcal G=(V,E)$，每个顶点$i\in V$上的有限实值\term{一元项}$\phi_i:\{0,1\}\to\mathbb R$，以及每条边$\{i,j\}\in E$上的有限实值\term{成对项}$\phi_{i,j}:\{0,1\}^2\to\mathbb R$。定义配置$\bm x\in\{0,1\}^V$的目标函数为
+\begin{equation}
+  J(\bm x)=\sum_{i\in V}\phi_i(x_i)+\sum_{\{i,j\}\in E}\phi_{i,j}(x_i,x_j).
+  \label{eq:graph-setfn-pairwise-objective}
+\end{equation}
+成对二值最小化问题要求在$\{0,1\}^V$中求使$J(\bm x)$达到最小的配置$\hat{\bm x}$及其最小值$J(\hat{\bm x})$。
+\end{definition}
+
+定义中的成本可以是正数、零或负数（负成本表示收益或补贴）。如果某两个顶点之间不存在交互成本，只需不在边集$E$中连边即可。
+
+若图上没有任何边，每个顶点只需独立挑选$\phi_i(0)$与$\phi_i(1)$中较小者，就能立刻得到全局最优配置。一旦引入边成本，各顶点的选择就会相互牵制：每个顶点单看自己最省的方案，合在一起反而可能触发高昂的边成本。
+
+\begin{example}[两顶点图上的配置权衡]
+\label{ex:graph-setfn-two-vertex}
+考虑由两个顶点$V=\{1,2\}$和一条边$E=\{\{1,2\}\}$构成的图。顶点成本表为
+\[
+  \phi_1(0)=0,\quad \phi_1(1)=1,\qquad \phi_2(0)=2,\quad \phi_2(1)=0,
+\]
+即顶点$1$偏好取$0$，顶点$2$偏好取$1$。
+
+边$\{1,2\}$的成对成本表为
+\[
+  \begin{gathered}
+  \phi_{1,2}(0,0)=0,\qquad \phi_{1,2}(0,1)=3,\\
+  \phi_{1,2}(1,0)=5,\qquad \phi_{1,2}(1,1)=0,
+  \end{gathered}
+\]
+即两端取相同状态时不收费，取不同状态时分别收取$3$或$5$的不一致代价。
+
+如果两个顶点只按各自的顶点成本做决定，顶点$1$选$0$、顶点$2$选$1$，得到配置$(0,1)$。此时顶点成本虽然都是$0$，却在边上触发了$3$的不一致代价，总成本为
+\[
+  J(0,1)=\phi_1(0)+\phi_2(1)+\phi_{1,2}(0,1)=0+0+3=3.
+\]
+
+反过来，如果让顶点$1$放弃自身偏好改取$1$，配置变为$(1,1)$。虽然顶点$1$多付了$1$，但两端状态一致使边成本降为$0$，总成本随之降为
+\[
+  J(1,1)=\phi_1(1)+\phi_2(1)+\phi_{1,2}(1,1)=1+0+0=1.
+\]
+\end{example}
+
+图~\ref{fig:v3-pairwise-binary-setting}把这两种配置画在图上对照，图~\ref{fig:graph-setfn-pairwise-config-table}列出全部四种配置的明细：$(1,1)$才是总成本最低的配置。这个两顶点算例将在后文反复使用，用来追踪成对项分解、网络构造与最大流求解。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=101.113mm]{figures/03-graphs/02-combinatorial-optimization/tikz/pairwise-binary-setting/figure.pdf}
+  \caption{两顶点算例的图结构与配置对比。顶点上方卡片列出各自的两种状态成本，高亮行为当前所选状态。(a) 逐点按自身最省状态选出$(0,1)$，边上产生$3$的异态成本，总成本为$3$；(b) 顶点$1$改取$1$得到$(1,1)$，多付$1$的顶点成本但省去$3$的边成本，总成本降为$1$。}
+  \label{fig:v3-pairwise-binary-setting}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=72.383mm]{figures/01-basic-mathematics/04-graphs/tikz/c4-pairwise-config-table/figure.pdf}
+  \caption{两变量成对二值函数的四种配置。行是$x_1$，列是$x_2$，每格依次写出$\phi_1(x_1)$、$\phi_2(x_2)$、$\phi_{1,2}(x_1,x_2)$与总成本$J$。逐点按一元项选择得到黄色格$(0,1)$，成本$3$；整体最小是蓝色格$(1,1)$，成本$1$。}
+  \label{fig:graph-setfn-pairwise-config-table}
+\end{figure}
+
+如第~\ref{sec:graph-dp-configurations}节所述，二值配置$\bm x$对应子集$S=\{i\in V:x_i=1\}$，目标$J$定义了$V$上的一个集合函数；不过本章方法专门针对式~\eqref{eq:graph-setfn-pairwise-objective}这种“顶点一元项加边成对项”结构，不能直接用于含三元及以上高阶项的一般集合函数。
+
+\section{图割表示}
+\label{sec:graph-setfn-cut-representation}
+
+本节把图上的成对二值最小化问题一步步转化为非负容量网络上的最小$s$--$t$割问题：先建立配置与割的对应及弧的计费方式，再分解成对成本，接着分别说明边成本的非负条件与点成本负值的处理方法，最后构造完整网络并证明等价关系。
+
+\subsection{基本思路}
+\label{sec:graph-setfn-cut-idea}
+
+两个顶点只有$4$种配置，可以逐一列表比较；一般有$n$个顶点时共有$2^n$种配置，无法靠枚举求解。要绕开指数级枚举，需要利用“每个顶点非$0$即$1$”这一二分结构。
+
+给每个顶点指定$0$或$1$，本质上是把顶点集$V$一分为二——取$0$的顶点归入一侧，取$1$的顶点归入另一侧。这与第~\ref{chap:max-flow-min-cut}章的$s$--$t$割完全同构：在原顶点集$V$之外引入源点$s$与汇点$t$，约定\emph{与源点$s$同侧的顶点取$0$，与汇点$t$同侧的顶点取$1$}。
+
+在此约定下，对每个配置$\bm x\in\{0,1\}^V$定义源侧集合
+\[
+  S_{\bm x}=\{s\}\cup\{i\in V:x_i=0\},
+\]
+则$\bm x$唯一对应$s$--$t$割$(S_{\bm x},\bar S_{\bm x})$；反过来，每个$s$--$t$割也唯一确定一个零一配置。图~\ref{fig:v3-config-cut-bijection}在一个四顶点图上直观展示了这一对应关系。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=97.201mm]{figures/03-graphs/02-combinatorial-optimization/tikz/config-cut-bijection/figure.pdf}
+  \caption{零一配置与$s$--$t$割的一一对应。(a) 四顶点图上的配置$\bm x=(0,1,0,1)$，取$0$的顶点$1,3$标为浅蓝，取$1$的顶点$2,4$标为浅黄；(b) 添入源点$s$与汇点$t$后，红色虚线将源侧$S_{\bm x}=\{s,1,3\}$（取$0$）与汇侧$\bar S_{\bm x}=\{2,4,t\}$（取$1$）分开，每一种配置都唯一对应这样一个$s$--$t$割。}
+  \label{fig:v3-config-cut-bijection}
+\end{figure}
+
+有了配置到割的对应后，再看网络中的有向弧在割中能表达哪几类费用。回顾第~\ref{sec:graph-opt-flow-cut}节的定义，$s$--$t$割$(S,\bar S)$的容量只累加起点在源侧$S$、终点在汇侧$\bar S$的有向弧，从汇侧指回源侧的弧不计入割容量。在“$i\in S\Leftrightarrow x_i=0$，$i\in\bar S\Leftrightarrow x_i=1$”的约定下，三类有向弧分别承担相应的非负计费作用，如图~\ref{fig:v3-pairwise-cut-arc-gadgets}所示。
+
+第一类是源点指向顶点的弧$s\to i$（容量$c_{s,i}\geq0$）。源点$s$固定在源侧，当且仅当$i$落在汇侧（即$x_i=1$）时，弧$s\to i$跨过割并计入割容量；若$x_i=0$则两端都在源侧，不收费。因此弧$s\to i$等价于单点费用$c_{s,i}x_i$。
+
+第二类是顶点指向汇点的弧$i\to t$（容量$c_{i,t}\geq0$）。汇点$t$固定在汇侧，当且仅当$i$留在源侧（即$x_i=0$）时，弧$i\to t$跨过割并计入割容量；若$x_i=1$则两端都在汇侧，不收费。因此弧$i\to t$等价于单点费用$c_{i,t}(1-x_i)$。
+
+第三类是相邻顶点间方向相反、容量相等的一对弧$i\to j$与$j\to i$（容量均为$w_{i,j}\geq0$）。若$x_i=x_j$，两点同侧，两条弧都不跨割，费用为$0$；若$x_i=0,x_j=1$，仅有$i\to j$从源侧跨向汇侧，计入$w_{i,j}$（反向弧$j\to i$不计入）；若$x_i=1,x_j=0$，则只计入$j\to i$的容量$w_{i,j}$。合起来，这对反向弧对异态情形收费$w_{i,j}|x_i-x_j|$。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=107.784mm]{figures/03-graphs/02-combinatorial-optimization/tikz/pairwise-cut-arc-gadgets/figure.pdf}
+  \caption{“源侧$S$取$0$、汇侧$\bar S$取$1$”约定下三类弧的割断计费机制。红色虚线为割，仅从$S$跨向$\bar S$的红色粗弧计入割容量。(a) $x_i=0$时弧$i\to t$跨割，计费$c_{i,t}$；(b) $x_i=1$时弧$s\to i$跨割，计费$c_{s,i}$；(c) $x_i=0,x_j=1$时双向弧中仅有$i\to j$从$S$跨向$\bar S$，计费$w_{i,j}$，反向弧$j\to i$不计入。}
+  \label{fig:v3-pairwise-cut-arc-gadgets}
+\end{figure}
+
+因此，只要能把总目标$J(\bm x)$恒等改写成一个与配置无关的常数$K$，加上各顶点的非负一元费用和各边的非负异态费用$w_{i,j}|x_i-x_j|$，每个配置对应的割容量就等于$J(\bm x)-K$，最小化$J(\bm x)$便完全化为求最小$s$--$t$割。
+
+\subsection{成对项的分解}
+\label{sec:graph-setfn-decomposition}
+
+每条边$\{i,j\}\in E$的成对项$\phi_{i,j}(x_i,x_j)$有四个任意实值，而上面那对反向弧只能表达“两端状态不同时收取一笔费用$w_{i,j}|x_i-x_j|$”。为了把任意边成本表拆成网络能表示的形状，简记四个成本为$p_{a,b}=\phi_{i,j}(a,b)$（$a,b\in\{0,1\}$），尝试将其写成常数$c_0$、两个单点项$\alpha_i x_i,\alpha_j x_j$与异态项$w_{i,j}|x_i-x_j|$之和：
+\[
+  \phi_{i,j}(x_i,x_j)=c_0+\alpha_i x_i+\alpha_j x_j+w_{i,j}|x_i-x_j|.
+\]
+
+将四种状态$(0,0),(1,0),(0,1),(1,1)$依次代入，得到关于四个系数的四个线性方程：
+\[
+  \begin{aligned}
+  p_{0,0}&=c_0, & p_{1,0}&=c_0+\alpha_i+w_{i,j},\\
+  p_{0,1}&=c_0+\alpha_j+w_{i,j}, & p_{1,1}&=c_0+\alpha_i+\alpha_j.
+  \end{aligned}
+\]
+把$p_{1,0}+p_{0,1}$减去$p_{0,0}+p_{1,1}$，系数$c_0,\alpha_i,\alpha_j$全部消去，唯一解出$w_{i,j}$，再回代即得$\alpha_i$与$\alpha_j$。这一代数分解对任意有限实值成对项都成立。
+
+\begin{lemma}[成对项的分解]
+\label{lem:graph-setfn-pairwise-decomposition}
+对任意有限实值成对项$\phi_{i,j}:\{0,1\}^2\to\mathbb R$，简记$p_{a,b}=\phi_{i,j}(a,b)$，令
+\[
+  \begin{gathered}
+  w_{i,j}=\frac{p_{0,1}+p_{1,0}-p_{0,0}-p_{1,1}}{2},\\
+  \alpha_i=p_{1,0}-p_{0,0}-w_{i,j},\qquad
+  \alpha_j=p_{0,1}-p_{0,0}-w_{i,j}.
+  \end{gathered}
+\]
+则对全部四种状态组合$(x_i,x_j)\in\{0,1\}^2$恒有
+\begin{equation}
+  \phi_{i,j}(x_i,x_j)=p_{0,0}+\alpha_ix_i+\alpha_jx_j+w_{i,j}\,|x_i-x_j|.
+  \label{eq:graph-setfn-pairwise-decomposition}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+将四种状态逐一代入式~\eqref{eq:graph-setfn-pairwise-decomposition}右边核对：
+\[
+  \begin{aligned}
+  (0,0):&\quad p_{0,0},\\
+  (1,0):&\quad p_{0,0}+\alpha_i+w_{i,j}=p_{1,0},\\
+  (0,1):&\quad p_{0,0}+\alpha_j+w_{i,j}=p_{0,1},\\
+  (1,1):&\quad p_{0,0}+\alpha_i+\alpha_j=p_{1,0}+p_{0,1}-p_{0,0}-2w_{i,j}=p_{1,1},
+  \end{aligned}
+\]
+最后一步代入了$w_{i,j}$的定义。
+\end{proof}
+
+在示例~\ref{ex:graph-setfn-two-vertex}中，按引理算出
+\[
+  \begin{gathered}
+  w_{1,2}=\frac{3+5-0-0}{2}=4,\\
+  \alpha_1=5-0-4=1,\qquad \alpha_2=3-0-4=-1.
+  \end{gathered}
+\]
+图~\ref{fig:graph-setfn-pairwise-decomposition}展示了这一分解：原$2\times2$边成本表被拆成常数表、只随$x_1$变化的$\alpha_1x_1$、只随$x_2$变化的$\alpha_2x_2$，以及只在异态格上取$4$的惩罚表。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=103.103mm]{figures/01-basic-mathematics/04-graphs/tikz/c4-pairwise-decomposition/figure.pdf}
+  \caption{两变量例子中成对项的分解（引理~\ref{lem:graph-setfn-pairwise-decomposition}）。每张$2\times2$表的行是$x_1$、列是$x_2$。左边的成本表等于常数$p_{0,0}$、只随$x_1$变化的$\alpha_1x_1$、只随$x_2$变化的$\alpha_2x_2$与不一致惩罚$w_{1,2}|x_1-x_2|$之和，逐格相加可以核对。只有最后一张表（红色格）需要用弧$1\to2$与$2\to1$表示。}
+  \label{fig:graph-setfn-pairwise-decomposition}
+\end{figure}
+
+分解虽然总能完成，但要将其转化为非负容量的网络，还须解决两个非负性问题：其一，边上拆出的异态成本系数$w_{i,j}$在什么条件下非负；其二，原顶点成本并入各边拆出的$\alpha_i$后可能出现负值（如上例中的$\alpha_2=-1$），应当如何消去。下面两小节分别回答这两个问题。
+
+\subsection{边成本的非负条件}
+\label{sec:graph-setfn-submodular-condition}
+
+在引理~\ref{lem:graph-setfn-pairwise-decomposition}中，常数$p_{0,0}$可以移出目标，$\alpha_ix_i$与$\alpha_jx_j$只依赖单个顶点，都可以并入各自顶点的一元成本；唯有$w_{i,j}$必须充当弧$i\to j$与$j\to i$的容量。弧容量不能为负，因此必须要求$w_{i,j}\geq0$。
+
+由$w_{i,j}=(p_{0,1}+p_{1,0}-p_{0,0}-p_{1,1})/2$可知，$w_{i,j}\geq0$当且仅当每条边$\{i,j\}\in E$满足
+\begin{equation}
+  \phi_{i,j}(0,0)+\phi_{i,j}(1,1)\leq\phi_{i,j}(0,1)+\phi_{i,j}(1,0).
+  \label{eq:graph-setfn-pairwise-submodular}
+\end{equation}
+
+式~\eqref{eq:graph-setfn-pairwise-submodular}的直观含义十分清楚：两端取相同状态的两种成本之和，不超过两端取不同状态的两种成本之和。扣掉各自的单点偏好后，这条边的净作用是鼓励两端状态一致（惩罚不一致），而非鼓励两端取不同状态；如果违反该不等式，$w_{i,j}$为负，无法直接用非负边弧表达（第~\ref{sec:graph-setfn-scope}小节会进一步讨论这一边界）。在示例~\ref{ex:graph-setfn-two-vertex}中，$0+0\leq3+5$，条件成立。
+
+从集合函数角度看，式~\eqref{eq:graph-setfn-pairwise-submodular}正是二元集上的次模不等式。把$\phi_{i,j}$视作$\{i,j\}$上的集合函数$F(X)=\phi_{i,j}(\mathbb I\{i\in X\},\mathbb I\{j\in X\})$，取$X=\{i\}$、$Y=\{j\}$，左边$\phi_{i,j}(0,0)+\phi_{i,j}(1,1)$即$F(X\cap Y)+F(X\cup Y)$，右边$\phi_{i,j}(0,1)+\phi_{i,j}(1,0)$即$F(Y)+F(X)$。
+
+进一步把$\phi_{i,j}$扩充到整个顶点集$V$上时，把$i$从$0$改为$1$的边际增量只取决于$j$的状态：式~\eqref{eq:graph-setfn-pairwise-submodular}改写为$p_{1,1}-p_{0,1}\leq p_{1,0}-p_{0,0}$，正是边际递减。由于一元项之和是模函数、次模函数之和仍为次模函数，每条边都满足式~\eqref{eq:graph-setfn-pairwise-submodular}时，整个目标$J$作为集合函数也是次模的。因此我们称式~\eqref{eq:graph-setfn-pairwise-submodular}为成对项的\emph{次模条件}。
+
+\subsection{点成本负值的处理}
+\label{sec:graph-setfn-decomposition-shift}
+
+明确了边成本系数$w_{i,j}\geq0$的条件后，再来考察合并后的点成本出现负值时的处理方法。对图中的每条边$e=\{i,j\}\in E$执行引理~\ref{lem:graph-setfn-pairwise-decomposition}的分解，将每条边产生的单点修正项并入对应顶点的点成本。由于同一个顶点$i$可能关联多条边，记边$e$分解给端点$i$的系数为$\alpha_{i\leftarrow e}$，合并后的点成本为
+\[
+  \psi_i(0)=\phi_i(0),\qquad
+  \psi_i(1)=\phi_i(1)+\sum_{e\in E:\,i\in e}\alpha_{i\leftarrow e}.
+\]
+
+原始顶点成本本身允许为负，边分解出的修正系数也常为负，因此$\psi_i(0)$和$\psi_i(1)$很可能出现负数。例如在两顶点算例中，将$\alpha_1=1,\alpha_2=-1$并入原顶点成本后（括号内依次为取$0$与取$1$的值），得到
+\[
+  \psi_1=(0,\,1+1)=(0,2),\qquad \psi_2=(2,\,0-1)=(2,-1),
+\]
+顶点$2$取$1$的合并成本变成了$-1$。
+
+与边成本需要次模条件不同，单点成本中的负数\emph{总能无条件消除}。因为每个顶点$i$在任意配置下必然取$0$或$1$之一，从$\psi_i(0)$和$\psi_i(1)$中同时减去两者的较小值
+\[
+  m_i=\min\{\psi_i(0),\psi_i(1)\},\qquad
+  \tilde\psi_i(x_i)=\psi_i(x_i)-m_i,
+\]
+只会让所有配置的总成本统一平移同一个常数$m_i$，不改变任何两个配置的高低次序。移位后，$\tilde\psi_i(0)$与$\tilde\psi_i(1)$必然非负，且其中至少有一个等于$0$。
+
+把各边移出的基准常数$\phi_{i,j}(0,0)$与各顶点移出的$m_i$统一累加为全局常数
+\[
+  K=\sum_{\{i,j\}\in E}\phi_{i,j}(0,0)+\sum_{i\in V}m_i,
+\]
+原目标函数便恒等改写为
+\begin{equation}
+  J(\bm x)=K+\sum_{i\in V}\tilde\psi_i(x_i)+\sum_{\{i,j\}\in E}w_{i,j}\,|x_i-x_j|.
+  \label{eq:graph-setfn-shifted-objective}
+\end{equation}
+除常数$K$以外，右边的全部系数$\tilde\psi_i(0),\tilde\psi_i(1),w_{i,j}$都已经非负。
+
+在两顶点算例中，两顶点的较小值分别为$m_1=0$、$m_2=-1$，移位后得到非负一元项与总常数
+\[
+  \tilde\psi_1=(0,2),\qquad \tilde\psi_2=(3,0),\qquad
+  K=0+0+(-1)=-1.
+\]
+
+\subsection{网络构造}
+\label{sec:graph-setfn-network-theorem}
+
+现在所有系数均已非负，对照式~\eqref{eq:graph-setfn-shifted-objective}与第~\ref{sec:graph-setfn-cut-idea}小节的三类计费弧，即可构造出完整的有向容量网络$\mathcal N=(V\cup\{s,t\},A,c)$。对每个顶点$i\in V$，建立容量为$\tilde\psi_i(1)$的弧$s\to i$与容量为$\tilde\psi_i(0)$的弧$i\to t$；对每条无向边$\{i,j\}\in E$，建立容量均为$w_{i,j}$的两条反向弧$i\to j$与$j\to i$。
+
+容量为零的弧对割容量没有贡献，建图时可以直接省略。特别地，因为$\tilde\psi_i(0)$与$\tilde\psi_i(1)$至少有一个为零，每个顶点$i$至多只需连接源点或汇点中的一端。
+
+在这样构造的网络上，借助最小$s$--$t$割来最小化二值目标的方法常称为\term{图割}（graph cut）。下面的定理证明：每个配置的割容量都恰好比原目标少一个固定常数$K$，因此最小$s$--$t$割对应的配置就是全局最优配置。
+
+\begin{theorem}[成对二值函数的割表示]
+\label{thm:graph-setfn-cut-representation}
+设式~\eqref{eq:graph-setfn-pairwise-objective}中的所有成本均为有限实数，且每条边的成对项满足次模条件~\eqref{eq:graph-setfn-pairwise-submodular}。在按上述规则构造的非负容量网络$\mathcal N$中，零一配置$\bm x\in\{0,1\}^V$与$s$--$t$割$(S_{\bm x},\bar S_{\bm x})$（其中$S_{\bm x}=\{s\}\cup\{i\in V:x_i=0\}$）一一对应，且每个配置$\bm x$对应的割容量恰等于$J(\bm x)-K$。因此，最小$s$--$t$割对应的配置就是$J$的全局最小点，最小总成本等于最小割容量加$K$。
+\end{theorem}
+
+\begin{proof}
+任何$s$--$t$割的源侧$S$都包含$s$且不含$t$，因而完全由$V$中哪些顶点落在$S$中决定，这与零一配置$\bm x\in\{0,1\}^V$一一对应。
+
+下面逐类累加从源侧$S_{\bm x}$指向汇侧$\bar S_{\bm x}$的弧容量。对每个顶点$i\in V$，若$x_i=0$，则$i\in S_{\bm x}$，弧$i\to t$跨出割并计入$\tilde\psi_i(0)$，弧$s\to i$不跨割；若$x_i=1$，则$i\in\bar S_{\bm x}$，弧$s\to i$跨出割并计入$\tilde\psi_i(1)$，弧$i\to t$不跨割。合起来，顶点$i$关联的两条源汇弧对割容量的贡献恰好为$\tilde\psi_i(x_i)$。
+
+对每条边$\{i,j\}\in E$，若$x_i=x_j$，两端同侧，两条反向弧均不跨割；若$x_i\neq x_j$，两条反向弧中恰有一条从源侧指向汇侧，贡献一次$w_{i,j}$。合起来，该对反向弧对割容量的贡献恰好为$w_{i,j}|x_i-x_j|$。
+
+将所有顶点和边的贡献求和，即得割容量等于式~\eqref{eq:graph-setfn-shifted-objective}右边去掉常数$K$，即$J(\bm x)-K$。因为$K$不随配置$\bm x$变化，最小化割容量与最小化$J(\bm x)$具有完全相同的最优解。
+\end{proof}
+
+在两顶点算例中，非零容量的弧只有四条：$s\to1$（容量$2$）、$2\to t$（容量$3$），以及$1\to2$与$2\to1$（容量均为$4$）。表~\ref{tab:graph-setfn-cut-check}逐行核对了全部四种配置：每一行的割容量都恰好等于$J(\bm x)-K=J(\bm x)+1$，割容量最小的$(1,1)$正是原目标的最小点。
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{cccc}
+    \toprule
+    配置$\bm x$ & 源侧$S_{\bm x}$ & 跨出的正容量弧 & 割容量 / $J(\bm x)$ \\
+    \midrule
+    $(0,0)$ & $\{s,1,2\}$ & $2\to t$ & $3$ / $2$ \\
+    $(0,1)$ & $\{s,1\}$ & $1\to2$ & $4$ / $3$ \\
+    $(1,0)$ & $\{s,2\}$ & $s\to1$，$2\to t$，$2\to1$ & $9$ / $8$ \\
+    $(1,1)$ & $\{s\}$ & $s\to1$ & $2$ / $1$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{两变量算例中四种配置的割容量与原目标值。源侧顶点取$0$、汇侧顶点取$1$；每行割容量都等于$J(\bm x)+1$（差值为$-K=1$），因此割容量最小的$(1,1)$也是$J$的最小点。}
+  \label{tab:graph-setfn-cut-check}
+\end{table}
+
+\section{算法实现}
+\label{sec:graph-setfn-cut-solving}
+
+有了割表示定理，整个求解分为网络构造、最大流求解与残量读解三个阶段。构造阶段维护累计一元成本$\psi_i(0),\psi_i(1)$、全局常数$K$与不一致惩罚$w_{i,j}$。必须等全部边扫描分解完毕后再统一对各顶点作非负移位$m_i=\min\{\psi_i(0),\psi_i(1)\}$，而不能边扫描边移位，因为后续边分解出的修正量$\alpha_i,\alpha_j$可能为负，提前移位后再叠加负值又会破坏容量非负性。
+
+随后在建好的网络上调用Edmonds--Karp算法（第~\ref{sec:graph-opt-edmonds-karp}节）或Dinic算法（第~\ref{sec:graph-opt-dinic}节）求最大流与终止残量网络，最后从源点$s$沿正残量弧求可达集$S^\ast$即可读出全局最优配置（算法~\ref{alg:graph-setfn-graph-cut}）。
+
+\begin{algorithm}[成对二值函数的图割最小化]
+\label{alg:graph-setfn-graph-cut}
+\begin{algorithmic}[1]
+\Require 无向图$\mathcal G=(V,E)$，一元成本$\phi_i$，成对成本$\phi_{i,j}$
+\Ensure 最优配置$\hat{\bm x}$与最小总成本，或报告存在非次模边
+\State $\forall i\in V,\ \psi_i(0)\gets\phi_i(0),\ \psi_i(1)\gets\phi_i(1)$;\quad $K\gets 0$
+\ForAll{$\{i,j\}\in E$}
+  \If{$\phi_{i,j}(0,0)+\phi_{i,j}(1,1)>\phi_{i,j}(0,1)+\phi_{i,j}(1,0)$} \Return 存在非次模边 \EndIf
+  \State 按引理~\ref{lem:graph-setfn-pairwise-decomposition}计算$w_{i,j},\alpha_i,\alpha_j$
+  \State $K\gets K+\phi_{i,j}(0,0)$;\quad $\psi_i(1)\gets\psi_i(1)+\alpha_i$;\quad $\psi_j(1)\gets\psi_j(1)+\alpha_j$
+\EndFor
+\State 令$\mathcal N$为空流网络（顶点$V\cup\{s,t\}$）
+\ForAll{$i\in V$}
+  \State $m_i\gets\min\{\psi_i(0),\psi_i(1)\}$;\quad $\tilde\psi_i\gets\psi_i-m_i$;\quad $K\gets K+m_i$
+  \If{$\tilde\psi_i(1)>0$} 向$\mathcal N$加弧$s\to i$（容量$\tilde\psi_i(1)$） \EndIf
+  \If{$\tilde\psi_i(0)>0$} 向$\mathcal N$加弧$i\to t$（容量$\tilde\psi_i(0)$） \EndIf
+\EndFor
+\ForAll{$\{i,j\}\in E$}
+  \If{$w_{i,j}>0$} 向$\mathcal N$加弧$i\to j$与$j\to i$（容量均为$w_{i,j}$） \EndIf
+\EndFor
+\State 在$\mathcal N$上运行最大流算法（算法~\ref{alg:graph-opt-edmonds-karp}或~\ref{alg:graph-opt-dinic}），得流值$\Phi$与源侧最小割$S^\ast$
+\State $\forall i\in V,\ \hat x_i\gets\mathbb I[i\notin S^\ast]$
+\State \Return $(\hat{\bm x},\ \Phi+K)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+下面在示例~\ref{ex:graph-setfn-two-vertex}的两顶点算例上逐步演示算法~\ref{alg:graph-setfn-graph-cut}。
+
+构造阶段从$\psi_1=(0,1)$、$\psi_2=(2,0)$与$K=0$出发。扫描边$\{1,2\}$，检验$0+0\leq3+5$成立，算出$w_{1,2}=4$、$\alpha_1=1$、$\alpha_2=-1$，更新为$\psi_1=(0,2)$、$\psi_2=(2,-1)$与$K=0$。随后统一移位：取$m_1=0$、$m_2=-1$，得$\tilde\psi_1=(0,2)$、$\tilde\psi_2=(3,0)$与$K=-1$，建出四条正容量弧$s\to1$（容量$2$）、$2\to t$（容量$3$）及$1\to2$、$2\to1$（容量均为$4$）。
+
+求解阶段从零流出发，此时残量网络与原网络相同。第$1$轮广度优先遍历找到最短增广路径$s\to1\to2\to t$，瓶颈容量为$\min\{2,4,3\}=2$；推送$2$个单位流量后，弧$s\to1$的残量降为$0$，$1\to2$剩$2$，$2\to t$剩$1$。
+
+第$2$轮遍历从$s$出发时，原有唯一出弧$s\to1$的残量已为零，从$s$无法再到达其他顶点，算法终止，最大流值$\Phi=2$。此时残量网络中$s$的可达集合为$S^\ast=\{s\}$，顶点$1,2$均不在$S^\ast$中，故读出最优配置$\hat{\bm x}=(1,1)$，最小总成本$\Phi+K=2+(-1)=1$，与第~\ref{sec:graph-setfn-pairwise-problem}节枚举的结果一致。
+
+图~\ref{fig:graph-setfn-st-cut-construction}将建出的$s$--$t$网络画了出来，并把最小割与逐点选择配置$(0,1)$对应的割并排比较：最小割只割断容量为$2$的弧$s\to1$，而$(0,1)$对应的割不得不割断容量为$4$的弧$1\to2$。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=104.687mm]{figures/01-basic-mathematics/04-graphs/tikz/c4-st-cut-construction/figure.pdf}
+  \caption{两变量算例的$s$--$t$网络。弧旁数字是容量，灰色点线是省略的零容量弧；红色虚线分开源侧与汇侧，红色粗弧是跨出割的正容量弧。源侧顶点取$0$、汇侧顶点取$1$。(a) 最小割，源侧$\{s\}$，只割断$s\to1$，容量$2$，对应最优配置$(1,1)$；(b) 源侧$\{s,1\}$，割断$1\to2$，容量$4$，对应逐点选择得到的$(0,1)$。两种情形的割容量都等于$J(\bm x)+1$。}
+  \label{fig:graph-setfn-st-cut-construction}
+\end{figure}
+
+\section{算法分析}
+\label{sec:graph-setfn-cut-analysis}
+
+下面分别分析算法~\ref{alg:graph-setfn-graph-cut}的正确性、时间与空间复杂度、适用范围，并与卷一的约束子集选择作对比。
+
+\subsection{正确性}
+\label{sec:graph-setfn-correctness}
+
+算法的全局最优性直接来自本章的割表示定理与第~\ref{chap:max-flow-min-cut}章的最大流最小割定理。
+
+\begin{theorem}[图割最小化算法的正确性]
+\label{thm:graph-setfn-alg-correctness}
+若无向图$\mathcal G=(V,E)$上各顶点的成本与各边的成本均为有限实数，且每条边的成对项满足次模条件~\eqref{eq:graph-setfn-pairwise-submodular}，则算法~\ref{alg:graph-setfn-graph-cut}必然在有限步内终止，并输出$J(\bm x)$的一个全局最小点$\hat{\bm x}$及最小总成本$\Phi+K$。
+\end{theorem}
+
+\begin{proof}
+由于每条边都满足次模条件~\eqref{eq:graph-setfn-pairwise-submodular}，由引理~\ref{lem:graph-setfn-pairwise-decomposition}的表达式即知$w_{i,j}\geq0$；全部边合并后再减去各点最小值$m_i$，又保证了$\tilde\psi_i(0),\tilde\psi_i(1)\geq0$。因此构造出的有向网络$\mathcal N$中所有弧容量均非负，满足第~\ref{chap:max-flow-min-cut}章最大流算法的前提。
+
+由最大流最小割定理（定理~\ref{thm:graph-opt-max-flow-min-cut}）与增广路径判据（定理~\ref{thm:graph-opt-augmenting-path}），Edmonds--Karp算法在有限次增广后停止，此时残量网络中从$s$可达的顶点集合$S^\ast$构成网络$\mathcal N$的一个最小$s$--$t$割，其割容量等于最大流值$\Phi$。再由割表示定理（定理~\ref{thm:graph-setfn-cut-representation}），任意配置$\bm x$的成本都满足$J(\bm x)=c(S_{\bm x},\bar S_{\bm x})+K$，因此由$S^\ast$读出的配置$\hat{\bm x}$必使$J$达到全局最小值$\Phi+K$。
+\end{proof}
+
+\subsection{复杂度}
+\label{sec:graph-setfn-complexity}
+
+记原图有$n=|V|$个顶点和$m=|E|$条边，构造出的网络$\mathcal N$有$n+2$个顶点；每个顶点至多连出一条正容量源汇弧（即使保留零容量弧也至多$2n$条），每条边对应两条反向弧，因此总弧数满足$a\leq2n+2m=O(n+m)$。构造阶段的逐边分解、逐点移位与建弧，以及读出阶段的广度优先遍历，都只需扫描一遍顶点集和边集，用时与存储均为$O(n+m)$。
+
+算法的主要计算开销集中在求解一次最大流。按第~\ref{chap:max-flow-min-cut}章的分析，采用Edmonds--Karp算法的最坏时间复杂度为$O(na^2)=O(n(n+m)^2)$；若改用第~\ref{sec:graph-opt-dinic}节的Dinic算法，最坏时间复杂度可降至$O(n^2a)=O(n^2(n+m))$。
+
+这两个界均按顶点数和边数计算（把单次加减与比较视作基本操作），不依赖成本数值的大小。与逐一枚举$2^n$种配置相比，图割方法将指数级搜索化为了多项式时间精确计算。
+
+\subsection{适用范围}
+\label{sec:graph-setfn-scope}
+
+图割方法依赖目标函数能够写成非负割容量加常数的特殊结构。遇到下面三类情形时，不能直接套用本章构造。
+
+\paragraph{非次模边成本}
+顶点一元项的符号并不构成限制：无论合并后的$\psi_i(0),\psi_i(1)$是正是负，减去较小者$m_i$后总能得到非负源汇弧容量，移出的负数由全局常数$K$吸收。真正形成门槛的是边上的成对项。
+
+若某条边违反次模条件~\eqref{eq:graph-setfn-pairwise-submodular}，即$\phi_{i,j}(0,0)+\phi_{i,j}(1,1)>\phi_{i,j}(0,1)+\phi_{i,j}(1,0)$，按引理算出的交互系数$w_{i,j}<0$，表示该边不是在惩罚两端状态不同，而是在\emph{奖励}两端取不同状态。例如考察如下成对项：
+\[
+  \phi_{i,j}(0,0)=\phi_{i,j}(1,1)=1,\qquad
+  \phi_{i,j}(0,1)=\phi_{i,j}(1,0)=0.
+\]
+该成本表满足$1+1>0+0$，代入引理得$w_{i,j}=-1$。在最小割中，有向弧只能对异侧收取非负费用，无法用负容量表达异侧奖励，最大流最小割定理在负容量网络上也不再成立。因此算法~\ref{alg:graph-setfn-graph-cut}必须在建网前逐边检验次模条件，不满足时直接停止。
+
+\paragraph{全局配置约束}
+即使每条边的成对项都满足次模条件，附加全局约束同样会破坏直接的割表示。网络中所有含$s$不含$t$的子集都是合法的$s$--$t$割，对应全部$2^n$种无约束配置。若额外要求“恰好有$k$个顶点取$1$”或限定预算上限，最小割算法不受这一限制，求出的割可能落在不满足约束的配置上。
+
+\paragraph{高阶交互与多值状态}
+如果某项成本同时取决于三个及以上顶点的状态组合（高阶项），或者每个顶点允许取三种及以上状态（多值问题），就无法再用“每个顶点落在源侧或汇侧”的一对一二分来直接编码全部状态。某些特殊高阶项或多值模型可借辅助顶点另行构造割，但须单独证明；一般次模集合函数也不能仅凭次模性直接套用本章的成对构造。
+
+\subsection{与约束子集选择的比较}
+\label{sec:graph-setfn-comparison-subset}
+
+本章与\BookChapterRef{chap:subset-selection}{卷一“子集选择”章}都在有限集合的子集上做优化，但前提条件与求解性质截然不同。
+
+卷一“子集选择”章研究在基数或预算约束下\emph{最大化}单调次模函数，算法逐轮贪心扩充已选集合，利用边际收益递减获得常数比近似解。本章则在\emph{无约束}条件下\emph{最小化}由一元项与次模成对项组成的目标，凭借精确的图割表示调用一次最大流即可求得全局精确最优解。更强的目标结构假设与无约束前提，换来了多项式时间内的精确求解。
+
+\FloatBarrier
+\section{本章小结}
+\label{sec:pairwise-binary-chapter-summary}
+
+本章回答了图上的成对二值最小化问题何时以及如何避免指数级枚举而精确求解。问题要求为无向图$\mathcal G=(V,E)$的每个顶点配置状态$0$或$1$，使顶点一元成本与边成对成本之和最小；由于边成本耦合了相邻顶点的状态，逐点按自身偏好选择一般无法得到全局最优解。
+
+借助“源侧取$0$、汇侧取$1$”的约定，全部$2^n$种配置与$s$--$t$割一一对应，源汇弧和顶点间对称反向弧分别承担了单点状态费用与相邻异态惩罚。把成对项拆出常数和两个单点修正项后，剩余惩罚系数$w_{i,j}$非负当且仅当次模条件$\phi_{i,j}(0,0)+\phi_{i,j}(1,1)\leq\phi_{i,j}(0,1)+\phi_{i,j}(1,0)$成立；全部边合并后再统一减去各顶点一元项的最小值，便把目标恒等改写为常数$K$加上非负割容量。
+
+基于这一表示，图割最小化算法只需一次$O(n+m)$的建网扫描、一次最大流计算和一次残量网络遍历，就能从源点可达集精确读出全局最优配置及最小总成本$\Phi+K$。最大流最小割定理保证了结果的全局最优性，计算复杂度为多项式规模。
+
+割表示同时决定了方法的适用边界：非次模边成本（含禁止特定组合的$+\infty$硬约束）无法直接用非负容量弧表达，基数或预算等全局约束无法直接并入最小割，多值状态与高阶交互也不在直接构造范围内。当问题超出这些前提时，必须放弃对次模性的依赖，转而利用依赖图的稀疏结构做动态规划：下一章（第~\ref{chap:local-functions-tree-dp}章）先从无环的链与树入手建立接口递推，随后的第~\ref{chap:variable-elimination}章与第~\ref{chap:tree-decomposition-dp}章再将其推广到含环与高阶的一般图。

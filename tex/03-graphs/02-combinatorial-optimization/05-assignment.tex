@@ -1,0 +1,356 @@
+% 第8章：指派与带权二部图匹配（指派问题；可行标号与最优性条件；KM算法；Auction算法；方法比较；本章小结）。
+
+\chapter{指派与带权二部图匹配}
+\label{chap:assignment-problem}
+\label{chap:bipartite-matching-assignment}
+\label{sec:graph-assignment}
+
+上一章只关心能配上多少对。若每名员工都必须分到一项任务、不同配对花费不同，就要在全部完整配对中挑总成本最低的一个。逐人挑最便宜的任务会让几个人挤向同一项任务，因此需要判断“谁让出偏爱的任务更划算”，并证明得到的方案已经最省。
+
+第~\ref{sec:graph-opt-assign-problem}节定义指派问题并区分它与一般最大权匹配。第~\ref{sec:graph-opt-assign-labels}节给每行和每列各配一个数构成可行标号，由此得到全部完整指派成本的共同下界：只用恰好达到下界的紧边完成的指派就是最优的。
+
+第~\ref{sec:graph-opt-hungarian}节的KM算法保持标号可行，在紧边上用交替树扩大匹配、受阻时抬高下界，并说明如何处理矩形、禁配与未配对惩罚；第~\ref{sec:graph-opt-auction}节的Auction算法让员工为任务出价，用价格协调争抢，结果误差由参数$\varepsilon$控制；第~\ref{sec:graph-opt-assign-analysis}节对两种算法作比较。本章记二部图两侧的规模为$r$。
+
+\section{指派问题}
+\label{sec:graph-opt-assign-problem}
+
+把员工看成二部图左侧的行，任务看成右侧的列。行$i$与列$j$允许配对时，两者之间有一条边，成本$c_{i,j}$是有限实数，可以为负；不允许的配对没有边。
+
+\begin{definition}[指派问题]
+\label{def:graph-opt-assignment}
+设二部图两侧各有$r$个顶点，左侧为行$1,\ldots,r$，右侧为列$1,\ldots,r$，允许的行列对组成边集$E$，每条边$(i,j)\in E$有有限实成本$c_{i,j}$。\term{指派问题}（assignment problem）要求选出一个只用允许边的完美匹配，即给每行$i$指定一个互不相同的列$\sigma(i)$，使如下总成本最小：
+\begin{equation}
+  C(\sigma)=\sum_{i=1}^r c_{i,\sigma(i)}.
+  \label{eq:graph-opt-assignment-cost}
+\end{equation}
+\end{definition}
+
+指派问题也称为最小权完美匹配，输出一个最优指派，或“不存在完美匹配”的结论。若要使收益$w_{i,j}$之和最大，取$c_{i,j}=-w_{i,j}$即可。全部行列对都允许时，$\sigma$可以是任意置换，成本写成$r$阶矩阵$\bm C=(c_{i,j})$。
+
+“每个顶点恰配一次”不能随意放宽。允许匹配任意多对、只求收益最大的是最大权匹配问题：负收益的边宁可不选，结果可能只配一部分顶点；在最小成本形式下，成本全为正时空匹配反而“最便宜”。行列数不等、禁配与允许不配对但付惩罚等情形，可在第~\ref{sec:graph-opt-assign-rectangular}小节归结为本定义；下文先在方阵上讲算法。
+
+\section{可行标号与最优性条件}
+\label{sec:graph-opt-assign-labels}
+
+判断一个指派是否最优，不能把$r!$个指派逐一比较，需要一个对全部指派同时成立的下界。给每行$i$配实数$u_i$，每列$j$配实数$v_j$。若对每条允许边都有
+\begin{equation}
+  u_i+v_j\leq c_{i,j},
+  \label{eq:graph-opt-feasible-labels}
+\end{equation}
+就称$(\bm u,\bm v)$为\term{可行标号}（feasible labeling）：把成本分摊给行与列，两份之和不超过实际成本。
+
+对任意完整指派$\sigma$，把它用到的$r$条边的不等式相加；每行恰出现一次，每列也恰出现一次，于是
+\begin{equation}
+  \begin{aligned}
+    C(\sigma)=\sum_{i=1}^r c_{i,\sigma(i)}
+    &\geq\sum_{i=1}^r\bigl(u_i+v_{\sigma(i)}\bigr)\\
+    &=\sum_{i=1}^r u_i+\sum_{j=1}^r v_j.
+  \end{aligned}
+  \label{eq:graph-opt-assignment-lower-bound}
+\end{equation}
+右边与$\sigma$无关，是全部完整指派成本的共同下界。这个论证只用到“每行每列恰计一次”，不需要一般的线性规划对偶理论；从线性规划看，可行标号正是指派问题对偶问题的可行解，下面的紧边条件就是互补松弛（可参考\BookChapterRef{chap:linear-programming}{卷五“线性规划”章}）。
+
+称$c_{i,j}-u_i-v_j\geq0$为边$(i,j)$的剩余量。剩余量为零、使式~\eqref{eq:graph-opt-feasible-labels}取等号的允许边称为\term{紧边}（tight edge），全部顶点与全部紧边组成的子图称为\term{相等子图}（equality subgraph）。
+
+\begin{theorem}[紧边指派的最优性]
+\label{thm:graph-opt-tight-assignment}
+设$(\bm u,\bm v)$是可行标号。若完整指派$\sigma$只使用紧边，即$\sigma$是相等子图中的完美匹配，则$C(\sigma)=\sum_iu_i+\sum_jv_j$，因而$\sigma$是最优指派。
+\end{theorem}
+
+\begin{proof}
+$\sigma$用到的每条边都取等号，式~\eqref{eq:graph-opt-assignment-lower-bound}中的求和不等式也取等号，所以$\sigma$的成本等于下界。任何完整指派的成本都不低于这个下界，所以$\sigma$最优。
+\end{proof}
+
+可行标号本身只提供下界；相等子图里可能没有完美匹配，不能据此宣布最优。求解因此变成两件同时进行的事：保持标号可行，同时在紧边中凑出完美匹配。KM算法严格按此工作；Auction算法允许所选的边留下一点剩余量，误差在第~\ref{sec:graph-opt-auction}节给出。
+
+\section{KM算法}
+\label{sec:graph-opt-hungarian}
+
+\term{KM算法}（Kuhn--Munkres algorithm）以Kuhn和Munkres命名，英文文献通常称为Hungarian algorithm，即带权的匈牙利算法；上一章的匈牙利算法只求最大匹配，没有成本。它从可行标号和空匹配出发，只在紧边上寻找增广路径，受阻时调整标号产生新的紧边。
+
+\subsection{问题与思路}
+
+沿用上一章的两名员工甲、乙和两项任务$1$、$2$，现在每个配对都允许，但成本不同：
+\[
+  \bm C=\begin{bmatrix}1&2\\1&4\end{bmatrix},
+\]
+行依次为甲、乙，第$j$列是任务$j$。完整方案只有两个，成本分别为$1+4=5$（甲—$1$、乙—$2$）与$2+1=3$（甲—$2$、乙—$1$）。两人最便宜的选择都是任务$1$，“每行选最小”拼不成指派；需要比较的是让步代价：甲改做任务$2$多花$1$，乙则多花$3$。
+
+把可行标号放回成本表。从每行最小值出发取$\bm u=(1,1)$、$\bm v=(0,0)$，标号可行，各格剩余量$c_{i,j}-u_i-v_j$为
+\[
+  \begin{bmatrix}0&1\\0&3\end{bmatrix}.
+\]
+零格就是紧边。两个零格都在第一列，相等子图暂时没有完美匹配。
+
+让甲先占任务$1$，再从自由的乙出发找增广路径。乙沿紧边到任务$1$，任务$1$已归甲，于是转去问甲；甲除任务$1$外没有紧边，搜索受阻，如图~\ref{fig:graph-opt-km}(a)。要接到空闲的任务$2$，甲还差$1$、乙还差$3$，所以只把标号推进较小的差额$1$：甲、乙的行标号各加$1$，使通往树外的剩余量减$1$；任务$1$的列标号减$1$，使树内两条紧边保持为零。新标号为
+\[
+  \bm u=(2,2),\qquad\bm v=(-1,0).
+\]
+这时甲到任务$2$变紧，出现增广路径乙—任务$1$—甲—任务$2$（图~\ref{fig:graph-opt-km}(b)）。翻转后甲做任务$2$、乙做任务$1$，成本$2+1=3$等于标号之和$2+2+(-1)+0$，由定理~\ref{thm:graph-opt-tight-assignment}最优。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=102.633mm]{figures/01-basic-mathematics/04-graphs/tikz/c3-assign-km/figure.pdf}
+  \caption{KM算法在成本矩阵$\left[\begin{smallmatrix}1&2\\1&4\end{smallmatrix}\right]$上的运行。顶点旁为标号，(a)(b)边旁为剩余量，(c)边旁为成本；实线为紧边，虚线为非紧边，粗蓝线为匹配。(a)从乙出发的交替树（黄色衬底）受阻，$\delta=1$。(b)调标后甲到任务$2$变紧，出现增广路径（绿色）。(c)指派成本$3$等于标号之和。}
+  \label{fig:graph-opt-km}
+\end{figure}
+
+这个做法可以一般化：从一个自由行出发，只沿紧边生长\term{交替树}（alternating tree）——从行走未匹配的紧边到列，到达已匹配的列就沿匹配边回到它的行，记树中的行集为$S$、列集为$T$。到达自由列就沿树中路径增广；所有紧边都通向$T$时，在$S$到树外列的边中取最小剩余量$\delta$，令$S$中行标号加$\delta$、$T$中列标号减$\delta$。为了不在每次受阻时重新比较全部边，算法为每个树外列记住“从树中哪一行过来差得最少、差多少”\scite{math-graph-zeh-hungarian}。
+
+\subsection{算法实现}
+
+算法先检查每行至少有一条允许边（否则不可行），以每行最小允许成本初始化行标号$u_i=\min_{j:(i,j)\in E}c_{i,j}$、列标号$v_j=0$。为每个自由行$i_0$构造交替树$(S,T)$时，除维护各入树列的前驱行$\mathrm{prev}(j)$外，还对每个树外列$j\notin T$维护最小松弛量及其来源行$\mathrm{from}(j)$：
+\[
+  \mathrm{slack}(j)=\min\bigl\{c_{i,j}-u_i-v_j:\ i\in S,\ (i,j)\in E\bigr\},
+\]
+无候选时记为$+\infty$。每当新行$i'$入树，只需扫描$i'$的允许边增量更新$\mathrm{slack}$与$\mathrm{from}$；当全部树外列松弛量均严格为正时，取调标步长
+\begin{equation}
+  \delta=\min_{j\notin T}\mathrm{slack}(j),
+  \label{eq:graph-opt-hungarian-delta}
+\end{equation}
+并同步调整$\bm u,\bm v,\mathrm{slack}$，使至少一个树外列变紧而保留已有树结构（算法~\ref{alg:graph-opt-hungarian}）。
+
+\begin{algorithm}[KM算法]
+\label{alg:graph-opt-hungarian}
+\begin{algorithmic}[1]
+\Require $r\times r$允许边集$E$与成本$c_{i,j}$
+\Ensure 最优指派伙伴$(\mu_L,\mu_R)$与可行标号$(\bm u,\bm v)$，或报告不可行
+\If{$\exists i\in\{1,\ldots,r\},\ \{j:(i,j)\in E\}=\varnothing$} \Return 不可行 \EndIf
+\State $\forall i,\ u_i\gets\min_{j:(i,j)\in E}c_{i,j},\ \mu_L(i)\gets\mathrm{NIL}$;\quad $\forall j,\ v_j\gets 0,\ \mu_R(j)\gets\mathrm{NIL}$
+\For{$i_0=1,\ldots,r$}
+  \State $S\gets\{i_0\}$;\quad $T\gets\varnothing$
+  \State $\forall j,\ \mathrm{slack}(j)\gets \bigl(c_{i_0,j}-u_{i_0}-v_j\text{ 若 }(i_0,j)\in E\text{ 否则 }+\infty\bigr)$;\quad $\mathrm{from}(j)\gets i_0$
+  \Loop
+    \If{$\nexists j\notin T,\ \mathrm{slack}(j)=0$}
+      \State $\delta\gets\min_{j\notin T}\mathrm{slack}(j)$ \Comment{式~\eqref{eq:graph-opt-hungarian-delta}}
+      \If{$\delta=+\infty$} \Return 不可行 \EndIf
+      \State $\forall i\in S,\ u_i\gets u_i+\delta$;\quad $\forall j\in T,\ v_j\gets v_j-\delta$
+      \State $\forall j\notin T,\ \mathrm{slack}(j)\gets\mathrm{slack}(j)-\delta$
+    \EndIf
+    \State 取$j\notin T$使$\mathrm{slack}(j)=0$;\quad $T\gets T\cup\{j\}$;\quad $\mathrm{prev}(j)\gets\mathrm{from}(j)$
+    \If{$\mu_R(j)=\mathrm{NIL}$} \textbf{break} \Comment{找到自由列，准备增广} \EndIf
+    \State $i'\gets\mu_R(j)$;\quad $S\gets S\cup\{i'\}$
+    \ForAll{$j'\notin T$ 且 $(i',j')\in E$}
+      \If{$c_{i',j'}-u_{i'}-v_{j'}<\mathrm{slack}(j')$}
+        \State $\mathrm{slack}(j')\gets c_{i',j'}-u_{i'}-v_{j'}$;\quad $\mathrm{from}(j')\gets i'$
+      \EndIf
+    \EndFor
+  \EndLoop
+  \While{$j\neq\mathrm{NIL}$} \Comment{沿交替路径翻转匹配}
+    \State $i\gets\mathrm{prev}(j)$;\quad $j''\gets\mu_L(i)$;\quad $\mu_L(i)\gets j$;\quad $\mu_R(j)\gets i$;\quad $j\gets j''$
+  \EndWhile
+\EndFor
+\State \Return $\bigl(\mu_L,\ \mu_R,\ (\bm u,\bm v)\bigr)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+表~\ref{tab:graph-opt-hungarian-trace}给出了上述$2\times2$矩阵的完整状态变化。第$1$轮以甲为根，任务$1$的松弛量为$0$且空闲，直接增广得甲—$1$。第$2$轮以乙为根，任务$1$入树并带入其伙伴甲，只扫描甲的边便把任务$2$的松弛量从$3$（来自乙）降为$1$（来自甲）；随后调标$\delta=1$，任务$2$的松弛量变为$0$、来源仍为甲；最后任务$2$入树并回溯翻转，甲改配任务$2$、乙接手任务$1$，总成本$3$等于标号之和。
+
+\begin{table*}[!htb]
+  \centering\small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    动作 & $S$；$T$ & $\bm u$；$\bm v$ & 松弛量（来源） & 匹配 \\
+    \midrule
+    以甲为根建树 & $\{\text{甲}\}$；$\varnothing$ & $(1,1)$；$(0,0)$ & $0$（甲），$1$（甲） & 空 \\
+    任务$1$入树，增广 & — & $(1,1)$；$(0,0)$ & — & 甲—$1$ \\
+    以乙为根建树 & $\{\text{乙}\}$；$\varnothing$ & $(1,1)$；$(0,0)$ & $0$（乙），$3$（乙） & 甲—$1$ \\
+    任务$1$、甲入树 & $\{\text{乙},\text{甲}\}$；$\{1\}$ & $(1,1)$；$(0,0)$ & —，$1$（甲） & 甲—$1$ \\
+    调标$\delta=1$ & $\{\text{乙},\text{甲}\}$；$\{1\}$ & $(2,2)$；$(-1,0)$ & —，$0$（甲） & 甲—$1$ \\
+    任务$2$入树，增广 & — & $(2,2)$；$(-1,0)$ & — & 甲—$2$，乙—$1$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{KM算法在成本矩阵$\left[\begin{smallmatrix}1&2\\1&4\end{smallmatrix}\right]$上的状态。每行为动作后的状态；松弛量依次为任务$1$、$2$，括号内为来源，“—”表示已入树。}
+  \label{tab:graph-opt-hungarian-trace}
+\end{table*}
+
+\subsection{算法分析}
+
+\paragraph{正确性}
+初始标号可行且空匹配只用紧边；扩树与增广只沿紧边进行、不改标号，关键在于验证调标保持这些不变量。
+
+\begin{lemma}[调标的效果]
+设标号可行，匹配边与交替树中的边都是紧边，且$\delta$按式~\eqref{eq:graph-opt-hungarian-delta}取有限值。调标后标号仍可行，匹配边与树中的边仍是紧边，至少有一个树外列的松弛量变为零，标号之和增加$\delta$。
+\end{lemma}
+
+\begin{proof}
+按端点归属逐类检查允许边$(i,j)$的剩余量$c_{i,j}-u_i-v_j$。$i\in S$、$j\in T$时，$u_i$加$\delta$、$v_j$减$\delta$，剩余量不变，树中的紧边都属于这一类。$i\in S$、$j\notin T$时，剩余量减$\delta$；由$\delta$是这类边剩余量的最小值，减后仍非负且取到最小值的边变为零。$i\notin S$、$j\in T$时剩余量增加$\delta$，其余边不变，故标号保持可行。
+
+树中每个列都与树中某一行匹配，每个非根行都经匹配边进树，因此匹配边要么两端都在树中、要么两端都在树外，剩余量都不变，仍为零。树外列的松弛量正是第二类边剩余量的最小值，统一减$\delta$后与新标号一致。最后，树中每列带进一个已匹配的行而根行自由，故$|S|=|T|+1$，标号之和增量为$|S|\delta-|T|\delta=\delta$。
+\end{proof}
+
+图~\ref{fig:graph-km-slack-blocks}把调标对四块剩余量的作用并排绘出：只有从$S$通向$\bar T$的剩余量减小并产生新紧边，树内两端的变化相抵（注意$\bar S\to T$的原有紧边会变松，相等子图并非只增不减，保留下来的是树边与匹配边）。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=95.508mm]{figures/03-graphs/02-combinatorial-optimization/tikz/km-slack-blocks/figure.pdf}
+  \caption{KM调标后的剩余量。以$s_{i,j}=c_{i,j}-u_i-v_j$记调标前的剩余量，行按$S,\bar S$分组，列按$T,\bar T$分组。表内给出调标后的值；绿色块中的最小剩余量等于$\delta$，减后成为零。黄色块只增加剩余量，蓝色块及右下块保持不变。}
+  \label{fig:graph-km-slack-blocks}
+\end{figure}
+
+由此，标号可行与匹配只用紧边贯穿全程。全部行都匹配时，匹配是相等子图中的完美匹配，由定理~\ref{thm:graph-opt-tight-assignment}必为最优指派。若某次需要调标时全部树外列的松弛量都为$+\infty$，说明$S$中各行的允许列全落在$T$中，$|S|$行只能用$|T|=|S|-1$个列，违反Hall条件（定理~\ref{thm:hall-marriage}），报告不可行也是正确的。每次调标至少有一列入树，故每个自由行至多调标$r$次即完成增广或报告不可行，至多$r$轮后必然终止。
+
+\paragraph{复杂度}
+对$r$阶稠密成本表，一轮建树中至多$r$行加入$S$，每行扫描并更新松弛量用时$O(r)$；至多$r$次扩树或调标，每次在树外列中找零或求$\delta$并统一减$\delta$也是$O(r)$。因此每轮为$O(r^2)$，$r$轮总时间为$O(r^3)$次实数运算。这一上界依赖调标后保留交替树与已有松弛量，若每次受阻都从根重搜则会退化\scite{math-graph-zeh-hungarian-fast}。除输入成本表$O(r^2)$外，工作数组共占$O(r)$空间。
+
+\paragraph{适用范围}
+\label{sec:graph-opt-assign-rectangular}
+KM算法适用于任意有限实数成本（包括负成本），并直接支持禁配边：禁止的配对就是边集$E$中缺失的边，不参与行最小值、扩树与松弛量计算，不宜用人为设定的大常数代替禁配边（常数偏小时禁配边仍可能被误选，常数偏大则会把原本不可行的实例掩盖成高成本解）。
+
+许多常见的变体可以归结为方阵指派再交由KM算法求解。行数少于列数时，补入到每列成本均为零的虚拟行，完整指派删去虚拟行配对即得原问题最优解。若允许对象不配对但须付惩罚，不能把“恰配一次”放宽为“至多配一次”（否则非负成本下空匹配最便宜），而应为每个左侧对象$i$配专属虚拟列（成本为惩罚$\rho_i$）、为每个右侧对象$j$配专属虚拟行（成本为惩罚$\eta_j$），真实对象与非专属虚拟对象间禁配、虚拟行列间成本为零；补成方阵后完整指派的成本恰等于真实配对成本加上未配对惩罚。此外，全部边成本同加常数不改变固定配对数下的最优指派，但在允许不配对的模型中会改变取舍；算法结束后须删去虚拟配对并按原成本重算。
+
+\section{Auction算法}
+\label{sec:graph-opt-auction}
+
+\term{Auction算法}（auction algorithm）又称拍卖算法，把行看作竞标者、列看作物品，用物品的价格协调多名竞标者对同一物品的争抢。本节介绍串行前向版本，主线采用$r$阶完整有限成本矩阵（每个配对都允许）。$r=0$时返回空指派，$r=1$时直接返回唯一配对；以下假定$r\geq2$。
+
+\subsection{问题与思路}
+
+仍用成本矩阵$\left[\begin{smallmatrix}1&2\\1&4\end{smallmatrix}\right]$，甲、乙是竞标者，任务是物品。不加价格时两人都偏好任务$1$；为避免无休止转手，给每个物品$j$配价格$p_j$，竞标者$i$按调整成本$c_{i,j}+p_j$比较物品。
+
+零价格下甲看到任务$1,2$的调整成本为$1$和$2$，相差$1$。若只把任务$1$涨价$1$，两项打平后可能反复零涨价争抢，因此再多加一个小正数$\varepsilon$。取$\varepsilon=1/4$，任务$1$涨价$(2-1)+1/4=5/4$，甲所持任务$1$的调整成本变为$1+5/4=9/4$，至多比另一项$2$贵$1/4$。
+
+接着乙看到$9/4$和$4$，仍选任务$1$，把价格再提高$4-9/4+1/4=2$并接管任务$1$（图~\ref{fig:graph-opt-auction}(b)）。失去任务$1$的甲重新比较$17/4$与$2$，转向任务$2$（图~\ref{fig:graph-opt-auction}(c)）。
+
+一般地，竞标者$i$在调整成本$q_j=c_{i,j}+p_j$中找最小值$q_{(1)}$及物品$j^\star$，再取排除$j^\star$后的次小值$q_{(2)}$，按如下规则提高物品$j^\star$的价格：
+\begin{equation}
+  p_{j^\star}\gets p_{j^\star}+q_{(2)}-q_{(1)}+\varepsilon.
+  \label{eq:graph-opt-auction-bid}
+\end{equation}
+涨价后$j^\star$的调整成本恰为$q_{(2)}+\varepsilon$，即“次好选择加$\varepsilon$”。价格只用于协调选择，方案仍按原成本评价为$3$。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=104.122mm]{figures/01-basic-mathematics/04-graphs/tikz/c3-assign-auction/figure.pdf}
+  \caption{Auction算法在成本矩阵$\left[\begin{smallmatrix}1&2\\1&4\end{smallmatrix}\right]$上的三次出价，$\varepsilon=1/4$。边旁为出价时的调整成本$c_{i,j}+p_j$，物品旁为价格变化；绿色为本次所得，蓝色为保留的持有，红色点线为被抢走的持有。}
+  \label{fig:graph-opt-auction}
+\end{figure}
+
+与KM算法相比，Auction算法不要求所选边恰好紧，只要求每人手中的物品至多比当前最好选择差$\varepsilon$。每一步都是简单的局部竞价，代价是需要控制误差在$r$个竞标者上的累计，并区分何种条件下结果精确最优\scite{math-graph-bertsekas1991linear}。
+
+\subsection{算法实现}
+
+算法维护物品价格$\bm p$、互为对应的持有者$\mathrm{owner}(j)$与所得物品$\sigma(i)$，以及未指派者队列$Q$（算法~\ref{alg:graph-opt-auction}）。由于一次出价可能仅令物品易主而不增加已指派人数，终止条件为队列$Q$变空；求最小值并列时约定取编号最小者。
+
+\begin{algorithm}[Auction算法]
+\label{alg:graph-opt-auction}
+\begin{algorithmic}[1]
+\Require $r\geq 2$阶有限成本矩阵$\bm C=(c_{i,j})$，竞价增量$\varepsilon>0$
+\Ensure 完整指派$\sigma$、原始总成本$C(\sigma)$与价格$\bm p$
+\State $\forall j,\ p_j\gets 0,\ \mathrm{owner}(j)\gets\mathrm{NIL}$;\quad $\forall i,\ \sigma(i)\gets\mathrm{NIL}$;\quad $Q\gets [1,\ldots,r]$
+\While{$Q\neq\varnothing$}
+  \State $i\gets\operatorname{Dequeue}(Q)$;\quad $\forall j,\ q_j\gets c_{i,j}+p_j$
+  \State $j^\star\gets\argmin_j q_j$;\quad $q_{(1)}\gets q_{j^\star}$;\quad $q_{(2)}\gets\min_{j\neq j^\star} q_j$
+  \State $p_{j^\star}\gets p_{j^\star}+q_{(2)}-q_{(1)}+\varepsilon$ \Comment{式~\eqref{eq:graph-opt-auction-bid}}
+  \If{$\mathrm{owner}(j^\star)\neq\mathrm{NIL}$}
+    \State $k\gets\mathrm{owner}(j^\star)$;\quad $\sigma(k)\gets\mathrm{NIL}$;\quad $\operatorname{Enqueue}(Q,k)$
+  \EndIf
+  \State $\mathrm{owner}(j^\star)\gets i$;\quad $\sigma(i)\gets j^\star$
+\EndWhile
+\State \Return $\bigl(\sigma,\ \sum_{i=1}^r c_{i,\sigma(i)},\ \bm p\bigr)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+取$\varepsilon=1/4$、初始队列为甲与乙，三次出价记录在表~\ref{tab:graph-opt-auction-trace}中。甲先选任务$1$并涨价$5/4$；乙接着选任务$1$并涨价$2$，价格升至$13/4$，甲失去任务$1$重新入队；甲再选任务$2$并涨价$5/2$，队列变空。最终甲配任务$2$、乙配任务$1$，原始成本为$2+1=3$。
+
+此时逐人检查差额：甲持有任务$2$的调整成本为$2+5/2=9/2$，当前最好选择为$\min\{17/4,9/2\}=17/4$，恰差$1/4$；乙持有任务$1$的调整成本为$17/4$，小于任务$2$的$13/2$，正是最好选择。
+
+\begin{table}[!htb]
+  \centering\small
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    出价者 & 比较值 & 所选 & 涨价 & 价格$\bm p$ & 持有者 \\
+    \midrule
+    甲 & $1$，$2$ & 任务$1$ & $5/4$ & $(5/4,0)$ & 甲，— \\
+    乙 & $9/4$，$4$ & 任务$1$ & $2$ & $(13/4,0)$ & 乙，— \\
+    甲 & $17/4$，$2$ & 任务$2$ & $5/2$ & $(13/4,5/2)$ & 乙，甲 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Auction算法在成本矩阵$\left[\begin{smallmatrix}1&2\\1&4\end{smallmatrix}\right]$上的出价，$\varepsilon=1/4$。比较值为出价时的$c_{i,j}+p_j$；价格与持有者为出价后的状态。}
+  \label{tab:graph-opt-auction-trace}
+\end{table}
+
+\subsection{算法分析}
+
+\paragraph{正确性}
+将上述每人差额至多为$\varepsilon$的性质一般化，就是算法全程维护的核心条件。
+
+\begin{definition}[$\varepsilon$互补松弛]
+\label{def:graph-opt-eps-cs}
+设$\varepsilon\geq0$，$\bm p$为价格，$\sigma$为部分或完整指派。若每个已指派的竞标者$i$都满足
+\begin{equation}
+  c_{i,\sigma(i)}+p_{\sigma(i)}\leq\min_{j}\bigl(c_{i,j}+p_j\bigr)+\varepsilon,
+  \label{eq:graph-opt-eps-cs}
+\end{equation}
+就称$(\sigma,\bm p)$满足\term{$\varepsilon$互补松弛}（$\varepsilon$-complementary slackness）。
+\end{definition}
+
+$\varepsilon=0$时它就是“匹配边是紧边”的价格写法。
+
+\begin{lemma}[$\varepsilon$互补松弛的保持]
+初始状态满足$\varepsilon$互补松弛，此后每次出价都保持它。
+\end{lemma}
+
+\begin{proof}
+初始无人被指派，条件自动成立。考察竞标者$i$对$j^\star$出价：对新持有者$i$，涨价后$c_{i,j^\star}+p_{j^\star}=q_{(2)}+\varepsilon$，其他物品的调整成本均不小于$q_{(2)}$，条件成立。对其他仍持有物品的竞标者$k$，只有$p_{j^\star}$升高而$k$不持有$j^\star$，故$k$手中物品调整成本不变、右端最小值不降，条件继续成立。失去$j^\star$的人回到未指派状态，不受约束。
+\end{proof}
+
+\begin{theorem}[Auction算法的误差界]
+\label{thm:graph-opt-auction}
+设成本矩阵完整有限，Auction算法以完整指派$\sigma$和价格$\bm p$停止，$C^\star$为最优指派成本。则
+\begin{equation}
+  0\leq C(\sigma)-C^\star\leq r\varepsilon.
+  \label{eq:graph-opt-auction-error}
+\end{equation}
+若全部成本为整数且$0<\varepsilon<1/r$，则$\sigma$是最优指派。
+\end{theorem}
+
+\begin{proof}
+令$u_i=\min_j(c_{i,j}+p_j)$、$v_j=-p_j$，则对任意$i,j$有$u_i+v_j\leq c_{i,j}$，故$(\bm u,\bm v)$是可行标号，由式~\eqref{eq:graph-opt-assignment-lower-bound}得$\sum_iu_i+\sum_jv_j\leq C^\star$。
+
+由$\varepsilon$互补松弛有$c_{i,\sigma(i)}\leq u_i+v_{\sigma(i)}+\varepsilon$。对$i$求和，$\sigma$是置换，每个$v_j$恰出现一次，故
+\[
+  C(\sigma)\leq\sum_iu_i+\sum_jv_j+r\varepsilon\leq C^\star+r\varepsilon.
+\]
+结合$C(\sigma)\geq C^\star$即得式~\eqref{eq:graph-opt-auction-error}。成本为整数时，$C(\sigma)-C^\star$是不超过$r\varepsilon<1$的非负整数，只能为$0$。
+\end{proof}
+
+再证完整有限成本与零初始价格下的有限终止。记成本范围$\Delta=\max_{i,j}c_{i,j}-\min_{i,j}c_{i,j}$。物品一旦被出价就始终有持有者，只要算法未停止就至少有一个物品$j_0$从未被出价（$p_{j_0}=0$）。若当前出价物品$j^\star\neq j_0$，则$q_{(2)}\leq c_{i,j_0}$，涨价后
+\[
+  p_{j^\star}=q_{(2)}+\varepsilon-c_{i,j^\star}\leq c_{i,j_0}-c_{i,j^\star}+\varepsilon\leq\Delta+\varepsilon.
+\]
+若不存在这样的$j_0$，说明$j^\star$是最后一个未被出价的物品，本次出价后算法立即停止。每次出价至少涨价$\varepsilon$，故除最后一次外每个物品至多被出价$\Delta/\varepsilon+1$次，总出价次数满足
+\begin{equation}
+  B\leq r\bigl(\Delta/\varepsilon+1\bigr)+1.
+  \label{eq:graph-opt-auction-bids}
+\end{equation}
+
+\paragraph{复杂度}
+稠密实现中每次出价扫描一行为$O(r)$，读入矩阵为$O(r^2)$，总时间为$O(r^2+rB)$，工作数组为$O(r)$。若直接固定$\varepsilon=1/(r+1)$求解整数成本问题，则$B=O(r+r^2\Delta)$，总时间$O(r^2+r^3\Delta)$随成本范围$\Delta$线性增长，与KM算法的$O(r^3)$性质不同\scite{math-graph-bertsekas2025auction-ch2}。
+
+为了避免固定小$\varepsilon$在初期缓慢抬价，常采用\term{$\varepsilon$缩放}（$\varepsilon$-scaling）：先用较大的$\varepsilon$完成一轮较粗的指派得到大致合理的价格，再逐阶段缩小$\varepsilon$，每阶段保留上一阶段的价格、清空指派并让全部竞标者重新入队竞价（不能只缩小$\varepsilon$而保留上一阶段的完整指派，否则队列为空、新精度下的松弛条件不会被重新检查），最后一阶段再按定理~\ref{thm:graph-opt-auction}的要求选取$\varepsilon$\scite{math-graph-bertsekas2024auction}。
+
+\paragraph{适用范围}
+上述有限终止论证依赖“每个物品都可选”的完整成本矩阵；存在禁配边且实例不可行时，价格可能无限上涨而永不停止，因此禁配情形须先用第~\ref{chap:bipartite-matching}章的方法确认存在完美匹配。此外，只有一个允许物品的行不存在次好值$q_{(2)}$，不能把次好值当成$+\infty$代入涨价公式，而应先将该行与其唯一允许物品固定配对并删去。非方阵与未分配惩罚问题可先按第~\ref{sec:graph-opt-assign-rectangular}小节补成方阵。最后，浮点实现中若$\varepsilon$过小，涨价可能被舍入误差吞没，整数成本下的精确最优结论要求算术精度足以区分相差$\varepsilon$的值。
+
+\section{方法比较}
+\label{sec:graph-opt-assign-analysis}
+
+KM算法与Auction算法都求解方阵指派，但机制与保证不同。KM算法维护可行标号并只在紧边上生长交替树，结束时得到精确最优指派，可直接处理禁配边并自动识别不可行，稠密方阵上时间为$O(r^3)$，与成本数值大小无关。
+
+Auction算法维护物品价格与满足$\varepsilon$互补松弛的部分指派，每步仅做一次局部行扫描与易主，结构简单且易于结合$\varepsilon$缩放加速；但它的精确最优保证依赖成本整数性、$\varepsilon<1/r$及足够算术精度，基本版本的出价次数依赖成本范围$\Delta$与$\varepsilon$，且处理禁配边时需预先判断可行性。
+
+从对偶视角看，标号与价格本质上在为配对成本提供同一类下界：可行标号直接给出下界$\sum_iu_i+\sum_jv_j$，价格经$u_i=\min_j(c_{i,j}+p_j)$、$v_j=-p_j$便转为可行标号。下一章（第~\ref{chap:min-cost-flow}章）将把这种给顶点配数的思想推广为一般容量与供需网络上的节点势。
+
+\FloatBarrier
+\section{本章小结}
+\label{sec:matching-assignment-summary}
+\label{sec:assignment-summary}
+
+本章在配对数量之外引入边成本，研究在全部完整配对中求总成本最低方案的指派问题。给每行和每列分配满足$u_i+v_j\leq c_{i,j}$的可行标号，其总和构成一切完整指派的共同下界；只使用紧边的完美匹配达到该下界，因而必为最优。
+
+KM算法从行最小值标号出发，在紧边上生长交替树，受阻时按最小剩余量$\delta$调整标号使下界升高、产生新紧边；增量维护树外列松弛量使稠密方阵总时间为$O(r^3)$，并能直接处理禁配、不可行判定，以及经虚拟行列归约后的矩形指派与未配对惩罚问题。
+
+Auction算法用物品价格协调竞价，全程维护$\varepsilon$互补松弛：停止时总成本至多比最优值高$r\varepsilon$，整数成本且$\varepsilon<1/r$时保证精确最优；总时间$O(r^2+rB)$随成本范围与$\varepsilon$变化，常配合$\varepsilon$缩放使用。标号与价格都在顶点上构造对偶下界，下一章（第~\ref{chap:min-cost-flow}章）把这一思想推广为一般网络上的节点势，并将最大流、二部图匹配与指派统一写成最小费用流。

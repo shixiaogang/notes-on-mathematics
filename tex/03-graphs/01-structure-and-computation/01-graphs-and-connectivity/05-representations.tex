@@ -1,9 +1,9 @@
 \section{图的表示}
 \label{sec:graph-representations}
 
-要让计算机处理一张图，还得决定怎样存储它。不同的算法反复执行的操作不同：有的逐条扫描所有边，有的反复列出一个顶点的邻居，有的查询两个顶点之间是否有边，还有的做矩阵运算。选择记录方式时，要让这些反复执行的操作既正确又便宜。
+要在计算机中处理一张图，还需要选定存储方式。不同的算法反复执行的操作不同：有的逐条扫描所有边，有的反复列出一个顶点的邻居，有的查询两个顶点之间是否有边，还有的做矩阵运算。选择表示方式时，应使算法反复执行的操作兼具正确性与较低的计算开销。
 
-本节介绍的四种常用表示各为一类操作而设计，图~\ref{fig:graph-conn-four-representations}把贯穿图的四种表示放在一起。比较时既看存储与访问的代价，也计入相互转换的代价；邻接矩阵还把行走计数变成矩阵乘法。代价用记号$O(\cdot)$表示：$O(g)$指操作次数或存储量不超过$g$的某个常数倍，常数与图的规模无关。这一记号描述的是规模增大时的增长速度，增长尺度的比较可参考\BookChapterRef{chap:limits-continuity}{第~\ref{chap:limits-continuity}章}。
+本节介绍的四种常用表示各为一类操作而设计，图~\ref{fig:graph-conn-four-representations}把贯穿图的四种表示放在一起。比较时既看存储与访问的代价，也计入相互转换的代价。代价用记号$O(\cdot)$表示：$O(g)$指操作次数或存储量不超过$g$的某个常数倍，常数与图的规模无关。这一记号描述的是规模增大时的增长速度，增长尺度的比较可参考\BookChapterRef{chap:limits-continuity}{第~\ref{chap:limits-continuity}章}。
 
 \begin{figure}[!htb]
   \centering
@@ -88,74 +88,10 @@ a_{i,j}=
 
 很多实际的图$m$远小于$n^2$：一个有$10^5$个路口的道路网，边数只是几十万量级，稠密邻接矩阵却需要$10^{10}$个条目。稀疏存储只保存非零条目，存储量为$O(n+m)$，按行访问时与邻接表相当。所以说一个算法的代价时必须同时说明存储方式：邻接表上为$O(n+m)$的遍历，搬到稠密矩阵上就变成$O(n^2)$。
 
-\subsection{邻接矩阵的幂与行走计数}
-\label{sec:graph-conn-adjacency-powers}
+\paragraph{矩阵运算与代价边界}
+把连接写成方阵后，可以直接对其施加矩阵乘法与谱分析：无权邻接矩阵的$k$次幂$(\bm A^k)_{i,j}$恰好计数从$i$到$j$长度为$k$的行走条数，对角元之和$\operatorname{tr}(\bm A^k)$与特征值进一步联系着三角形等局部结构计数，这一代数框架将在第~\ref{chap:graph-adjacency-matrix}章系统证明与展开。带权时$(\bm W^k)_{i,j}$累计的是行走上边权的乘积之和，而非路线长度之和；沿路线相加并取最小的最短路问题则属于第~\ref{chap:shortest-paths}章。
 
-从$1$到$4$走两步有几种走法？走三步回到原处有几种？图稍大一些，逐条列举就很快变得繁琐。图写成矩阵后，它们可以用矩阵乘法回答；所用的只是乘积的逐项定义$(\bm X\bm Y)_{i,j}=\sum_\ell x_{i,\ell}y_{\ell,j}$，矩阵运算的一般规则可参考\BookChapterRef{chap:linear-operations}{第~\ref{chap:linear-operations}章}。
-
-先看长度为$2$的情形。按乘积的定义，
-\[
-(\bm A^2)_{i,j}=\sum_{\ell}a_{i,\ell}a_{\ell,j},
-\]
-而$a_{i,\ell}a_{\ell,j}=1$当且仅当$(i,\ell,j)$是一条长度为$2$的行走。所以对中间顶点$\ell$求和，数出的正是从$i$到$j$长度为$2$的行走条数。这一观察可以推广到任意长度。
-
-\begin{theorem}[邻接矩阵的幂计数行走]
-\label{thm:graph-conn-adjacency-powers}
-设$\bm A$是无权图（无向或有向）的邻接矩阵，$k\geq0$为整数。则对任意顶点$i,j$，
-\begin{equation}
-(\bm A^k)_{i,j}=\#\{\text{从}\ i\ \text{到}\ j\ \text{长度为}\ k\ \text{的行走}\}.
-\label{eq:graph-conn-adjacency-power-walks}
-\end{equation}
-\end{theorem}
-
-\begin{proof}
-对$k$归纳。$k=0$时$\bm A^0=\bm I$，长度为零的行走只有停在原地的$(i)$。设结论对$k$成立。从$i$到$j$长度为$k+1$的行走按倒数第二个顶点$\ell$分类：它由一条从$i$到$\ell$长度为$k$的行走接上一步$\ell\to j$组成，这一步存在当且仅当$a_{\ell,j}=1$。每条行走恰好落入一类，所以
-\[
-\#\{\text{从}\ i\ \text{到}\ j\ \text{长度为}\ k+1\ \text{的行走}\}
-=\sum_{\ell=1}^{n}(\bm A^k)_{i,\ell}\,a_{\ell,j}
-=(\bm A^{k+1})_{i,j}.
-\]
-\end{proof}
-
-无向图中$(\bm A^2)_{i,j}$就是$i$与$j$的公共邻居个数（$i=j$时是$i$的度）。贯穿图得到
-\[
-\bm A^2=
-\begin{bmatrix}
-2&1&1&2\\
-1&3&2&1\\
-1&2&3&1\\
-2&1&1&2
-\end{bmatrix}.
-\]
-
-图~\ref{fig:graph-conn-adjacency-square}说明了其中第$(1,4)$个条目的来历。按中间顶点求和时只有$\ell=2,3$两项非零，
-\[
-(\bm A^2)_{1,4}=a_{1,2}a_{2,4}+a_{1,3}a_{3,4}=2,
-\]
-对应$(1,2,4)$与$(1,3,4)$。对角元$d_i$数的是走到一个邻居再立刻返回的闭行走，它们不是环。
-
-再乘一次$\bm A$可以数三角形。对角元按乘法定义展开为
-\[
-(\bm A^3)_{i,i}=\sum_j(\bm A^2)_{i,j}a_{j,i},
-\]
-即对$i$的邻居$j$累加$(\bm A^2)_{i,j}$。贯穿图得对角元$2,4,4,2$，迹为$12$。长度为$3$的闭行走中三个顶点两两相邻，恰好组成一个三角形，而每个三角形可以从$3$个顶点出发、沿$2$个方向绕行，所以三角形个数为
-\[
-\frac{\operatorname{tr}(\bm A^3)}{6}=\frac{12}{6}=2.
-\]
-
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=107.678mm]{figures/01-basic-mathematics/04-graphs/tikz/c1-adjacency-square-walks/figure.pdf}
-  \caption{邻接矩阵的平方计数长度为$2$的行走。(a)从$1$到$4$的两条行走$(1,2,4)$（蓝色）与$(1,3,4)$（绿色），中间顶点分别是$2$和$3$；(b)贯穿图的$\bm A^2$，黄色条目$(\bm A^2)_{1,4}=2$按中间顶点$\ell$求和，只有$\ell=2,3$的两项非零。}
-  \label{fig:graph-conn-adjacency-square}
-\end{figure}
-
-\paragraph{计数的范围与代价}
-这个计数包含重复顶点的行走，不能直接当作路径数或环数；更长的闭行走会混入往返与重复绕行，不能像三角形那样简单换算。
-
-矩阵幂也能判断可达，但代价很高。由引理~\ref{lem:graph-conn-walk-contains-path}，$j$从$i$可达当且仅当$\bm I+\bm A+\cdots+\bm A^{n-1}$的第$(i,j)$个条目为正，但每次稠密乘法要$n^3$次乘加，远高于遍历的$O(n+m)$；矩阵幂的价值在于计数和代数性质。
-
-带权时$(\bm W^k)_{i,j}$是行走上边权乘积之和，既不是条数也不是长度之和；沿路线相加再取最小，需要把乘法换成加法、求和换成取最小，属于第~\ref{sec:graph-shortest-paths}章。
+需要注意，虽然矩阵幂也能用来判断可达性——由引理~\ref{lem:graph-conn-walk-contains-path}，$j$从$i$可达当且仅当$\bm I+\bm A+\cdots+\bm A^{n-1}$的第$(i,j)$个条目为正——但每次稠密矩阵乘法需要$O(n^3)$次运算，远高于第~\ref{chap:graph-traversal}章在邻接表上遍历所需的$O(n+m)$。因此矩阵幂的价值在于组合计数与代数性质，而不用于常规的可达性查询。
 
 \subsection{关联矩阵}
 \label{sec:graph-conn-incidence-matrix}
@@ -163,7 +99,7 @@ a_{i,j}=
 邻接矩阵以顶点对为单位，看不出“第几条边”。以边为单位的计算，例如对每条边比较两个端点上的数值，需要行对应顶点、列对应边的矩阵。把边编号为$e_1,\ldots,e_m$，给每条无向边任选一个记录方向，例如把$e_k=\{i,j\}$记为从$i$到$j$。\term{关联矩阵}（incidence matrix）$\bm B\in\mathbb R^{n\times m}$的第$k$列在起点$i$处为$1$、终点$j$处为$-1$，其余为$0$；有向图直接用弧的方向。
 
 构造时按编号读边列表，在第$k$列的起点行写$1$、终点行写$-1$。贯穿图取“小编号指向大编号”的记录方向，得到
-\begin{equation}
+\[
 \bm B=
 \begin{bmatrix}
 1&1&0&0&0\\
@@ -171,8 +107,7 @@ a_{i,j}=
 0&-1&-1&0&1\\
 0&0&0&-1&-1
 \end{bmatrix},
-\label{eq:graph-conn-running-incidence}
-\end{equation}
+\]
 即图~\ref{fig:graph-conn-four-representations}(d)。每列恰有两个非零元且和为$0$，第$i$行的非零元个数等于度$d_i$；不满足这两条的列就是记错的边。
 
 对无向图，记录方向只是一种约定。反转第$k$条边的记录方向，第$k$列整列变号，相当于右乘一个对角元为$\pm1$的对角矩阵，图本身没有改变，所以反映图性质的计算不应依赖这一选择。有向图的弧方向则是数据的一部分。

@@ -1,0 +1,247 @@
+% 第14章第3节：计算结构上的最小化（局部项的唯一归属；全局最小成本求解；指定变量集的条件最小成本查询；全部顶点的条件最小成本表）。
+
+\section{计算结构上的最小化}
+\label{sec:graph-dp-assignment-order}
+\label{sec:graph-dp-min-cost}
+\label{sec:graph-dp-retained-min}
+
+结构构建完毕后，本节在合法树分解（包括无冗余的团树）上填写数值表，依次完成四项工作：把每个局部函数唯一归入一个袋、求全局最小成本并恢复最优配置、求指定保留集的条件最小成本表，以及通过两遍袋消息一次性求出全部顶点的条件最小成本表。
+
+\subsection{局部项的唯一归属}
+\label{sec:graph-dp-term-assignment}
+\label{sec:graph-dp-root-order}
+
+求值前先为每个局部函数$\phi_a$指定一个包含其作用域$S_a$的袋$B_{\alpha(a)}$（引理~\ref{lem:graph-dp-clique-in-bag}保证这样的袋必存在；空作用域常数项可归入根袋）。记归入节点$u$的局部项指标集合为$A_u=\{a\in A:\alpha(a)=u\}$，定义节点$u$的\emph{本地成本}为
+\begin{equation}
+\Phi_u(\bm x_{B_u})=\sum_{a\in A_u}\phi_a(\bm x_{S_a}),
+\label{eq:graph-dp-bag-cost}
+\end{equation}
+无局部项归入时取空和$\Phi_u\equiv0$。
+
+每个局部项必须\emph{恰好归入一个袋}。共享变量可以在多个袋中重复出现，但同一个局部项绝不能重复计费：例如图~\ref{fig:graph-dp-single-factor-owner}中两个袋都含$\{2,3\}$，若另有一项$\phi_{2,3}$，可任选其一归属，但若两袋都计入就会错误地求出$F+\phi_{2,3}$的最小值。对于由消元次序建出的消元袋树，最自然的归属规则是把$\phi_a$归给$S_a$中最早被消去的变量所对应的袋。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=98.651mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-single-factor-owner/figure.pdf}
+  \caption{共享变量不意味着重复计入局部项。两袋都包含$\{2,3\}$，但$\phi_{2,3}$只沿一条蓝色归属箭头进入左袋；袋树横边只表示接口连接。}
+  \label{fig:graph-dp-single-factor-owner}
+\end{figure}
+
+存储上，本地成本、袋消息与回溯表均以变量子集上的配置按固定变量顺序与字典序排成稠密表；发送方与接收方按同一接口变量顺序对齐读取。
+
+\subsection{全局最小成本求解}
+\label{sec:graph-dp-interface-internal}
+\label{sec:graph-dp-bag-merge}
+\label{sec:graph-dp-bag-idea}
+\label{sec:graph-dp-elimination-idea}
+\label{sec:graph-dp-root-evaluation}
+\label{sec:graph-dp-min-cost-recovery}
+\label{sec:graph-dp-bag-algorithm}
+\label{sec:graph-dp-min-cost-correctness}
+\label{sec:graph-dp-bag-analysis}
+\label{sec:graph-dp-elimination-message-correspondence}
+\label{sec:graph-dp-function-message-correspondence}
+\label{sec:graph-dp-four-cycle-min}
+
+本小节在已归属局部项的袋树上建立自底向上的袋消息递推与自顶向下的最优配置回溯，分析其正确性与复杂度，并阐明袋消息与变量消元的精确对应关系。
+
+\subsubsection{问题与思路}
+
+给袋树选定根节点$r$，确定每个非根节点$u$的父节点$p(u)$、子节点集合$\operatorname{ch}(u)$、接口$S_u=B_u\cap B_{p(u)}$与\term{内部变量}$I_u=B_u\setminus S_u$（根约定$S_r=\varnothing$、$I_r=B_r$）。下面的引理说明，运行交集保证每个变量恰好在一个袋中充当内部变量，因而恰被汇总一次、回溯时也恰被赋值一次。
+
+\begin{lemma}[每个变量恰在一个袋中作内部变量]
+\label{lem:graph-dp-unique-internal}
+设$(\mathcal T,\{B_t\}_{t\in T})$是$\mathcal G$的树分解，以$r$为根。对每个顶点$v\in V$，$T_v$中有唯一离根最近的节点$\operatorname{top}(v)$，$T_v$的其余节点均为其后代；且$v\in I_u$当且仅当$u=\operatorname{top}(v)$。
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{lem:graph-dp-subtree-helly}证明中的同样论证，非空连通子树$T_v$有唯一深度最小节点$\operatorname{top}(v)$。若$u=\operatorname{top}(v)$为根则$v\in B_r=I_r$，若非根则$p(u)\notin T_v$故$v\in B_u\setminus B_{p(u)}=I_u$；反之若$u\in T_v$且$u\neq\operatorname{top}(v)$，则$p(u)$在$u$到$\operatorname{top}(v)$的路径上，由运行交集$v\in B_{p(u)}$，故$v\in S_u$而非$I_u$。
+\end{proof}
+
+按袋树后序自叶向根处理每个非根节点$u$：先将本地成本与各子节点发来的消息表按同一袋配置$\bm x_{B_u}$对齐相加，
+\begin{equation}
+g_u(\bm x_{B_u})=\Phi_u(\bm x_{B_u})+\sum_{c\in\operatorname{ch}(u)}m_{c\to u}(\bm x_{S_c}),
+\label{eq:graph-dp-bag-merge}
+\end{equation}
+再对内部变量$\bm x_{I_u}$取最小，得到发往父节点$p=p(u)$的消息表：
+\begin{equation}
+m_{u\to p}(\bm x_{S_u})=\min_{\bm x_{I_u}}g_u(\bm x_{S_u},\bm x_{I_u}),
+\label{eq:graph-dp-bag-message}
+\end{equation}
+同时对每个使消息有限的接口配置$\bm x_{S_u}$，将达到最小值的内部配置记入回溯表$b_u(\bm x_{S_u})$（并列取字典序最小者）。若$I_u=\varnothing$（无内部变量），直接令$m_{u\to p}=g_u$；若$S_u=\varnothing$（跨连通分量的空接口），消息为单个标量，等于该分量的最小成本。
+
+全部子节点处理完毕后，根$r$合并得$g_r(\bm x_{B_r})$，并对根袋全部变量取最小得全局最小成本
+\begin{equation}
+F^\star=\min_{\bm x_{B_r}}g_r(\bm x_{B_r}).
+\label{eq:graph-dp-root-min}
+\end{equation}
+若$F^\star<+\infty$，先在根袋取达到最小值的配置$\bm x^\star_{B_r}$，再按前序依次访问各非根节点$u$：此时父节点已先一步确定取值，接口配置$\bm x^\star_{S_u}$已知，查回溯表$b_u(\bm x^\star_{S_u})$即可确定内部变量$\bm x^\star_{I_u}$。
+
+\subsubsection{算法实现}
+
+完整步骤汇总于算法~\ref{alg:graph-dp-bag-dp}。
+
+\begin{algorithm}[树分解上的最小成本动态规划]
+\label{alg:graph-dp-bag-dp}
+\begin{algorithmic}[1]
+\Require 状态集$\{\mathcal X_i\}$，局部函数$\{\phi_a\}_{a\in A}$，原始关系图的树分解$(\mathcal T,\{B_u\})$
+\Ensure 全局最小成本$F^\star$与最优配置$\bm x^\star$，或报告不可行
+\State 将每个$\phi_a$唯一归入含$S_a$的袋，按式~\eqref{eq:graph-dp-bag-cost}汇总本地表$\Phi_u(\bm x_{B_u})$
+\State 任选根$r\in V(\mathcal T)$，求父节点$p(u)$、接口$S_u=B_u\cap B_{p(u)}$、内部变量$I_u=B_u\setminus S_u$与后序$L_{\mathrm{post}}$
+\For{每个非根节点$u$按$L_{\mathrm{post}}$遍历}
+  \State $g_u(\bm x_{B_u})\gets\Phi_u(\bm x_{B_u})+\sum_{c\in\operatorname{ch}(u)}m_{c\to u}(\bm x_{S_c})$ \Comment{式~\eqref{eq:graph-dp-bag-merge}}
+  \ForAll{$\bm x_{S_u}$}
+    \State $m_{u\to p(u)}(\bm x_{S_u})\gets\min_{\bm x_{I_u}}g_u(\bm x_{S_u},\bm x_{I_u})$ \Comment{式~\eqref{eq:graph-dp-bag-message}}
+    \If{$m_{u\to p(u)}(\bm x_{S_u})<+\infty$}
+      \State $b_u(\bm x_{S_u})\gets\argmin_{\bm x_{I_u}}g_u(\bm x_{S_u},\bm x_{I_u})$
+    \EndIf
+  \EndFor
+\EndFor
+\State $g_r(\bm x_{B_r})\gets\Phi_r(\bm x_{B_r})+\sum_{c\in\operatorname{ch}(r)}m_{c\to r}(\bm x_{S_c})$;\quad $F^\star\gets\min_{\bm x_{B_r}}g_r(\bm x_{B_r})$
+\If{$F^\star=+\infty$} \Return 不可行 \EndIf
+\State $\bm x^\star_{B_r}\gets\argmin_{\bm x_{B_r}}g_r(\bm x_{B_r})$
+\For{每个非根节点$u$按$L_{\mathrm{post}}$逆序遍历}
+  \State $\bm x^\star_{I_u}\gets b_u(\bm x^\star_{S_u})$
+\EndFor
+\State \Return $(F^\star,\ \bm x^\star)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+先看表~\ref{tab:graph-dp-ternary-tables}的三元作用域算例在两袋分解$B_s=\{1,2,3\}$与$B_t=\{2,3,4\}$上的执行：取$t$为根，接口为$\{2,3\}$，令$\Phi_s=\phi_A$、$\Phi_t=\phi_B$。叶袋$s$消去内部变量$x_1$，得到消息$m_{s\to t}=(0,0,1,2)$与回溯表$b_s=(1,0,1,1)$（图~\ref{fig:graph-dp-bag-message-table}）；根袋合并得$g_t=\phi_B+m_{s\to t}=(2,1,0,+\infty,+\infty,1,3,4)$，在$(x_2,x_3,x_4)=(0,1,0)$处达到最小成本$0$，查回溯表$b_s(0,1)=0$即恢复$(0,0,1,0)$。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=105.650mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-bag-message-table/figure.pdf}
+  \caption{两袋之间的消息传递。左袋$B_s=\{1,2,3\}$汇总$x_1$输出接口$\{2,3\}$上的消息$m_{s\to t}$（绿色列）与回溯表；根袋$B_t=\{2,3,4\}$将其与$\phi_B$相加取最小得$F^\star=0$。}
+  \label{fig:graph-dp-bag-message-table}
+\end{figure}
+
+再看四环算例（表~\ref{tab:graph-dp-four-cycle-costs}）在团树$\{1,2,4\}-\{2,3,4\}$上的执行（以$\{2,3,4\}$为根，$\phi_{1,2},\phi_{1,4}$归叶袋，$\phi_{2,3},\phi_{3,4}$归根袋）。表~\ref{tab:graph-dp-four-cycle-min-messages}列出叶袋消息与根袋合并值：根在$(0,0,1)$处唯一达到最小成本$3$，查叶袋回溯表$b(0,1)=1$即恢复$\bm x^\star=(1,0,0,1)$。若原图存在不可行冲突，$+\infty$会按运算约定沿消息自动传至根袋，使$F^\star=+\infty$；若原图有多个连通分量，各分量根经空接口传来标量最小值，在总根处自然相加。
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}cccc@{\qquad}cc@{}}
+    \toprule
+    $(x_2,x_4)$ & 候选 & $m$ & $b$ & $(x_2,x_3,x_4)$ & $g$\\
+    \midrule
+    $(0,0)$ & $6,\ 4$ & $4$ & $1$ & $(0,0,0)$, $(0,0,1)$ & $5$, $3$\\
+    $(0,1)$ & $+\infty,\ 1$ & $1$ & $1$ & $(0,1,0)$, $(0,1,1)$ & $7$, $+\infty$\\
+    $(1,0)$ & $3,\ 5$ & $3$ & $0$ & $(1,0,0)$, $(1,0,1)$ & $4$, $4$\\
+    $(1,1)$ & $+\infty,\ 2$ & $2$ & $1$ & $(1,1,0)$, $(1,1,1)$ & $4$, $+\infty$\\
+    \bottomrule
+  \end{tabular}
+  \caption{四环算例在团树$\{1,2,4\}-\{2,3,4\}$上的最小成本计算。左为叶袋消去$x_1$所得消息与回溯表，右为根袋合并值$g=\phi_{2,3}+\phi_{3,4}+m$。}
+  \label{tab:graph-dp-four-cycle-min-messages}
+\end{table}
+
+\subsubsection{算法分析}
+
+\paragraph{正确性}
+对非根节点$u$，记$D_u$为$u$及其全部后代，$V_{D_u}=\bigcup_{t\in D_u}B_t$，$A_{D_u}=\bigcup_{t\in D_u}A_t$。袋树递推的正确性归结为与定理~\ref{thm:graph-dp-tree-message}完全平行的不变量。
+
+\begin{theorem}[袋消息的含义]
+\label{thm:graph-dp-bag-message}
+设$(\mathcal T,\{B_t\}_{t\in T})$是原始关系图的树分解，以$r$为根，每个局部函数恰好归入一个包含其作用域的袋。则对每个非根节点$u$和每个接口配置$\bm x_{S_u}$，
+\[
+m_{u\to p(u)}(\bm x_{S_u})=\min_{\bm x_{V_{D_u}\setminus S_u}}\ \sum_{a\in A_{D_u}}\phi_a(\bm x_{S_a}),
+\]
+且$\min_{\bm x}F(\bm x)=\min_{\bm x_{B_r}}g_r(\bm x_{B_r})$。
+\end{theorem}
+
+\begin{proof}
+对$|D_u|$归纳。设$u$的子节点为$c_1,\ldots,c_k$，则$A_{D_u}$分为互不相交的$A_u$与各$A_{D_{c_j}}$。由引理~\ref{lem:graph-dp-interface-separation}，各子树内部变量$V_{D_{c_j}}\setminus B_u$与$I_u$两两不交，其并恰为$V_{D_u}\setminus S_u$，且$A_{D_{c_j}}$中的局部项只依赖$\bm x_{S_{c_j}}$与$\bm x_{V_{D_{c_j}}\setminus B_u}$。固定$\bm x_{B_u}$后，由式~\eqref{eq:graph-dp-min-rule-shift}与式~\eqref{eq:graph-dp-min-rule-separable}将归入$u$的项外提并对各子树独立取最小，结合归纳假设得$g_u(\bm x_{B_u})$；再由式~\eqref{eq:graph-dp-min-rule-nested}对$\bm x_{I_u}$取最小即得消息等式。根处由顶点覆盖与同样拆分即证。
+\end{proof}
+
+回溯的正确性同第~\ref{sec:graph-dp-tree-analysis}节对$|D_u|$归纳即得：由引理~\ref{lem:graph-dp-unique-internal}每个变量恰被赋值一次且跨袋一致，当$F^\star$有限时恢复配置必实现$F(\bm x^\star)=F^\star$。
+
+\paragraph{复杂度}
+设每个变量至多有$q$个状态，树分解含$N$个袋、宽度为$w$。向上一遍在每个袋上枚举至多$q^{w+1}$种袋配置，总求值时间为$O\bigl((|A|+N)q^{w+1}\bigr)$；前序回溯每袋只查一次表，开销相对可忽略。关于异构状态数下的实际表规模、消息存活前沿与峰值存储，将在第~\ref{sec:graph-dp-computation-cost}节专门分析。
+
+\paragraph{适用范围}
+算法~\ref{alg:graph-dp-bag-dp}对任意有限状态集合、高阶局部作用域、非次模成本以及含$+\infty$硬约束的一般配置优化问题均精确有效，且不依赖图连通性；其计算可行性由树分解宽度$w$决定，最适合树宽较小的稀疏耦合图。
+
+\subsubsection{与变量消元的对应关系}
+
+虽然袋树消息递推看起来在树结构上分袋传递表格，但它在数值上与第~\ref{chap:variable-elimination}章的变量消元紧密对应。下面的定理表明，在由消元次序建出的消元袋树上，每条向上传递的袋消息都逐项等于变量消元的中间函数。
+
+\begin{theorem}[消元中间函数等于袋消息]
+\label{thm:graph-dp-elimination-equals-messages}
+设$\pi=(v_1,\ldots,v_n)$是消元次序，在算法~\ref{alg:graph-dp-order-to-decomposition}生成的消元森林上添加一个空根袋并连向各分量根，局部项归入其作用域中最早被消去变量对应的袋。则按$\pi$执行变量消元时，第$i$步得到的中间函数$\psi_i$恰等于消元袋树中袋$B_i$发往父袋的消息$m_{B_i\to p(B_i)}$。
+\end{theorem}
+
+\begin{proof}
+按归属规则，每项原始局部函数$\phi_a$恰在其作用域中最早消去变量$v_i$那一步被取出；中间函数$\psi_j$的作用域为$S_j$，恰在$S_j$中最早消去变量（即$B_j$的父袋）那一步被取出。对$i$归纳，$B_i$的内部变量恰为$\{v_i\}$，第$i$步合并的函数之和即$g_{B_i}$，对$x_{v_i}$取最小即得$\psi_i=m_{B_i\to p(B_i)}$。
+\end{proof}
+
+当进一步把消元袋树中的冗余子袋收缩为紧凑团树（或在不同容纳袋间调整局部项归属）时，一个极大团袋的内部变量$I_u$可能同时包含多个变量。由分步取最小规则~\eqref{eq:graph-dp-min-rule-nested}，在同一个袋内对$\bm x_{I_u}$同时取最小与逐个消去$I_u$中的变量完全等价；因此收缩冗余袋只是把原先跨多步的原样转发合并到同一袋中完成，既省去多余的中间表，又不改变接口摘要与最终最优值$F^\star$。
+
+\subsection{指定变量集的条件最小成本查询}
+\label{sec:graph-dp-query-structure}
+\label{sec:graph-dp-conditional-table}
+\label{sec:graph-dp-query-assignment}
+\label{sec:graph-dp-conditional-computation}
+\label{sec:graph-dp-conditional-recovery}
+\label{sec:graph-dp-conditional-correctness}
+\label{sec:graph-dp-retained-check}
+
+若要利用树分解直接输出给定保留集$R\subseteq V$上的条件最小成本表
+\begin{equation}
+F_R(\bm x_R)=\min_{\bm x_{V\setminus R}}F(\bm x_R,\bm x_{V\setminus R}),
+\label{eq:graph-dp-conditional-table}
+\end{equation}
+需确保$R$中的所有变量在到达根之前都不被提前消去。做法非常简单：先在原始关系图中把$R$中尚不相邻的顶点两两补边成团，得到图$\mathcal G_R$，为$\mathcal G_R$构建树分解；由引理~\ref{lem:graph-dp-clique-in-bag}必存在某个袋包含$R$，选该袋作为根$r$。
+
+此时对每个$v\in R$均有$\operatorname{top}(v)=r$，由引理~\ref{lem:graph-dp-unique-internal}，$R$中变量绝不会出现在任何非根节点的内部变量$I_u$里，而是沿接口一直保留到根。所有非根节点的计算与上一小节完全相同；唯有根袋合并得$g_r(\bm x_{B_r})$后，只对其余变量$B_r\setminus R$取最小：
+\begin{equation}
+F_R(\bm x_R)=\min_{\bm x_{B_r\setminus R}}g_r(\bm x_{B_r}),
+\label{eq:graph-dp-conditional-root}
+\end{equation}
+若$B_r=R$则直接取$F_R=g_r$。对每个使$F_R(\bm x_R)$有限的保留配置，在根处记下达到最小值的$\bm x_{B_r\setminus R}$后按前序查表，即可恢复对应的条件最优配置。注意把$R$补成团可能增大树宽（例如在路径$1-2-3$上保留$R=\{1,3\}$，树宽由$1$增至$2$），因此查询代价需按$\mathcal G_R$的实际宽度评估。
+
+在四环算例中查询$R=\{1,3\}$：补入结构边$\{1,3\}$后构建根袋为$\{1,3\}$、两子袋为$\{1,2,3\}$与$\{1,3,4\}$的袋树（图~\ref{fig:graph-dp-retained-query}）。两子袋分别消去$x_2$与$x_4$，根袋相加即得表~\ref{tab:graph-dp-four-cycle-retained}的条件最小成本表$F_R=(4,4,3,6)$及条件最优配置，与第~\ref{sec:graph-variable-elimination}节部分变量消元算出的结果完全一致。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=107.500mm]{figures/03-graphs/03-local-functions-and-dynamic-programming/tikz/dp-retained-query/figure.pdf}
+  \caption{四环上保留$R=\{1,3\}$的查询袋树。左图绿色虚线为使$R$成团补入的结构边（不增加成本）；右图两子袋分别消去$x_2,x_4$，根袋$\{1,3\}$直接相加输出$F_R$。}
+  \label{fig:graph-dp-retained-query}
+\end{figure}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}cccccccc@{}}
+    \toprule
+    $(x_1,x_3)$ & $m_2$候选 & $m_2$ & $b_2$ & $m_4$候选 & $m_4$ & $b_4$ & $F_R$及条件最优配置\\
+    \midrule
+    $(0,0)$ & $4,\ 1$ & $1$ & $1$ & $3,\ +\infty$ & $3$ & $0$ & $4$，$(0,1,0,0)$\\
+    $(0,1)$ & $6,\ 1$ & $1$ & $1$ & $3,\ +\infty$ & $3$ & $0$ & $4$，$(0,1,1,0)$\\
+    $(1,0)$ & $2,\ 3$ & $2$ & $0$ & $3,\ 1$ & $1$ & $1$ & $3$，$(1,0,0,1)$\\
+    $(1,1)$ & $4,\ 3$ & $3$ & $1$ & $3,\ +\infty$ & $3$ & $0$ & $6$，$(1,1,1,0)$\\
+    \bottomrule
+  \end{tabular}
+  \caption{四环算例在$R=\{1,3\}$上的条件最小成本表及条件最优配置。}
+  \label{tab:graph-dp-four-cycle-retained}
+\end{table}
+
+\subsection{全部顶点的条件最小成本表}
+\label{sec:graph-dp-bag-two-pass}
+
+上一小节为单个指定保留集$R$求解条件表；而正如第~\ref{sec:graph-variable-elimination}节末尾指出的，实践中常希望一次性求出\emph{每个顶点}$v\in V$（乃至每个局部团）的条件最小成本表。变量消元每次只能把一个目标留到最后，对全部$n$个顶点逐一重算代价高昂；而在树分解（团树）上，只需把第~\ref{sec:graph-dp-tree-two-pass}小节的\emph{两遍消息递推}推广到袋树即可复用中间结果。
+
+具体做法分上下两遍沿袋树传递消息。第一遍自叶向根推进：选定根$r$，按后序依次执行式~\eqref{eq:graph-dp-bag-merge}与式~\eqref{eq:graph-dp-bag-message}，算出每条袋树边上由子节点发往父节点的向上消息$m_{u\to p(u)}(\bm x_{S_u})$。
+
+第二遍自根向叶推进：按前序由根向外补发反向消息。对父节点$p$的每个子节点$u$，将$p$的本地成本与除$u$以外所有相邻袋（包括$p$的父袋和其余子袋）发来的消息相加，再对接口$S_u=B_p\cap B_u$之外的袋内变量取最小，得到向下消息
+\[
+m_{p\to u}(\bm x_{S_u})=\min_{\bm x_{B_p\setminus S_u}}\Bigl[\Phi_p(\bm x_{B_p})+\sum_{w\in N_{\mathcal T}(p)\setminus\{u\}}m_{w\to p}(\bm x_{B_w\cap B_p})\Bigr].
+\]
+
+两遍结束后，每条袋树边的两个方向都恰好发送了一条消息，共$2(N-1)$条（$N$为袋树节点数）。此时每个袋$u$都收齐了来自全部相邻袋的入消息，由定理~\ref{thm:graph-dp-bag-message}（将$u$视为根），把本地成本与全部入消息相加直接得到袋$u$上的联合条件最小成本表：
+\[
+F_{B_u}(\bm x_{B_u})=\Phi_u(\bm x_{B_u})+\sum_{w\in N_{\mathcal T}(u)}m_{w\to u}(\bm x_{B_w\cap B_u}).
+\]
+对任意顶点$v\in V$，只需任选一个包含$v$的袋$B_u$，对$B_u\setminus\{v\}$取最小即得单顶点条件最小成本表$F_{\{v\}}(x_v)=\min_{\bm x_{B_u\setminus\{v\}}}F_{B_u}(\bm x_{B_u})$；类似地，任何被某个袋包含的局部作用域都能直接读出联合条件最小成本表。
+
+与树上两遍消息相同，若袋节点$p$在袋树中度数较大，对每个袋配置$\bm x_{B_p}$预先缓存全部入消息的前缀和与后缀和，即可在不做$+\infty-(+\infty)$减法的前提下避免重复累加，两遍总运算量仍为$O\bigl((|A|+N)q^{w+1}\bigr)$——只需约两倍于单次全局求优的代价，便一次性答复了所有顶点的条件查询，充分体现了显式袋树结构的复用优势。

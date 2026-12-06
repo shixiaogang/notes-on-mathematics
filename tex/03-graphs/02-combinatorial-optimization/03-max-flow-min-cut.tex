@@ -1,4 +1,4 @@
-% 第5章：最大流与最小割（流、容量与割；残量网络与增广；Edmonds--Karp算法；Dinic算法；割与不相交路径的对偶与Menger定理；方法比较与结果检验）。
+% 第6章：最大流与最小割（流、容量与割；残量网络与增广；Edmonds--Karp算法；Dinic算法；割与不相交路径的对偶与Menger定理；方法比较）。
 
 \chapter{最大流与最小割}
 \label{sec:graph-max-flow}
@@ -8,7 +8,7 @@
 
 第~\ref{sec:graph-opt-flow-cut}节先给出上界：任何一组把源与汇隔开的管道，其容量之和都限制了输送量，这组管道称为割。第~\ref{sec:graph-opt-residual-network}节处理改进：先选的路线可能占用别的路线需要的容量，所以要允许把已送出的流量改道。记录“还能追加多少、能撤回多少”的残量网络把改进统一为找一条增广路径，找不到时恰好能读出一个与流值相等的割，这就是最大流最小割定理的内容。
 
-具体算法的差别在于怎样找路。第~\ref{sec:graph-opt-edmonds-karp}节的Edmonds--Karp算法每次用广度优先遍历找一条弧数最少的路，增广次数因此与容量数值无关；第~\ref{sec:graph-opt-dinic}节的Dinic算法一次分层后在层内把能走的最短路都堵住，再重建层次。第~\ref{sec:flow-menger-duality}节将最大流最小割定理与整数流性质应用于单位容量网络，完整证明图论中刻画边连通与点连通的Menger定理。第~\ref{sec:graph-opt-max-flow-analysis}节比较两种最大流算法，并说明怎样用流与割核对结果。本章记顶点数为$n$、原弧数为$a$，残量网络沿用第~\ref{sec:graph-bfs}节的广度优先遍历与邻接表。
+具体算法的差别在于怎样找路：第~\ref{sec:graph-opt-edmonds-karp}节的Edmonds--Karp算法每次用广度优先遍历找一条弧数最少的路，使增广次数与容量数值无关；第~\ref{sec:graph-opt-dinic}节的Dinic算法一次分层后在层内把所有最短路堵住，再重建层次。第~\ref{sec:flow-menger-duality}节将最大流最小割定理与整数流性质应用于单位容量网络与拆点网络，证明图论中的Menger定理；第~\ref{sec:graph-opt-max-flow-analysis}节比较各类最大流算法。本章记顶点数为$n$、原弧数为$a$，残量网络沿用第~\ref{sec:graph-bfs}节的广度优先遍历与邻接表。
 
 \section{流、容量与割}
 \label{sec:graph-opt-flow-cut}
@@ -73,7 +73,7 @@
 \section{残量网络与增广}
 \label{sec:graph-opt-residual-network}
 
-流量可以连续取值。这里从一个可行流出发，通过增广逐步改进。最朴素的办法是找一条每条弧都有空余的$s$--$t$路径多送一些，但先选的路线可能占用别的路线需要的容量。
+由于弧上流量可以连续取值，无法通过枚举可行流求最大流；基本思路是从一个初始可行流（如零流）出发，逐步寻找可增加流量的路线加以改进。最朴素的办法是找一条每条弧都有空余的$s$--$t$路径多送一些，但先选的路线可能占用别的路线需要的容量。
 
 下面的单位容量网络说明这一点：弧$s\to a$、$s\to b$、$a\to b$、$a\to t$、$b\to t$的容量都为$1$。若先沿$s\to a\to b\to t$送一单位，三条弧都满了，剩下的$s\to b$与$a\to t$连不成路径，只会追加的办法停在流值$1$；而$s\to a\to t$与$s\to b\to t$本可送出$2$。
 
@@ -112,9 +112,9 @@
 \end{lemma}
 
 \begin{proof}
-容量约束：正向残量弧满足$\Delta\leq c_{u,v}-x_{u,v}$，追加后不超过容量；反向残量弧满足$\Delta\leq x_{v,u}$，撤回后不小于零。
+先验证容量约束。正向残量弧满足$\Delta\leq c_{u,v}-x_{u,v}$，追加后不超过容量；反向残量弧满足$\Delta\leq x_{v,u}$，撤回后不小于零。
 
-流守恒：$P$经过的每个中间顶点$v$在路径上恰好出现一次，一条残量弧进入$v$，一条离开$v$。进入的那条若是正向残量，$v$的流入增加$\Delta$；若是反向残量，即撤回一条从$v$出发的原弧上的流量，$v$的流出减少$\Delta$。两种情形都使$v$的净流出减少$\Delta$。同理，离开的那条使$v$的净流出增加$\Delta$，两者相抵。
+再验证流守恒。路径$P$经过的每个中间顶点$v$在路径上恰好出现一次，一条残量弧进入$v$，一条离开$v$。进入的那条若是正向残量，$v$的流入增加$\Delta$；若是反向残量，即撤回一条从$v$出发的原弧上的流量，$v$的流出减少$\Delta$。两种情形都使$v$的净流出减少$\Delta$。同理，离开的那条使$v$的净流出增加$\Delta$，两者相抵。
 
 最后，$P$的第一条残量弧离开$s$，使$s$的净流出增加$\Delta$，而$P$不再回到$s$，所以流值增加$\Delta$。
 \end{proof}
@@ -123,12 +123,17 @@
 
 \begin{algorithm}[Ford--Fulkerson增广框架]
 \label{alg:graph-opt-ford-fulkerson}
-输入：流网络$(\mathcal G,c,s,t)$。输出：流$\bm x$与割$(S,\bar S)$。
-\begin{enumerate}
-  \item 令$\bm x=\bm 0$。
-  \item 在$\mathcal G_{\bm x}$中从$s$搜索；若到达不了$t$，令$S$为搜索到的顶点集，输出$\bm x$与$(S,\bar S)$，停止。
-  \item 取一条增广路径$P$，求瓶颈$\Delta$，按引理~\ref{lem:graph-opt-augment}更新$\bm x$，回到第2步。
-\end{enumerate}
+\begin{algorithmic}[1]
+\Require 流网络$(\mathcal G,c,s,t)$
+\Ensure 流$\bm x$与割$(S,\bar S)$
+\State $\bm x\gets\bm 0$
+\While{残量网络$\mathcal G_{\bm x}$中存在$s\leadsto t$增广路径$P$}
+  \State $\Delta\gets\min_{e\in P} r_e(\bm x)$
+  \State 沿$P$按引理~\ref{lem:graph-opt-augment}增广$\Delta$以更新$\bm x$
+\EndWhile
+\State $S\gets\{v\in V:\mathcal G_{\bm x}\text{中}s\text{可达}v\}$
+\State \Return $\bigl(\bm x,\ (S,V\setminus S)\bigr)$
+\end{algorithmic}
 \end{algorithm}
 
 框架能否停下来，取决于每次能送多少。
@@ -158,16 +163,16 @@
 \end{theorem}
 
 \begin{proof}
-由1推2：若存在增广路径，由引理~\ref{lem:graph-opt-augment}可得流值更大的流，与$\bm x$最大矛盾。
+先由（1）推（2）。若存在增广路径，由引理~\ref{lem:graph-opt-augment}可得流值更大的流，与$\bm x$最大矛盾。
 
-由2推3：令$S$为$\mathcal G_{\bm x}$中从$s$可达的顶点集。$s\in S$，而没有增广路径说明$t\notin S$。若$u\in S$、$v\in\bar S$且$u\to v$是原弧，则必有$x_{u,v}=c_{u,v}$，否则正向残量弧$u\to v$存在，$v$就从$s$可达了。若$v\in\bar S$、$u\in S$且$v\to u$是原弧，则必有$x_{v,u}=0$，否则反向残量弧$u\to v$存在，同样使$v$可达。代入式~\eqref{eq:graph-opt-net-flow-cut}，第一个和等于$c(S,\bar S)$，第二个和为零，故$\operatorname{val}(\bm x)=c(S,\bar S)$。
+再由（2）推（3）。令$S$为$\mathcal G_{\bm x}$中从$s$可达的顶点集。$s\in S$，而没有增广路径说明$t\notin S$。若$u\in S$、$v\in\bar S$且$u\to v$是原弧，则必有$x_{u,v}=c_{u,v}$，否则正向残量弧$u\to v$存在，$v$就从$s$可达了。若$v\in\bar S$、$u\in S$且$v\to u$是原弧，则必有$x_{v,u}=0$，否则反向残量弧$u\to v$存在，同样使$v$可达。代入式~\eqref{eq:graph-opt-net-flow-cut}，第一个和等于$c(S,\bar S)$，第二个和为零，故$\operatorname{val}(\bm x)=c(S,\bar S)$。
 
-由3推1：对任意流$\bm y$，引理~\ref{lem:graph-opt-weak-duality}给出$\operatorname{val}(\bm y)\leq c(S,\bar S)=\operatorname{val}(\bm x)$，所以$\bm x$最大。同一不等式对任意割$(S',\bar S')$给出$c(S',\bar S')\geq\operatorname{val}(\bm x)=c(S,\bar S)$，所以$(S,\bar S)$的割容量最小。
+最后由（3）推（1）。对任意流$\bm y$，引理~\ref{lem:graph-opt-weak-duality}给出$\operatorname{val}(\bm y)\leq c(S,\bar S)=\operatorname{val}(\bm x)$，所以$\bm x$最大。同一不等式对任意割$(S',\bar S')$给出$c(S',\bar S')\geq\operatorname{val}(\bm x)=c(S,\bar S)$，所以$(S,\bar S)$的割容量最小。
 \end{proof}
 
-割容量最小的$s$--$t$割称为\term{最小割}（minimum cut）。定理把“是否最优”化成在残量网络中做一次遍历就能回答的问题；停止时的流与割互为证书，可以逐弧核对，不必相信算法过程。
+割容量最小的$s$--$t$割称为\term{最小割}（minimum cut）。该定理把“当前流是否最大”归结为在残量网络中做一次遍历，停止时的流与割数值相等，同时证明了流最大且割最小。
 
-结合定理~\ref{thm:graph-opt-integer-termination}，整数容量的网络存在每条弧流量都为整数的最大流，第~\ref{sec:graph-matching}节会用到这一点。图~\ref{fig:graph-opt-max-flow-certificate}是同一网络的最大流及其证书。需要注意，判据只检验给定的流；一般实容量下能否有限步到达这样的流，要由具体的选路规则保证。
+结合定理~\ref{thm:graph-opt-integer-termination}，整数容量的网络存在每条弧流量都为整数的最大流，第~\ref{chap:bipartite-matching}章会用到这一点。图~\ref{fig:graph-opt-max-flow-certificate}给出了同一网络的最大流及其等值最小割。需要注意，增广路径判据只刻画给定流的最优性；一般实容量下能否在有限步内到达最优流，需要由具体的选路规则保证。
 
 \begin{figure}[!htb]
   \centering
@@ -185,13 +190,13 @@
 
 Edmonds--Karp算法保留残量网络与增广更新，只规定每轮用广度优先遍历选出弧数最少的增广路径。这条规则决定了增广次数能否摆脱容量数值的影响。
 
-\subsection{主要思想}
+\subsection{问题与思路}
 
 下面用一个以$a,b$为中转点的网络说明选路的影响：四条外弧$s\to a$、$s\to b$、$a\to t$、$b\to t$容量都为$4$，中间弧$a\to b$容量为$1$，最大流值为$8$。
 
-先选$s\to a\to b\to t$，瓶颈是中间弧，只能送$1$；再选$s\to b\to a\to t$，经反向残量弧$b\to a$撤回那一单位，又只增加$1$。两步后中间弧恢复空闲，同样两条路可以再选。一直交替，送满$8$要增广$8$次（图~\ref{fig:graph-opt-edmonds-karp-choice}(a)）。若外弧容量改为$10^6$，就要$2\times10^6$次。
+先选$s\to a\to b\to t$，瓶颈是中间弧，只能送$1$；再选$s\to b\to a\to t$，经反向残量弧$b\to a$撤回那一单位，又只增加$1$。两步后中间弧恢复空闲，同样两条路可以再选。如此交替往复，需增广$8$次才能送满$8$单位流量（图~\ref{fig:graph-opt-edmonds-karp-choice}(a)）；若四条外弧容量均改为$10^6$，交替增广次数更会增至$2\times10^6$次。
 
-回到零流，一层一层看：一步到$a,b$，两步到$t$。这样首先找到两弧路$s\to a\to t$，送$4$；再找到$s\to b\to t$，又送$4$，两次就达到$8$（图~\ref{fig:graph-opt-edmonds-karp-choice}(b)）。
+反之，若从零流出发按距源点的弧数逐层搜索，一步可达$a,b$，两步即达$t$：算法先后选出两弧路径$s\to a\to t$与$s\to b\to t$，每次推送$4$单位，仅需两次增广便达到最大流值$8$（图~\ref{fig:graph-opt-edmonds-karp-choice}(b)）。
 
 这就是\emph{最短增广路}规则：在残量网络中用广度优先遍历找弧数最少的$s$--$t$路径。遍历决定走哪条路，瓶颈决定这次送多少；路径长短只数弧的条数，容量不参与比较。
 
@@ -204,46 +209,42 @@ Edmonds--Karp算法保留残量网络与增广更新，只规定每轮用广度�
 
 一般情况下，弧数最少的路未必瓶颈最大；规则的保证来自另一处：增广不会让任何顶点离$s$更近，于是同一条弧不能频繁地成为瓶颈，这在后面证明。Sedgewick与Wayne的最大流实现正是用广度优先遍历选路\scite{math-graph-sedgewick-maxflow}。
 
-\subsection{算法流程}
+\subsection{算法实现}
 
-\paragraph{算法状态与初始化}
-每一轮找路时，需要知道哪些残量边还能追加或撤回、本轮已经到达哪些顶点、各顶点经哪条边到达，以及累计送出了多少。残量边对的结构（邻接表、终点与同伴编号）在建图后不再改变，不计入算法状态。算法维护：
-\begin{itemize}
-  \item 残量$r_e$：每条残量边一个，正向边初值为容量，反向边初值为$0$，跨轮保留；
-  \item 流值$F$：初值为$0$，跨轮累加；
-  \item 访问标记与队列：每轮开始时清空，只标记$s$、队列只含$s$；
-  \item 前驱边$\pi(v)$：到达$v$所经的残量边编号，每轮开始时清空。
-\end{itemize}
-
-\paragraph{一次增广与停止}
-每一轮做三件事：
-\begin{itemize}
-  \item 搜索：按广度优先次序取出顶点$u$，扫描$u$的残量边$e$；若$r_e>0$且终点$v$未标记，就标记$v$、记$\pi(v)=e$、让$v$入队。$t$被标记即可结束搜索。
-  \item 求瓶颈：从$t$沿$\pi$回溯到$s$，取路径上残量的最小值$\Delta$。
-  \item 更新：再回溯一次，对路径上每条边$e$令$r_e\gets r_e-\Delta$、$r_{\bar e}\gets r_{\bar e}+\Delta$，并令$F\gets F+\Delta$。
-\end{itemize}
-某一轮标记不到$t$时停止，被标记的顶点集就是割的源侧$S$。增广会让一些边耗尽、一些反向边出现，所以每轮都在更新后的残量上重新搜索。
+算法在成对存储的残量边上跨轮维护剩余容量$r_e$（正向边初值为原容量、反向边初值为$0$）与累计流值$F$；每轮通过BFS记录到达各顶点的前驱残量边$\pi(v)$，搜到$t$即回溯求瓶颈并成对更新$(r_e,r_{\bar e})$，搜不到$t$则以已标记集$S$给出最小割（算法~\ref{alg:graph-opt-edmonds-karp}）。
 
 \begin{algorithm}[Edmonds--Karp算法]
 \label{alg:graph-opt-edmonds-karp}
-输入：用残量边对存储的流网络，源点$s$，汇点$t$。输出：流值$F$、各原弧流量与割$(S,\bar S)$。
-\begin{enumerate}
-  \item 每对残量边中，正向边$r_e=c_{u,v}$，反向边$r_{\bar e}=0$；$F=0$。
-  \item 清空标记与前驱边，标记$s$，令队列$Q=[s]$。
-  \item 当$Q$非空且$t$未标记时，取出队首$u$；对$u$的每条残量边$e$（终点$v$），若$r_e>0$且$v$未标记，则标记$v$，置$\pi(v)=e$，$v$入队。
-  \item 若$t$未标记，令$S$为已标记顶点集；每条原弧的流量取其反向边的残量；输出$F$、流量与$(S,\bar S)$，停止。
-  \item 从$t$沿$\pi$回溯到$s$，求$\Delta=\min r_e$；再回溯一次，对路径上每条$e$置$r_e\gets r_e-\Delta$、$r_{\bar e}\gets r_{\bar e}+\Delta$；$F\gets F+\Delta$，回到第2步。
-\end{enumerate}
+\begin{algorithmic}[1]
+\Require 残量边对存储的流网络$(\mathcal G,c,s,t)$
+\Ensure 最大流值$F$、原弧流量$\bm x$与最小割$(S,\bar S)$
+\State 对每对残量边置$r_e\gets c_{u,v},\ r_{\bar e}\gets 0$;\quad $F\gets 0$
+\Loop
+  \State $\forall v\in V,\ \mathrm{vis}(v)\gets\mathrm{false},\ \pi(v)\gets\mathrm{NIL}$;\quad $\mathrm{vis}(s)\gets\mathrm{true}$;\quad $Q\gets [s]$
+  \While{$Q\neq\varnothing\ \text{and}\ \neg\,\mathrm{vis}(t)$}
+    \State $u\gets\operatorname{Dequeue}(Q)$
+    \ForAll{残量边$e=(u\to v)$}
+      \If{$r_e>0\ \text{and}\ \neg\,\mathrm{vis}(v)$}
+        \State $\mathrm{vis}(v)\gets\mathrm{true}$;\quad $\pi(v)\gets e$;\quad $\operatorname{Enqueue}(Q,v)$
+      \EndIf
+    \EndFor
+  \EndWhile
+  \If{$\neg\,\mathrm{vis}(t)$} \textbf{break} \EndIf
+  \State 沿$\pi$从$t$回溯至$s$得路径$P$，计算$\Delta\gets\min_{e\in P} r_e$
+  \ForAll{$e\in P$}
+    \State $r_e\gets r_e-\Delta$;\quad $r_{\bar e}\gets r_{\bar e}+\Delta$
+  \EndFor
+  \State $F\gets F+\Delta$
+\EndLoop
+\State $S\gets\{v\in V:\mathrm{vis}(v)\}$；每条原弧流量$x_e\gets r_{\bar e}$
+\State \Return $\bigl(F,\ \bm x,\ (S,V\setminus S)\bigr)$
+\end{algorithmic}
 \end{algorithm}
 
-\paragraph{运行示例}
-继续主要思想中外弧容量$4$、中间弧容量$1$的网络。边对按$s\to a$、$s\to b$、$a\to b$、$a\to t$、$b\to t$的次序登记，$s$的邻接表先列$a$后列$b$；表~\ref{tab:graph-opt-edmonds-karp-trace}按出队逐行记录。
-\begin{itemize}
-  \item 第$1$轮：$s$出队，发现$a,b$；$a$出队，反向边$a\to s$残量为$0$，$b$已标记，经$a\to t$发现$t$。回溯得$s\to a\to t$，瓶颈$4$，两条边耗尽，反向边残量变为$4$。
-  \item 第$2$轮：$s\to a$已耗尽，$s$只发现$b$；$b$出队，经$b\to t$发现$t$。路径$s\to b\to t$，瓶颈$4$，流值为$8$。
-  \item 第$3$轮：$s$的两条出边残量都为$0$，只标记了$s$，停止，$S=\{s\}$。
-\end{itemize}
-割$(\{s\},\{a,b,t\})$的容量$4+4=8$等于流值，这是最大流。
+\paragraph{执行过程}
+继续上面外弧容量$4$、中间弧容量$1$的网络。边对按$s\to a$、$s\to b$、$a\to b$、$a\to t$、$b\to t$的次序登记，$s$的邻接表先列$a$后列$b$；表~\ref{tab:graph-opt-edmonds-karp-trace}按出队逐行记录。
+
+第$1$轮中，$s$出队发现$a,b$；随后$a$出队，反向边$a\to s$残量为$0$，$b$已标记，经$a\to t$发现$t$。回溯得$s\to a\to t$，瓶颈为$4$，两条边耗尽而反向边残量变为$4$。第$2$轮中，$s\to a$已耗尽，$s$只发现$b$，经$b\to t$找到$s\to b\to t$，再送$4$，累计流值为$8$。第$3$轮$s$的两条出边残量都为$0$，只标记了$s$，算法停止，输出割$(\{s\},\{a,b,t\})$，容量$4+4=8$等于流值。
 
 \begin{table*}[!htb]
   \centering
@@ -264,11 +265,12 @@ Edmonds--Karp算法保留残量网络与增广更新，只规定每轮用广度�
 
 图~\ref{fig:graph-opt-undo-flow}的单位容量例子在共同框架下先走三弧路、再撤回，用来说明边对的语义；Edmonds--Karp算法在该网络上直接选两条两弧路，不需撤回。撤回在本算法中仍然必要，只是要在别的网络上才会出现。
 
-\subsection{正确性与复杂度}
+\subsection{算法分析}
 
-例中每次推送后中转点进出相等、各边不超容量；送满的$8$等于源点出弧容量和，不可能再超过。一般网络上，可行性由引理~\ref{lem:graph-opt-augment}保证，停止时由定理~\ref{thm:graph-opt-augmenting-path}得到最大流与最小割。还需要证明的是，容量为任意有限实数时算法也会停止。
+\paragraph{正确性}
+可行性由引理~\ref{lem:graph-opt-augment}保证，停止时的最优性由定理~\ref{thm:graph-opt-augmenting-path}保证；还需要证明在任意有限非负实容量下算法都在有限步内停止。
 
-在主要思想的交替选路中，中间弧$a\to b$被填满、撤空、再填满，反复成为瓶颈。要反复用$a\to b$，就要反复用$b\to a$；而在弧数最少的路上，$a\to b$要求$b$比$a$深一层，$b\to a$却要求$a$比$b$深一层。下面证明层数不会回退，于是每这样来回一次，$a$的层数至少上升$2$。记$h_{\bm x}(v)$为$v$在$\mathcal G_{\bm x}$中从$s$出发的最少弧数，不可达时为$+\infty$。
+在上面的交替选路中，中间弧$a\to b$被反复填满、撤空。要反复用$a\to b$，就要反复用反向弧$b\to a$；而在弧数最少的路上，$a\to b$要求$b$比$a$深一层，$b\to a$却要求$a$比$b$深一层。下面证明层数不会回退，于是每这样来回一次，$a$的层数至少上升$2$。记$h_{\bm x}(v)$为$v$在$\mathcal G_{\bm x}$中从$s$出发的最少弧数，不可达时为$+\infty$。
 
 \begin{lemma}[残量层数单调不减]
 \label{lem:graph-opt-levels-monotone}
@@ -309,7 +311,7 @@ Edmonds--Karp算法保留残量网络与增广更新，只规定每轮用广度�
 \]
 \end{proof}
 
-这个界只依赖顶点数与弧数，与容量的数值无关。由此得到本章的核心结论。
+这个界只依赖顶点数与弧数，与容量的数值无关。由此直接得到本章的核心结论。
 
 \begin{theorem}[最大流最小割定理]
 \label{thm:graph-opt-max-flow-min-cut}
@@ -322,22 +324,24 @@ Edmonds--Karp算法保留残量网络与增广更新，只规定每轮用广度�
 
 这一结论通常称为\term{最大流最小割定理}（max-flow min-cut theorem）。
 
-再看开销。先在线性时间内删去不与任何弧关联的非源汇孤立点，此后每个非源汇顶点都与某条弧关联，$n\leq2a+2$，当$a\geq1$时有$O(n+a)=O(a)$；$a=0$时直接返回零流。每轮广度优先遍历与两次回溯用时$O(a)$，乘以至多$na$轮，总时间为$O(na^2)$次算术与比较操作，另加线性预处理，存储为$O(n+a)$。
+\paragraph{复杂度}
+先在线性时间内删去不与任何弧关联的非源汇孤立点，此后每个非源汇顶点都与某条弧关联，$n\leq2a+2$，当$a\geq1$时有$O(n+a)=O(a)$（$a=0$时直接返回零流）。每轮广度优先遍历与两次回溯用时$O(a)$，乘以至多$na$轮，总时间为$O(na^2)$次算术与比较操作（另加线性预处理），存储为$O(n+a)$。
 
-这个界不依赖整数容量，但它把每次加减比较算作一步，不等同于按输入位长计的复杂度。容量都是整数时，每次更新仍保持整数流，输出的最大流是整数流。
+\paragraph{适用范围}
+Edmonds--Karp算法适用于任意有限非负实容量的流网络，其增广次数上界完全摆脱了容量数值大小的影响，克服了通用Ford--Fulkerson框架在无理容量下可能不终止、在大整数容量下伪多项式的局限。当所有容量均为整数时，每次更新仍保持整数流，输出的最大流为整数流；需注意$O(na^2)$按实数算术与比较计步，不等同于按输入位长计的复杂度。
 
 \section{Dinic算法}
 \label{sec:graph-opt-dinic}
 
 Edmonds--Karp算法每送一条路就重做一次遍历，而相邻两次的层次常常相同。Dinic算法在同一份层次内持续增广，直到这一层次下的最短路全都走不通才重建层次；关键是在层内找路时不重复试探已失败的方向。
 
-\subsection{主要思想}
+\subsection{问题与思路}
 
-下面用图~\ref{fig:graph-opt-flow-network-cut}的网络说明，它的五条弧容量为：
+下面用图~\ref{fig:graph-opt-flow-network-cut}的五弧网络说明，它的五条弧容量为：
 \[
   c_{s,a}=3,\quad c_{s,b}=2,\quad c_{a,b}=1,\quad c_{a,t}=2,\quad c_{b,t}=3.
 \]
-后文按这组容量称它为$3,2,1,2,3$的网络。从零流分层，$s$在第$0$层，$a,b$在第$1$层，$t$在第$2$层。沿$s\to a\to t$送完$2$后，$s\to b\to t$还能送$2$；两条路都只走向下一层，原层次足以指导第二次找路。
+从零流分层，$s$在第$0$层，$a,b$在第$1$层，$t$在第$2$层。沿$s\to a\to t$送完$2$后，$s\to b\to t$还能送$2$；两条路都只走向下一层，原层次足以指导第二次找路。
 
 送完$4$后，$a\to t$与$s\to b$都满了，只沿向下一层的边已到不了$t$。但残量网络中还有$s\to a\to b\to t$可送$1$：它用到的$a\to b$连接两个第$1$层的点，在旧层次里不可走。重新分层后$s,a,b,t$各在第$0,1,2,3$层，$a\to b$成了向下一层的边（图~\ref{fig:graph-opt-dinic-phases}）。“这一层次下走不通”只说明最短的路用完了，不等于整个网络不能再增加流量。
 
@@ -353,73 +357,60 @@ Edmonds--Karp算法每送一条路就重做一次遍历，而相邻两次的层�
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=89.129mm]{figures/01-basic-mathematics/04-graphs/tikz/c3-dinic-phases/figure.pdf}
-  \caption{Dinic算法在$3,2,1,2,3$网络上的两个阶段，顶点按层数从左到右排列，弧旁为残量。(a) 第$1$阶段：同层边$a\to b$（灰色虚线）不可用，沿两条两弧路径（黄色）各推送$2$。(b) 第$2$阶段：绿色虚线为反向残量，沿$s\to a\to b\to t$推送$1$。}
+  \caption{Dinic算法在图~\ref{fig:graph-opt-flow-network-cut}的五弧网络上的两个阶段，顶点按层数从左到右排列，弧旁为残量。(a) 第$1$阶段：同层边$a\to b$（灰色虚线）不可用，沿两条两弧路径（黄色）各推送$2$。(b) 第$2$阶段：绿色虚线为反向残量，沿$s\to a\to b\to t$推送$1$。}
   \label{fig:graph-opt-dinic-phases}
 \end{figure}
 
-\subsection{算法流程}
+\subsection{算法实现}
 
-\paragraph{算法状态与初始化}
-例中给每个点标了层数，又依次尝试它的出边。算法要记住的正是这两件事：每个点本轮处于第几层，邻接表试到了哪里。层数约束推进方向，进度让失败的方向不再重试；重新分层后可用边变了，进度只在阶段内保留。算法维护：
-\begin{itemize}
-  \item 残量$r_e$与流值$F$：初值同Edmonds--Karp算法，跨阶段保留；
-  \item 层数$\mathrm{level}(v)$：每个阶段开始时由广度优先遍历重算，不可达的顶点没有层数；
-  \item \term{当前弧}（current arc）指针$\mathrm{ptr}(u)$：指向$u$的邻接表中下一条待试的残量边，每个阶段开始时复位到表头，阶段内只向后移。
-\end{itemize}
+算法跨阶段维护残量$r_e$与累计流值$F$；每阶段先以BFS计算层数$\mathrm{level}(v)$，并将各顶点的\term{当前弧}（current arc）指针$\mathrm{ptr}(u)$复位到邻接表表头，再反复调用$\operatorname{Push}(s,+\infty)$推送阻塞流（算法~\ref{alg:graph-opt-dinic}）。
 
-\paragraph{分层与阻塞流计算}
-外层循环每个阶段先做广度优先遍历求$\mathrm{level}$，$t$不可达就结束。随后反复从$s$做一次深度优先推送$\mathrm{Push}(s,+\infty)$。
-
-$\mathrm{Push}(u,f)$表示“从$u$出发、手里最多带着$f$，试着送一条路到$t$”，返回实际送达的量：$u=t$时返回$f$；否则从$\mathrm{ptr}(u)$起依次检查边$e=(u\to v)$，满足$r_e>0$与$\mathrm{level}(v)=\mathrm{level}(u)+1$时递归调用$\mathrm{Push}(v,\min\{f,r_e\})$。递归送达$d>0$时，回程中成对更新$r_e$与$r_{\bar e}$并把$d$逐层返回。$\mathrm{Push}(s,+\infty)$返回$0$时，本阶段结束。
-
-指针何时前移，决定搜索既不漏、也不重复：
-\begin{itemize}
-  \item 跳过：$r_e=0$，或$\mathrm{level}(v)\neq\mathrm{level}(u)+1$，或递归$\mathrm{Push}(v,\cdot)$返回$0$，说明本阶段从这条边已到不了$t$，令$\mathrm{ptr}(u)$前移；
-  \item 保留：递归成功时不前移，因为这条边可能还有残量，下一次推送还能用；若它这次被用尽，下次来到$u$时会因$r_e=0$而跳过。
-\end{itemize}
-指针若在每次推送时清零，失败的分支会被反复搜索；若成功后无条件前移，又会丢掉仍有残量的边。
+当前弧指针的前移规则保证了既不漏边也不重复试探：只要$r_e=0$、$\mathrm{level}(v)\neq\mathrm{level}(u)+1$或递归返回$0$，就说明本阶段经边$e$已无法到达$t$，可直接将$\mathrm{ptr}(u)$后移一位；只有递归成功送达正流量时才保留指针不动，以便该边尚有余量时供下次推送继续使用（若恰巧用尽，下次访问时会因$r_e=0$自动跳过）。递归深度不超过$n-1$，必要时可用显式栈改写。
 
 \begin{algorithm}[Dinic算法]
 \label{alg:graph-opt-dinic}
-输入：用残量边对存储的流网络，源点$s$，汇点$t$。输出：流值$F$、各原弧流量与割$(S,\bar S)$。
-\begin{enumerate}
-  \item 正向边$r_e=c_{u,v}$，反向边$r_{\bar e}=0$；$F=0$。
-  \item 从$s$只经$r_e>0$的边做广度优先遍历，求$\mathrm{level}$。若$t$不可达，令$S$为可达顶点集，原弧流量取其反向边的残量，输出并停止。
-  \item 对每个顶点$u$令$\mathrm{ptr}(u)$指向其邻接表表头。
-  \item 令$d=\mathrm{Push}(s,+\infty)$。若$d>0$，置$F\gets F+d$，重复本步；否则回到第2步。
-\end{enumerate}
-$\mathrm{Push}(u,f)$：
-\begin{enumerate}
-  \item 若$u=t$，返回$f$。
-  \item 当$\mathrm{ptr}(u)$尚未越过表尾时，取其所指的边$e$，终点为$v$：若$r_e>0$且$\mathrm{level}(v)=\mathrm{level}(u)+1$，令$d=\mathrm{Push}(v,\min\{f,r_e\})$；若$d>0$，置$r_e\gets r_e-d$、$r_{\bar e}\gets r_{\bar e}+d$，返回$d$。其余情形令$\mathrm{ptr}(u)$前移一位。
-  \item 返回$0$。
-\end{enumerate}
+\begin{algorithmic}[1]
+\Require 残量边对存储的流网络$(\mathcal G,c,s,t)$
+\Ensure 最大流值$F$、原弧流量$\bm x$与最小割$(S,\bar S)$
+\State 对每对残量边置$r_e\gets c_{u,v},\ r_{\bar e}\gets 0$;\quad $F\gets 0$
+\Loop
+  \State 仅经$r_e>0$的边从$s$作BFS求$\mathrm{level}(\cdot)$
+  \If{$\mathrm{level}(t)=+\infty$} \textbf{break} \EndIf
+  \State $\forall u\in V,\ \mathrm{ptr}(u)\gets \mathrm{begin}(\mathrm{adj}(u))$
+  \While{$(d\gets\Call{Push}{s,+\infty})>0$}
+    \State $F\gets F+d$
+  \EndWhile
+\EndLoop
+\State $S\gets\{v\in V:\mathrm{level}(v)<+\infty\}$；每条原弧流量$x_e\gets r_{\bar e}$
+\State \Return $\bigl(F,\ \bm x,\ (S,V\setminus S)\bigr)$
+\Function{Push}{$u,f$}
+  \If{$u=t$} \Return $f$ \EndIf
+  \While{$\mathrm{ptr}(u)\neq\mathrm{end}(\mathrm{adj}(u))$}
+    \State 取$\mathrm{ptr}(u)$所指残量边$e=(u\to v)$
+    \If{$r_e>0\ \text{and}\ \mathrm{level}(v)=\mathrm{level}(u)+1$}
+      \State $d\gets\Call{Push}{v,\min\{f,r_e\}}$
+      \If{$d>0$}
+        \State $r_e\gets r_e-d$;\quad $r_{\bar e}\gets r_{\bar e}+d$;\quad \Return $d$
+      \EndIf
+    \EndIf
+    \State $\mathrm{ptr}(u)\gets\mathrm{next}(\mathrm{ptr}(u))$
+  \EndWhile
+  \State \Return $0$
+\EndFunction
+\end{algorithmic}
 \end{algorithm}
 
-递归深度不超过$n-1$；必要时可用显式栈按同样规则前进与回退。
+\paragraph{执行过程}
+继续上述五弧网络，边对按同样次序登记，于是$a$的邻接表依次是$a\to s$（反向）、$a\to b$、$a\to t$，$b$的依次是$b\to s$、$b\to a$（均为反向）、$b\to t$。
 
-\paragraph{运行示例}
-继续$3,2,1,2,3$的网络，边对按同样次序登记，于是$a$的邻接表依次是$a\to s$（反向）、$a\to b$、$a\to t$，$b$的依次是$b\to s$、$b\to a$（均为反向）、$b\to t$。
-\begin{itemize}
-  \item 第$1$阶段分层：$\mathrm{level}(s,a,b,t)=(0,1,1,2)$，全部指针在表头。
-  \item 第$1$次推送：$s$试$s\to a$可用，进入$a$。$a\to s$残量为$0$，跳过；$a\to b$通向同层，跳过；$a\to t$可用，到达$t$。送$\min\{3,2\}=2$，$\mathrm{ptr}(a)$停在$a\to t$，$F=2$。
-  \item 第$2$次推送：$s\to a$仍有残量$1$，进入$a$；$a\to t$已耗尽，$\mathrm{ptr}(a)$越过表尾，返回$0$。$s$因此跳过$s\to a$，本阶段不再尝试；改试$s\to b$，$b$跳过两条反向边，经$b\to t$送$\min\{2,3\}=2$，$F=4$。
-  \item 第$3$次推送：$s\to b$已耗尽，$\mathrm{ptr}(s)$越过表尾，返回$0$，阻塞流为$4$。
-  \item 第$2$阶段分层：残量网络中$s\to a$剩$1$，$a\to b$剩$1$，$b\to t$剩$1$，层数变为$(0,1,2,3)$；指针全部复位。上一阶段放弃的$s\to a$又被尝试。
-  \item 第$1$次推送：$s\to a$，$a$跳过$a\to s$后经$a\to b$进入$b$，$b$跳过两条反向边后经$b\to t$到达$t$，送$1$，$F=5$。第$2$次推送返回$0$，阶段结束。
-  \item 第$3$次分层：$s$的出边都已耗尽，$t$不可达，停止，$S=\{s\}$，割容量$3+2=5$等于流值。
-\end{itemize}
-同一输入上，Edmonds--Karp算法要做三次成功的遍历（$s\to a\to t$、$s\to b\to t$、$s\to a\to b\to t$），Dinic算法只用两个成功的阶段；两者都另有一次失败的遍历，给出同一个最小割。
+第$1$阶段分层得$\mathrm{level}(s,a,b,t)=(0,1,1,2)$，全部指针复位到表头。第$1$次推送沿$s\to a$进入$a$，跳过残量为$0$的$a\to s$与同层边$a\to b$，经$a\to t$送出$\min\{3,2\}=2$，$\mathrm{ptr}(a)$停在$a\to t$，$F=2$。第$2$次推送仍沿$s\to a$进入$a$，发现$a\to t$已耗尽且$\mathrm{ptr}(a)$越过表尾返回$0$；$s$随即跳过$s\to a$、改试$s\to b$，经$b\to t$再送$2$，$F=4$。第$3$次推送$s\to b$也已耗尽，$\mathrm{ptr}(s)$越过表尾返回$0$，本阶段得到流值为$4$的阻塞流。
 
-\subsection{正确性与复杂度}
+第$2$阶段重新分层，残量网络中$s\to a$、$a\to b$、$b\to t$各剩$1$，层数变为$(0,1,2,3)$，指针全部复位。上一阶段放弃的$s\to a$重新可用，第$1$次推送沿$s\to a\to b\to t$送出$1$，$F=5$；第$2$次推送返回$0$，阶段结束。第$3$次分层时$s$的出边均已耗尽，$t$不可达，算法停止并输出割$(\{s\},\{a,b,t\})$，割容量$3+2=5$等于流值。同一输入上，Edmonds--Karp算法需要三次成功的遍历，而Dinic算法只用了两个成功阶段。
 
-例中第$1$阶段结束后，剩下的增广路径都含三条弧。一般地，完成一个阻塞流后，汇点在残量网络中的距离严格增加。这一结论以阶段内的推送确实构成阻塞流为前提，下面先说明这一点。
+\subsection{算法分析}
 
-每次成功的$\mathrm{Push}(s,+\infty)$沿$L_{\bm x}$中的一条$s$--$t$路径送出该路径的残量最小值（递归中逐层取$\min$），按引理~\ref{lem:graph-opt-augment}，流保持可行，流值增加送出的量。
-
-阶段内，送流使路径上可用边的残量减少，同时让反向边获得残量；但反向边从第$i+1$层指向第$i$层，不是可用边。所以阶段内可用边只会减少，不会新增。由此，从$v$一旦到不了$t$，整个阶段都到不了，被跳过的边不会重新有用。图~\ref{fig:graph-opt-dinic-phases}(b)中的绿色反向残量都是第$1$阶段产生的，按该阶段的层数全指向低一层，不会为失败的分支开出新路。
-
-当$\mathrm{Push}(s,+\infty)$返回$0$时，$s$的每条边都已被跳过，从$s$沿剩余可用边到不了$t$，即阶段开始时$L_{\bm x}$中每条$s$--$t$路径都含一条已被用尽的边，本阶段送出的总流是阻塞流。
+\paragraph{正确性}
+先说明每个阶段内推送出的总流确实是阻塞流。每次成功的$\mathrm{Push}(s,+\infty)$沿$L_{\bm x}$中的一条$s$--$t$路径推送瓶颈量，由引理~\ref{lem:graph-opt-augment}流保持可行。阶段内送流产生的新反向弧都从第$i+1$层指向第$i$层，不是可用边（图~\ref{fig:graph-opt-dinic-phases}(b)中的绿色反向弧均指向低一层），故阶段内可用边只减不增，被跳过的边不会重新有用。因此当$\mathrm{Push}(s,+\infty)$返回$0$时，$s$的每条出边都已跳过，$L_{\bm x}$中每条$s$--$t$路径都至少有一条边被用尽，本阶段总推送恰为阻塞流。
 
 \begin{lemma}[阶段距离严格增加]
 \label{lem:graph-opt-dinic-distance}
@@ -427,14 +418,15 @@ $\mathrm{Push}(u,f)$：
 \end{lemma}
 
 \begin{proof}
-记$\ell=h_{\bm x}$为阶段开始时的层数。$\mathcal G_{\bm x'}$中的残量弧$u\to v$只有两种来源：阶段开始时已在$\mathcal G_{\bm x}$中，由层数定义有$\ell(v)\leq\ell(u)+1$；或者是阶段内送流产生的反向弧，其反向是可用边，有$\ell(v)=\ell(u)-1$。总之每条残量弧$u\to v$都满足
-\[
-  \ell(v)\leq\ell(u)+1.
-\]
-于是$\mathcal G_{\bm x'}$中任一条$s$--$t$路径每走一步层数至多加一，弧数至少为$\ell(t)-\ell(s)=h_{\bm x}(t)$。
+记$\ell=h_{\bm x}$为阶段开始时的层数。$\mathcal G_{\bm x'}$中的残量弧$u\to v$只有两种来源：阶段开始时已在$\mathcal G_{\bm x}$中，由层数定义有$\ell(v)\leq\ell(u)+1$；或者是阶段内送流产生的反向弧，其反向是可用边，有$\ell(v)=\ell(u)-1$。总之每条残量弧$u\to v$都满足$\ell(v)\leq\ell(u)+1$，故$\mathcal G_{\bm x'}$中任一条$s$--$t$路径弧数至少为$\ell(t)-\ell(s)=h_{\bm x}(t)$。
 
-若恰好相等，路径上每一步都必须使层数加一，因而每条弧都是阶段开始时的可用边，并且送流后仍有残量；这条路就是$L_{\bm x}$中一条未被堵住的$s$--$t$路径，与阻塞流的定义矛盾。所以$h_{\bm x'}(t)>h_{\bm x}(t)$。
+若恰好相等，路径上每一步都必须使层数加一，因而每条弧都是阶段开始时的可用边且送流后仍有残量，这与阻塞流的定义矛盾。所以$h_{\bm x'}(t)>h_{\bm x}(t)$。
 \end{proof}
+
+汇点可达时距离位于$1$到$n-1$之间，由引理~\ref{lem:graph-opt-dinic-distance}每个阶段至少加一，故至多$n-1$个成功阶段后$t$不可达，算法停止并由定理~\ref{thm:graph-opt-augmenting-path}输出最大流与最小割；这也给出最大流最小割定理的另一种构造性证明。
+
+\paragraph{复杂度}
+下面结合当前弧指针统计单阶段与总开销。
 
 \begin{theorem}[Dinic算法的正确性与开销]
 \label{thm:graph-opt-dinic}
@@ -442,23 +434,26 @@ $\mathrm{Push}(u,f)$：
 \end{theorem}
 
 \begin{proof}
-汇点可达时距离在$1$到$n-1$之间，由引理~\ref{lem:graph-opt-dinic-distance}每个阶段至少加一，所以至多$n-1$个阶段后$t$不可达，算法停止。停止时没有增广路径，由定理~\ref{thm:graph-opt-augmenting-path}输出最大流与最小割。
+正确性与至多$n-1$个阶段的结论已由上文给出。考察单个阶段：广度优先遍历用时$O(n+a)$。每次成功推送至少用尽一条可用边，而可用边在阶段内只减不增，所以成功推送至多$2a$次。
 
-一个阶段内，广度优先遍历用时$O(n+a)$。每次成功推送至少用尽一条可用边，而可用边在阶段内只减不增，所以成功推送至多$2a$次。
-
-考察一次$\mathrm{Push}(s,+\infty)$检查的边：每条被检查的边要么使某个指针前移，要么位于本次成功送达的路径上。指针在一个阶段内总共前移至多$2a$次；成功路径至多$n-1$条弧，共至多$2a$条路径。加上每次调用的常数开销，一个阶段的用时为
+一次$\mathrm{Push}(s,+\infty)$检查的每条边，要么使某个当前弧指针前移一位，要么位于本次成功送达的路径上。全阶段中全部指针总共前移至多$2a$次；每条成功路径至多含$n-1$条弧，共至多$2a$条路径。因此一个阶段的用时为
 \[
   O\bigl(2a+2a(n-1)+n+a\bigr)=O(na).
 \]
-乘以至多$n-1$个阶段，总时间$O(n^2a)$；另计线性预处理。除残量边对外只多存$\mathrm{level}$与$\mathrm{ptr}$，存储为$O(n+a)$。
+乘以至多$n-1$个阶段，总时间为$O(n^2a)$（另计线性预处理）。除残量边对外只多存$\mathrm{level}$与$\mathrm{ptr}$，存储为$O(n+a)$。
 \end{proof}
 
-这也给出最大流最小割定理的另一种构造性证明。在单位容量的二部网络上，阶段数还能进一步压低，第~\ref{sec:graph-opt-hopcroft-karp}小节说明这一更强的界。
+在单位容量的二部网络上，阶段数还能进一步压低至$O(\sqrt n)$，第~\ref{sec:graph-opt-hopcroft-karp}节说明这一更强的界。
+
+\paragraph{适用范围}
+Dinic算法同样适用于任意有限非负实容量的流网络。与Edmonds--Karp算法相比，它在稠密网络与单位容量网络上具有更优的渐近时间上界，但这一上界严格依赖当前弧指针避免重搜失败分支；若在每次推送前重置指针，单阶段可能反复试探死胡同而失去$O(na)$保证。
 
 \section{割与不相交路径的对偶}
 \label{sec:flow-menger-duality}
 
-第~\ref{chap:graph-objects}章定义了路径与分隔集。现在考察从$s$到$t$最多有多少条边不相交或内部顶点不相交的路径。任一$s$--$t$分隔集都必须与每条这样的路径相交，因此分隔集的大小给出了路径条数的上界。\term{Menger定理}（Menger's theorem）说明，边不相交情形中的最小边分隔集大小恰等于最大路径条数；点不相交情形在不存在直达$s\to t$边时也有相应结论。下面利用最大流最小割定理和整数最大流性质，分别在单位容量网络与拆点网络上证明这两个结论。
+第~\ref{chap:graph-objects}章定义了路径与分隔集。现在考察从$s$到$t$最多有多少条边不相交或内部顶点不相交的路径。任一$s$--$t$分隔集都必须与每条这样的路径相交，因此分隔集的大小给出了路径条数的上界。
+
+\term{Menger定理}（Menger's theorem）说明，边不相交情形中的最小边分隔集大小恰等于最大路径条数；点不相交情形在不存在直达$s\to t$边时也有相应结论。下面利用最大流最小割定理和整数最大流性质，分别在单位容量网络与拆点网络上证明这两个结论。
 
 \paragraph{边不相交路径与最小边割}
 先考察边不相交的情形。设$\mathcal G=(V,E)$为有向图，$s,t\in V$为两个不同顶点。若一组从$s$到$t$的有向路径$P_1,\ldots,P_k$两两不包含任何公共有向弧，则称它们是\emph{弧不相交}（或\emph{边不相交}，edge-disjoint）的；若弧子集$F\subseteq E$从图中移除后不存在任何从$s$到$t$的有向路径，则称$F$为一个$s$--$t$\emph{边分隔集}（或$s$--$t$割集）。
@@ -481,21 +476,27 @@ $\mathrm{Push}(u,f)$：
 \[
   \operatorname{val}(\bm x^\star) = c(S,\bar S).
 \]
-记$k^\star=\operatorname{val}(\bm x^\star)$。由上一段的整数流路径分解，从$\bm x^\star$中可分解出$k^\star$条边不相交的$s$--$t$简单路径，故$\lambda_E(s,t)\geq k^\star$。同时，考察从$S$跨向$\bar S$的弧集$F^\star=\{(u,v)\in E:u\in S,v\in\bar S\}$。由于每条弧容量均为$1$，$F^\star$所含的弧数$|F^\star|$恰好等于割容量$c(S,\bar S)=k^\star$；从原图中删去$F^\star$后，$S$再无任何出弧通往$\bar S$，故$F^\star$是一个合法的$s$--$t$边分隔集，从而$\kappa_E(s,t)\leq |F^\star|=k^\star$。综合起来有
+记$k^\star=\operatorname{val}(\bm x^\star)$。由上一段的整数流路径分解，从$\bm x^\star$中可分解出$k^\star$条边不相交的$s$--$t$简单路径，故$\lambda_E(s,t)\geq k^\star$。
+
+同时，考察从$S$跨向$\bar S$的弧集$F^\star=\{(u,v)\in E:u\in S,v\in\bar S\}$。由于每条弧容量均为$1$，$|F^\star|=c(S,\bar S)=k^\star$；从原图中删去$F^\star$后，$S$再无任何出弧通往$\bar S$，故$F^\star$是合法的$s$--$t$边分隔集，从而$\kappa_E(s,t)\leq |F^\star|=k^\star$。综合起来有
 \[
   \kappa_E(s,t) \leq k^\star \leq \lambda_E(s,t) \leq \kappa_E(s,t),
 \]
-故$\lambda_E(s,t)=\kappa_E(s,t)=k^\star$。对于无向图，只需将每条无向边$\{u,v\}$替换为一对反向单位容量有向弧$u\to v$与$v\to u$：若分解前整数流在这对反向弧上同时取$x_{u,v}=x_{v,u}=1$，两者相互抵消，可同时清零而不改变任何顶点的净流出与总流值，因此同样能得到不共用无向边的$s$--$t$路径与等规模的无向边割。
+故$\lambda_E(s,t)=\kappa_E(s,t)=k^\star$。
+
+对于无向图，只需将每条无向边$\{u,v\}$替换为一对反向单位容量有向弧$u\to v$与$v\to u$：若整数流在这对反向弧上同时取$x_{u,v}=x_{v,u}=1$，两者相互抵消，可同时清零而不改变净流出与总流值，因此同样能得到不共用无向边的$s$--$t$路径与等规模的无向边割。
 \end{proof}
 
 \paragraph{点不相交路径、拆点网络与最小点分隔集}
 在实际网络可靠性分析中，除了线路（边）可能中断，中转站点（顶点）本身也可能发生故障。如果两条$s$--$t$路径除共同的起点$s$和终点$t$外没有任何公共内部顶点，就称它们是\emph{内部顶点不相交}（internally vertex-disjoint，简称点不相交）的。当$s$与$t$之间没有直达边时，若删去顶点子集$U\subseteq V\setminus\{s,t\}$后不再存在从$s$到$t$的路径，则称$U$为一个$s$--$t$\emph{点分隔集}（vertex separator）。
 
-怎样用只限制“弧容量”的流网络，去限制“每个内部顶点至多被一条路径经过”？核心技巧是\emph{拆点构造}（vertex splitting，见图~\ref{fig:menger-vertex-splitting}）：把原图中每一个内部顶点$v\in V\setminus\{s,t\}$拆成“入点”$v_{\mathrm{in}}$和“出点”$v_{\mathrm{out}}$两个节点，并在它们之间连一条容量为$1$的内部限流弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$；原图中所有进入$v$的弧$u\to v$都改接到入点$v_{\mathrm{in}}$，所有从$v$出发的弧$v\to w$都改从出点$v_{\mathrm{out}}$引出，并且将这些对应原图边的外部弧容量设为整数$n$，以迫使最小割只能切在容量为$1$的内部顶点弧上。
+怎样用只限制“弧容量”的流网络，去限制“每个内部顶点至多被一条路径经过”？核心技巧是\emph{拆点构造}（vertex splitting，见图~\ref{fig:menger-vertex-splitting}）：把原图中每个内部顶点$v\in V\setminus\{s,t\}$拆成“入点”$v_{\mathrm{in}}$和“出点”$v_{\mathrm{out}}$，并在两者之间连一条容量为$1$的内部限流弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$。
+
+原图中所有进入$v$的弧$u\to v$都改接到入点$v_{\mathrm{in}}$，所有从$v$出发的弧$v\to w$都改从出点$v_{\mathrm{out}}$引出，并将这些外部弧的容量设为整数$n$，从而迫使最小割只能切在容量为$1$的内部顶点弧上。
 
 \begin{BookInlineFigure}
   \centering
-  \includegraphics[width=122.340mm]{figures/03-graphs/02-combinatorial-optimization/tikz/menger-vertex-splitting/figure.pdf}
+  \includegraphics[width=\linewidth]{figures/03-graphs/02-combinatorial-optimization/tikz/menger-vertex-splitting/figure.pdf}
   \caption{Menger定理点不相交形式中的拆点网络构造。(a) 在原图中，尽管$s$有两条出边、$t$有两条入边，但所有路径都必须经过咽喉顶点$v$（红色），点不相交路径至多$1$条。(b) 将每个内部顶点$v$拆分为入点$v_{\mathrm{in}}$与出点$v_{\mathrm{out}}$（黄色），中间连容量$c=1$的红色限流弧，原图关联弧改为容量$n$的蓝色弧；最小割（红色虚线）只能切开容量为$1$的内部弧，从而得到等大小的最小点分隔集。}
   \label{fig:menger-vertex-splitting}
 \end{BookInlineFigure}
@@ -508,47 +509,40 @@ $\mathrm{Push}(u,f)$：
 \begin{proof}
 记$\lambda_V(s,t)$为内部顶点不相交$s$--$t$路径的最大条数，$\kappa_V(s,t)$为最小$s$--$t$点分隔集的顶点数。由于每条$s$--$t$路径至少经过任一$s$--$t$点分隔集中的一个顶点，且内部顶点不相交的路径不会共用该顶点，显然有$\lambda_V(s,t)\leq\kappa_V(s,t)$。
 
-为证反向不等式$\kappa_V(s,t)\leq\lambda_V(s,t)$，先删去所有进入$s$或离开$t$的弧；简单$s$--$t$路径不使用这些弧，因此路径族与点分隔问题均不变。再按如下规则构造拆点流网络$\mathcal N=(V',E',c,s_{\mathrm{out}},t_{\mathrm{in}})$：
-\begin{enumerate}
-  \item 顶点集$V'$：对原图每个内部顶点$v\in V\setminus\{s,t\}$，引入两个顶点$v_{\mathrm{in}},v_{\mathrm{out}}$；源点保留为$s_{\mathrm{out}}$，汇点保留为$t_{\mathrm{in}}$。
-  \item 内部顶点弧：对每个$v\in V\setminus\{s,t\}$，添加有向弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$，赋予单位容量$c(v_{\mathrm{in}},v_{\mathrm{out}})=1$。
-  \item 外部连接弧：对删弧后保留的每条有向弧$(u,w)$（注意$(s,t)\notin E$），在$\mathcal N$中添加有向弧$u_{\mathrm{out}}\to w_{\mathrm{in}}$，并赋予有限整数容量$c(u_{\mathrm{out}},w_{\mathrm{in}})=n$。
-\end{enumerate}
+为证反向不等式$\kappa_V(s,t)\leq\lambda_V(s,t)$，先删去所有进入$s$或离开$t$的弧；简单$s$--$t$路径不使用这些弧，因此路径族与点分隔问题均不变。再构造拆点流网络$\mathcal N=(V',E',c,s_{\mathrm{out}},t_{\mathrm{in}})$：将源点与汇点分别记为$s_{\mathrm{out}}$与$t_{\mathrm{in}}$，把原图每个内部顶点$v\in V\setminus\{s,t\}$拆为入点$v_{\mathrm{in}}$与出点$v_{\mathrm{out}}$并连一条容量为$c(v_{\mathrm{in}},v_{\mathrm{out}})=1$的内部限流弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$；对删弧后保留的每条原弧$(u,w)$（因$(s,t)\notin E$，不会直接连接源汇），在$\mathcal N$中添加容量为$c(u_{\mathrm{out}},w_{\mathrm{in}})=n$的外部连接弧$u_{\mathrm{out}}\to w_{\mathrm{in}}$。
 
 在网络$\mathcal N$中，任意一个流值为$k$的整数可行流$\bm x$可按前文的消环剥离法，每次沿正流量路径减去一单位，提取$k$条单位$s_{\mathrm{out}}$--$t_{\mathrm{in}}$路径；提取总量不超过各弧的原流量。
 
 由于每个内部顶点$v\in V\setminus\{s,t\}$的所有入弧都汇入$v_{\mathrm{in}}$、所有出弧都发自$v_{\mathrm{out}}$，任何经过$v_{\mathrm{in}}$或$v_{\mathrm{out}}$的$s_{\mathrm{out}}$--$t_{\mathrm{in}}$路径都必须穿过唯一一条容量为$1$的内部弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$。单位内部弧至多支撑其中一条路径，故这些路径不会共用内部顶点。把每对$(v_{\mathrm{in}},v_{\mathrm{out}})$收缩回$v$后，便得到原图$\mathcal G$中$k$条内部顶点不相交的$s$--$t$路径。设$\mathcal N$的最大流值为$k^\star$，由整数最大流定理知$k^\star\leq\lambda_V(s,t)$。
 
-另一方面，由最大流最小割定理，$\mathcal N$中存在容量为$k^\star$的最小$s_{\mathrm{out}}$--$t_{\mathrm{in}}$割$(S',\bar S')$。删除全部内部顶点弧后源汇不再连通；取删弧后源点可达集，其跨出弧只可能是被删除的内部弧，容量至多$n-2$。因此最小割容量$k^\star\leq n-2<n$，所以跨越割$(S',\bar S')$（即起点在$S'$、终点在$\bar S'$）的弧绝不可能包含任何容量为$n$的外部弧$u_{\mathrm{out}}\to w_{\mathrm{in}}$，而只能全部由容量为$1$的内部顶点弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$组成。令
+另一方面，由最大流最小割定理，$\mathcal N$中存在容量为$k^\star$的最小$s_{\mathrm{out}}$--$t_{\mathrm{in}}$割$(S',\bar S')$。删除全部内部顶点弧后源汇不再连通，故最小割容量满足$k^\star\leq n-2<n$。因此跨越割$(S',\bar S')$的弧不包含容量为$n$的外部弧，而只能全部由容量为$1$的内部顶点弧$v_{\mathrm{in}}\to v_{\mathrm{out}}$组成。令
 \[
   U^\star = \bigl\{v\in V\setminus\{s,t\} : v_{\mathrm{in}}\in S'\text{ 且 }v_{\mathrm{out}}\in\bar S'\bigr\},
 \]
-则$|U^\star|=c(S',\bar S')=k^\star$。我们断言$U^\star$是原图$\mathcal G$的一个$s$--$t$点分隔集：假如原图中存在一条不经过$U^\star$中任何顶点的$s$--$t$路径$P=(s=v_0,v_1,\ldots,v_r=t)$，由于$v_i\notin U^\star$（$1\leq i\leq r-1$），每个内部顶点只要$v_{i,\mathrm{in}}\in S'$就必有$v_{i,\mathrm{out}}\in S'$；又因外部弧$v_{i,\mathrm{out}}\to v_{i+1,\mathrm{in}}$容量为$n$不能跨越这个容量至多$n-2$的割，只要$v_{i,\mathrm{out}}\in S'$就必有$v_{i+1,\mathrm{in}}\in S'$。从$s_{\mathrm{out}}\in S'$出发沿$P$归纳即得$t_{\mathrm{in}}\in S'$，与$t_{\mathrm{in}}\in\bar S'$矛盾。故$U^\star$确实将$s$与$t$完全分隔，从而$\kappa_V(s,t)\leq |U^\star|=k^\star\leq\lambda_V(s,t)$。于是$\lambda_V(s,t)=\kappa_V(s,t)$。无向图先将每条边替换为一对反向弧，再作上述构造；有向路径与原图路径对应，内部顶点不相交性保持不变。
+则$|U^\star|=c(S',\bar S')=k^\star$。
+
+我们断言$U^\star$是原图$\mathcal G$的一个$s$--$t$点分隔集。假如原图中存在不经过$U^\star$的$s$--$t$路径$P=(s=v_0,v_1,\ldots,v_r=t)$，因$v_i\notin U^\star$（$1\leq i\leq r-1$），只要$v_{i,\mathrm{in}}\in S'$就必有$v_{i,\mathrm{out}}\in S'$；又因外部弧$v_{i,\mathrm{out}}\to v_{i+1,\mathrm{in}}$容量为$n$不能跨割，只要$v_{i,\mathrm{out}}\in S'$就必有$v_{i+1,\mathrm{in}}\in S'$。从$s_{\mathrm{out}}\in S'$出发沿$P$归纳即得$t_{\mathrm{in}}\in S'$，与$t_{\mathrm{in}}\in\bar S'$矛盾。
+
+故$U^\star$将$s$与$t$完全分隔，从而$\kappa_V(s,t)\leq |U^\star|=k^\star\leq\lambda_V(s,t)$，即$\lambda_V(s,t)=\kappa_V(s,t)$。无向图先将每条边替换为一对反向弧再作上述构造，内部顶点不相交性保持不变。
 \end{proof}
 
-Menger定理给出了路径条数与分隔集大小之间的极小极大等式：最多能选出的不相交路径条数，等于阻断全部路径所需的最少边数或内部顶点数。下一章的二部图匹配与最小顶点覆盖之间也有相应的等式，可以继续利用网络流证明。
+Menger定理给出了路径条数与分隔集大小之间的极小极大等式：最多能选出的不相交路径条数，等于阻断全部路径所需的最少边数或内部顶点数。第~\ref{chap:bipartite-matching}章的二部图匹配与最小顶点覆盖之间也有相应的等式，可以继续利用网络流证明。
 
-\section{方法比较与结果检验}
+\section{方法比较}
 \label{sec:graph-opt-max-flow-analysis}
 
-两种算法共用残量边对与增广更新，差别在于一次遍历之后做多少工作：Edmonds--Karp算法只确定一条最短路，状态只需前驱边；Dinic算法建立整个分层网络，用当前弧指针连续推送到所有最短路被堵住，多存层数与指针。理论界分别为$O(na^2)$与$O(n^2a)$，弧多于顶点时后者较小；但这是最坏情形的上界，不能直接当成实测排名。
+Edmonds--Karp算法与Dinic算法共用残量边对与增广更新，差别在于一次广度优先遍历之后做多少工作。Edmonds--Karp算法每轮只确定一条弧数最少的增广路径，附加状态只需前驱边，最坏时间为$O(na^2)$；Dinic算法建立整张分层网络，用当前弧指针连续推送直至求得阻塞流，多维护层数与当前弧指针，最坏时间为$O(n^2a)$。在弧数较多的图上$O(n^2a)$优于$O(na^2)$，但在具体实例上的运行时间仍受网络结构与实现影响。
 
-算法应输出流$\bm x$、残量可达集确定的割$(S,\bar S)$及共同的数值。检验时逐项核对：每条弧满足$0\leq x_{u,v}\leq c_{u,v}$；每个中间顶点流入等于流出；源点净流出与汇点净流入相等；割容量按跨出弧重新求和，并与流值比较。两者相等时，由引理~\ref{lem:graph-opt-weak-duality}，流与割同时最优，检验不依赖算法过程。
-
-最小割不一定唯一：在$3,2,1,2,3$的网络中，$S=\{s\}$、$\{s,a\}$、$\{s,a,b\}$的割容量都是$5$，只有$S=\{s,b\}$为$6$；残量可达集给出的是按包含关系最小的源侧。因为对任一最小割，流割等值迫使跨出弧满流、跨入弧零流，残量网络没有从该割源侧跨出的弧，所以从$s$残量可达的顶点都必须留在该源侧内。
-
-采用浮点数时，应分别报告守恒误差、容量违反量以及流值与割容量之差，不能把近似满足称为精确证书。
-
-后面的问题都要先转成某种网络再使用这里的结论。第~\ref{sec:graph-matching}节的二部图匹配对应单位容量网络，可直接维护匹配；第~\ref{sec:graph-min-cost-flow}章再把各点的供需与每条弧的费用纳入一般模型。这些转换关系必须逐一建立，不能因都画在图上就共享最优性结论。
+需要留意的是，最小割并不一定唯一。在图~\ref{fig:graph-opt-flow-network-cut}的五弧网络中，$S=\{s\}$、$\{s,a\}$、$\{s,a,b\}$的割容量都是$5$，而算法停止时由残量可达集读出的是按包含关系最小的源侧$S$：对任一最小割，流割等值迫使跨出弧满流、跨入弧零流，残量网络没有离开该源侧的弧，因而从$s$残量可达的顶点必定全部留在该源侧内。
 
 \FloatBarrier
 \section{本章小结}
 \label{sec:max-flow-summary}
 
-章首提出两个问题：怎样逐步改进一个输送方案，怎样确认它已不能再改进。第二个问题由割回答。流值等于跨过任意$s$--$t$割的净流量，所以不超过割容量；一个流与一个割数值相等时，两者同时最优，检查者只需逐弧核对容量、守恒与割容量。
+章首提出两个问题：怎样逐步改进一个输送方案，怎样确认它已不能再改进。第二个问题由割回答：流值等于跨过任意$s$--$t$割的净流量，因而总不超过割容量；一个流与一个割数值相等时，两者同时最优。
 
-第一个问题由残量网络回答。每条原弧对应一条可追加的正向残量弧和一条可撤回的反向残量弧，改进统一为沿增广路径推送瓶颈容量。没有增广路径时，残量网络中从$s$可达的顶点集给出一个与流值相等的割，这就是增广路径判据。由此得到最大流最小割定理：在有限非负实容量的网络中，最大流存在，最大流值等于最小割容量。
+第一个问题由残量网络回答。每条原弧对应一条可追加的正向残量弧和一条可撤回的反向残量弧，改进统一为沿增广路径推送瓶颈容量。没有增广路径时，残量网络中从$s$可达的顶点集给出一个与流值相等的割，这就是增广路径判据；由此得到最大流最小割定理：在有限非负实容量的网络中，最大流存在且最大流值等于最小割容量。
 
-能否有限步停下来，取决于选路规则。整数容量下任意选路都会停止，并给出整数最大流；一般实容量下任意选路可能永不停止。Edmonds--Karp算法每次选弧数最少的增广路径，残量层数不减，于是同一条弧不能频繁成为瓶颈，增广至多$na$次，总时间$O(na^2)$。Dinic算法在分层网络中求阻塞流，每个阶段使汇点距离严格增加，配合当前弧指针得到$O(n^2a)$。这些都是最坏情形的上界，不能直接当成实测排名。
+能否在有限步内终止取决于选路规则。整数容量下任意选路都会终止并给出整数最大流；一般实容量下任意选路可能永不停止。Edmonds--Karp算法每次选弧数最少的增广路径，残量层数单调不减，增广至多$na$次，总时间$O(na^2)$；Dinic算法在分层网络中求阻塞流，每个阶段使汇点距离严格增加，配合当前弧指针得到$O(n^2a)$。在单位容量网络与拆点网络上，最大流最小割定理与整数流性质直接导出Menger定理。
 
-本章的网络与证书在本部分后两章中继续使用。在单位容量网络与拆点网络上，最大流最小割定理与整数流性质直接导出刻画边连通与点连通的Menger定理；下一章的二部图匹配同样是单位容量的最大流，由此可导出König定理与Hall婚姻定理，而Hopcroft--Karp算法则把Dinic算法的分层思想用到配对上；第~\ref{chap:min-cost-flow}章再给残量弧配上费用。
+本章建立的流割对偶贯穿后续各章：下一章（第~\ref{chap:bipartite-matching}章）紧接把二部图匹配化为单位容量最大流以导出König定理与Hall婚姻定理，并将Dinic的分层思想用于配对；第~\ref{chap:min-cost-flow}章进一步给残量弧配上费用；第~\ref{chap:pairwise-binary-minimization}章还将利用最小$s$--$t$割精确求解图上的次模成对二值配置优化问题。

@@ -1,0 +1,344 @@
+\section{连通结构的计算}
+\label{sec:graph-connectivity-computation}
+
+第~\ref{sec:graph-connectivity-separation}节按相互可达把顶点划分为连通分量或强连通分量，但这些定义只说明了分量是什么，没有给出求法。本节说明怎样计算它们，依次处理三个相关的问题：无向图的连通分量，边不断加入时无向图的连通分量，以及有向图的强连通分量。三个问题的任务相同，都是为每个顶点$v$赋予分量标签$\operatorname{comp}(v)$，使两个顶点标签相同当且仅当它们属于同一个分量。有了标签，“$u$与$v$是否连通”就变成比较两个数是否相等，不必再去找路径。
+
+三种做法都从遍历出发，差别来自图的形态。无向图上可达关系是对称的，一次遍历恰好找出一个分量，只需在外面套一层扫描；边逐条加入时，分量只会合并，需要一种能快速合并标签的数据结构；有向图上从一个顶点能到达的范围往往大于与它相互可达的范围，一次遍历不再恰好停在分量边界上，需要借助深度优先遍历的完成次序。
+
+\subsection{无向图的连通分量}
+\label{sec:graph-trav-components-forest}
+
+在静态无向图上，可以通过外层扫描配合广度优先或深度优先遍历，在线性时间内一次性标出全部连通分量并导出生成森林。
+
+\subsubsection{问题与思路}
+
+输入是无向图$\mathcal G=(V,E)$的邻接表。要输出每个顶点的分量标签$\operatorname{comp}(v)\in\{1,\ldots,c\}$和分量个数$c$，使得$\operatorname{comp}(u)=\operatorname{comp}(v)$当且仅当$u$与$v$之间有路径。
+
+从顶点$r$出发做一次广度或深度优先遍历，找到的是从$r$可达的全部顶点。无向图中可达关系是对称的，所以这些顶点恰好就是与$r$在同一分量的顶点，不多也不少。为它们赋予同一个新标签，一个分量就处理完了。剩下的顶点里若还有未标记的，它一定属于另一个分量，再从它出发遍历一次。于是在外面套一层扫描，依次从尚未标记的顶点启动遍历，每启动一次就得到一个分量。
+
+\subsubsection{算法实现}
+
+实现在遍历状态之外仅增加标签数组$\operatorname{comp}(\cdot)$与分量计数器$c$：以$\operatorname{comp}(v)=0$同时充当未发现标记，外层扫描遇到未标记顶点时递增$c$并启动一次BFS或DFS标出整个分量（算法~\ref{alg:graph-trav-components}）。
+
+\begin{algorithm}[无向连通分量编号]
+\label{alg:graph-trav-components}
+\begin{algorithmic}[1]
+\Require 无向图$\mathcal G=(V,E)$的邻接表
+\Ensure 分量编号$\operatorname{comp}(\cdot)$与分量个数$c$
+\State $\forall v\in V,\ \operatorname{comp}(v)\gets 0$;\quad $c\gets 0$
+\ForAll{$r\in V$}
+  \If{$\operatorname{comp}(r)\neq 0$} \textbf{continue} \EndIf
+  \State $c\gets c+1$;\quad $\operatorname{comp}(r)\gets c$;\quad $Q\gets [r]$
+  \While{$Q\neq\varnothing$} \Comment{可换用显式栈作DFS}
+    \State $u\gets\operatorname{Dequeue}(Q)$
+    \ForAll{$v\in N(u)$}
+      \If{$\operatorname{comp}(v)=0$}
+        \State $\operatorname{comp}(v)\gets c$;\quad $\operatorname{Enqueue}(Q,v)$
+      \EndIf
+    \EndFor
+  \EndWhile
+\EndFor
+\State \Return $(\operatorname{comp},\ c)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+图~\ref{fig:graph-trav-components-forest}中的图由贯穿四点图、一条边$\{5,6\}$和孤立点$7$组成。按编号扫描、每次启动广度优先遍历，标签数组的变化如表~\ref{tab:graph-trav-components-trace}所示。外层扫描依次经过：
+\begin{itemize}
+  \item 扫描到$1$：它尚未标记，令$c=1$，从$1$出发的遍历标出$\{1,2,3,4\}$。
+  \item 扫描到$2,3,4$：它们已有标签，跳过。
+  \item 扫描到$5$：令$c=2$，遍历标出$\{5,6\}$。
+  \item 扫描到$6$：已有标签，跳过。
+  \item 扫描到$7$：它没有任何邻居，但外层扫描仍会遇到它，令$c=3$，它自成一个分量。
+\end{itemize}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    扫描到的起点 & $c$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ \\
+    \midrule
+    初始 & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+    $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $0$ & $0$ & $0$ \\
+    $5$ & $2$ & $1$ & $1$ & $1$ & $1$ & $2$ & $2$ & $0$ \\
+    $7$ & $3$ & $1$ & $1$ & $1$ & $1$ & $2$ & $2$ & $3$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{按编号扫描时标签数组$\operatorname{comp}$的变化。只列出启动遍历的三次扫描，其余扫描遇到已标记的顶点而跳过；“$0$”表示尚未标记。}
+  \label{tab:graph-trav-components-trace}
+\end{table}
+
+\subsubsection{算法分析}
+
+下面依次检验算法~\ref{alg:graph-trav-components}的分量编号正确性与时间空间复杂度。
+
+\paragraph{正确性}
+每次启动的遍历恰好标出一个完整的分量。由第~\ref{sec:graph-bfs}节的分析，从$r$出发的遍历找到从$r$可达的全部顶点；无向图中可达就是同在一个分量，所以这次遍历标出的恰是$r$所在的分量。它不会碰到先前已标记的顶点，因为那些顶点属于别的分量，与$r$之间没有路径。
+
+外层扫描必须覆盖全部顶点，否则没有边的孤立点不会被任何遍历发现，也就得不到标签。改变扫描次序，例如先扫描$7$，标签的数值会变，哪些顶点被分到一起却不会变，因为分量本身由图决定。
+
+\paragraph{复杂度}
+各次遍历访问的顶点互不重叠，合起来每个顶点被发现一次，每条邻接记录被读常数次；外层扫描本身读$n$个标签。总时间为$O(n+m)$，标签数组和遍历所需的队列或栈占$O(n)$额外空间。为全图所有顶点写入分量标签，与从一个起点做一次遍历同阶。
+
+\subsubsection{生成森林}
+\label{sec:graph-trav-spanning-forest}
+
+标签只说明哪些顶点连在一起，遍历过程还同时给出了它们连在一起的证据。每个新顶点都是经某条边第一次被发现的；把这些父边$\{p(v),v\}$全部保留，遇到已发现顶点的边一律不加，就得到原图的一个生成森林，不需要额外计算。
+
+\begin{theorem}[发现父边构成生成森林]
+\label{thm:graph-trav-parent-forest}
+设对无向图$\mathcal G$执行算法~\ref{alg:graph-trav-components}，并保留所有父边。则这些父边与全部顶点组成$\mathcal G$的一个生成森林，它在每个分量上是一棵生成树，边数为$n-c$。
+\end{theorem}
+
+\begin{proof}
+每个非起点顶点恰有一条父边，父边的另一端是更早发现的顶点；起点没有父边。于是父边共$n-c$条。
+
+再说明父边不成环。假设某些父边构成一个环，取环上最晚发现的顶点$v$。$v$在环上有两条边，另两端都比$v$早发现。但与$v$相连的父边中，只有$v$自己的父边通向更早发现的顶点，其余父边都是$v$的子节点的父边，另一端比$v$晚发现。矛盾。
+
+最后，每次遍历从起点出发，沿父指针可以从任何新发现的顶点回到起点，所以每个分量内的父边是连通的。连通、无环、覆盖分量的全部顶点，就是该分量的生成树。
+\end{proof}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=72.592mm]{figures/01-basic-mathematics/04-graphs/tikz/c2-components-spanning-forest/figure.pdf}
+  \caption{外层扫描与生成森林。图由贯穿四点图、边$\{5,6\}$和孤立点$7$组成，按编号扫描、每次启动广度优先遍历。三个分量分别获得编号$1,2,3$；双圈是每次遍历的起点，蓝色粗线是保留的父边，共$4=7-3$条，虚线边被检查过但未选入森林。}
+  \label{fig:graph-trav-components-forest}
+\end{figure}
+
+生成森林可以用来检验输出：它应有$n-c$条边、不含环，并且同一棵树上的顶点标签相同。它只保留了谁和谁连通，不保留其他结构。
+
+图~\ref{fig:graph-trav-components-forest}中第一个分量保留了$\{1,2\}$、$\{1,3\}$、$\{2,4\}$，舍弃了$\{2,3\}$和$\{3,4\}$。原图中$3$与$4$直接相邻，在森林中却要走$3\to1\to2\to4$三步；原图没有割点，而在森林中删去$1$或$2$都会把树断开。
+
+边上若有权重，算法选出的边也没有任何总权最小的保证；在所有生成树中选总权最小的一棵，是第~\ref{sec:graph-minimum-spanning-tree}章的问题。
+
+\subsection{增量无向图的连通分量}
+\label{sec:graph-trav-union-find}
+
+当边随时间动态加入且需要随时查询两点是否连通时，反复整图遍历代价过高；下面引入并查集数据结构以近常数均摊时间维护连通分量。
+
+\subsubsection{问题与思路}
+
+现在顶点集固定，边一条一条地加入，每加入一条边之后都可能被问到“两个给定顶点现在是否连通”。用上一小节的方法，每次加边后重新为全图写入标签需要$O(n+m)$时间，累计加入$m$条边共需$O(m(n+m))$时间，存在大量重复遍历。我们希望每次加边和每次查询都只花很少的时间。
+
+加入边$\{u,v\}$对分量的影响很简单：若$u,v$原来已在同一分量，分量不变；否则把两个分量合并成一个。分量构成顶点集的一个划分，加边只会合并其中的两块，不会拆分。因此只需维护若干互不相交的顶点集合，并支持两项基本操作：查询操作$\operatorname{find}(v)$返回$v$所在集合的代表元以充当分量标签，使两顶点连通当且仅当代表元相同；合并操作$\operatorname{union}(u,v)$将$u$和$v$所在的两个集合合为一处。支持这两项操作的数据结构称为\term{并查集}（union-find），也称不相交集合结构。
+
+最直接的实现是让每个顶点直接存自己的标签。查询只需$O(1)$，但合并两个分量时，要把其中一个分量的所有顶点逐个改写标签，一次合并可能改写$O(n)$个顶点。改进的办法是不立即改写，而把每个集合组织成一棵有根树：合并时只改一个指针，查询时再顺着指针找到代表元。
+
+\subsubsection{算法实现}
+
+下面先给出并查集的数组表示与核心操作，再说明如何用它维护增量无向图的连通分量。
+
+\paragraph{并查集的数据结构}
+并查集用两个长度为$n$的数组维护各集合的父指针树：$\operatorname{parent}(v)$记录元素$v$的父元素（根指向自身，充当代表元），$\operatorname{size}(r)$仅对根$r$记录所在集合的元素个数，初始时每个元素自成一个单点集合。
+
+图~\ref{fig:graph-trav-union-find-structure}画出了某一时刻的状态：两棵树对应两个集合，实际存储的只是右边两个数组。$\operatorname{find}(4)$读$\operatorname{parent}(4)=3$、$\operatorname{parent}(3)=1$，到达指向自己的$1$即返回根$1$；合并两个集合只需把一个根的父指针改为另一个根并更新新根大小。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=82.952mm]{figures/01-basic-mathematics/04-graphs/tikz/c2-union-find-structure/figure.pdf}
+  \caption{并查集的数据结构。元素$1,\ldots,6$分为集合$\{1,2,3,4\}$与$\{5,6\}$。(a)每个集合是一棵父指针树，箭头由元素指向父指针，根（蓝色）指向自己；$\operatorname{find}(4)$沿黄色路径$4\to3\to1$找到根。(b)计算机中实际存储的是$\operatorname{parent}$与$\operatorname{size}$两个数组，$\operatorname{size}$只在根上使用。}
+  \label{fig:graph-trav-union-find-structure}
+\end{figure}
+
+合并时若随意挂接，树可能退化为长链。算法~\ref{alg:graph-trav-union-find}结合“按大小合并”（小树挂到大树下）与“路径压缩”（查询时把路径上的元素直接挂到根下）控制树高。
+
+\begin{algorithm}[并查集的两种操作]
+\label{alg:graph-trav-union-find}
+\begin{algorithmic}[1]
+\Require 有限元素集$V$；初始$\forall v\in V,\ \operatorname{parent}(v)\gets v,\ \operatorname{size}(v)\gets 1$
+\Ensure 支持动态合并与代表元查询的$\operatorname{Find}$与$\operatorname{Union}$操作
+\Function{Find}{$v$}
+  \State $r\gets v$
+  \While{$\operatorname{parent}(r)\neq r$} $r\gets\operatorname{parent}(r)$ \EndWhile
+  \While{$v\neq r$} \Comment{路径压缩}
+    \State $w\gets\operatorname{parent}(v)$;\quad $\operatorname{parent}(v)\gets r$;\quad $v\gets w$
+  \EndWhile
+  \State \Return $r$
+\EndFunction
+\Procedure{Union}{$u,v$}
+  \State $r_u\gets\Call{Find}{u}$;\quad $r_v\gets\Call{Find}{v}$
+  \If{$r_u=r_v$} \Return \EndIf
+  \If{$\operatorname{size}(r_u)<\operatorname{size}(r_v)$} $\operatorname{swap}(r_u,r_v)$ \Comment{按大小合并} \EndIf
+  \State $\operatorname{parent}(r_v)\gets r_u$;\quad $\operatorname{size}(r_u)\gets\operatorname{size}(r_u)+\operatorname{size}(r_v)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{增量连通分量的实现}
+有了并查集，增量连通分量的维护就很直接。开始时顶点集上还没有边，为$V$中每个顶点建立一个单点集合，此时每个顶点自成一个分量。之后按到达次序处理两类请求：加入一条边$\{u,v\}$时调用一次$\operatorname{union}(u,v)$；询问$u,v$是否连通时，比较$\operatorname{find}(u)$与$\operatorname{find}(v)$是否相等。需要给每个顶点输出分量标签时，取$\operatorname{comp}(v)=\operatorname{find}(v)$即可。
+
+这里的父指针只表示“属于同一集合”，与原图的边没有关系：合并$\{1,3\}$时，可能是$3$的根被接到$1$的根下，而原图中这两个根之间未必有边。需要输出原图中的连接时，应另外保存实际加入的边。
+
+\paragraph{执行过程}
+图~\ref{fig:graph-trav-union-find}按边序列$\{1,2\}$、$\{3,4\}$、$\{1,3\}$、$\{5,6\}$、$\{4,6\}$追踪这些操作，元素为$1,\ldots,6$。初始时六个元素各自为根。前两次合并各把一个单点接到另一个单点下：$\operatorname{parent}(2)=1$、$\operatorname{parent}(4)=3$，得到$\{1,2\}$与$\{3,4\}$，此时还有单点集合$\{5\}$、$\{6\}$。
+
+合并$\{1,3\}$时两个集合大小都是$2$，按约定把根$3$接到根$1$下，$\operatorname{size}(1)=4$，$4$的深度变为$2$。之后若查询$\operatorname{find}(4)$，沿$4\to3\to1$找到根$1$，路径压缩把$4$的父指针直接改为$1$，下次查询只需一步。
+
+合并$\{5,6\}$得到大小为$2$的集合；处理$\{4,6\}$时，$4$所在集合大小为$4$、$6$所在集合大小为$2$，于是根$5$接到根$1$下，全部六个元素属于同一集合。每一步后的集合划分都与“已加入的边构成的图的连通分量”一致。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=110.500mm]{figures/01-basic-mathematics/04-graphs/tikz/c2-union-find/figure.pdf}
+  \caption{并查集的父指针树，箭头由元素指向其父指针，蓝色填充为根。(a)合并$\{1,2\}$、$\{3,4\}$后；(b)合并两个大小为$2$的集合，按约定把根$3$接到根$1$下（绿色箭头）；(c)查询$\operatorname{find}(4)$经过$4\to3\to1$（黄色虚线是原父指针），路径压缩后$4$直接指向根$1$；(d)合并$\{5,6\}$后再处理$\{4,6\}$，较小集合的根$5$接到较大集合的根$1$下。}
+  \label{fig:graph-trav-union-find}
+\end{figure}
+
+\subsubsection{算法分析}
+
+下面分析并查集维护增量连通分量的正确性、树高上界与适用范围。
+
+\paragraph{正确性}
+并查集的正确性来自一个保持不变的性质：在任何时刻，并查集中的集合恰好是已加入的边构成的图的连通分量。初始时没有边，每个顶点自成分量，集合也都是单点。加入边$\{u,v\}$时，若$u,v$已在同一集合，分量不变，算法也不做任何事；否则两个分量合并，算法恰好把对应的两个集合合并。路径压缩只改变树的形状，不改变哪些元素在同一棵树中。
+
+\paragraph{复杂度}
+查询的代价取决于树高，而按大小合并保证树不会太高。
+
+\begin{theorem}[按大小合并的树高]
+\label{thm:graph-trav-union-by-size}
+只使用按大小合并（无论是否路径压缩）时，任一元素到根的路径长度不超过$\log_2 n$，其中$n$是元素总数。
+\end{theorem}
+
+\begin{proof}
+先不考虑路径压缩。一个元素的深度只在它所在的根被接到另一个根下面时增加$1$；按规则，被接的那一侧不大于另一侧，所以合并后该元素所在集合的大小至少是原来的两倍。集合大小从$1$开始，不超过$n$，至多翻倍$\log_2 n$次，深度也就至多为$\log_2 n$。路径压缩只把元素的父指针改为它的某个祖先，只会让深度变小，不影响这个上界。
+\end{proof}
+
+由定理~\ref{thm:graph-trav-union-by-size}，每次$\operatorname{find}$和$\operatorname{union}$都只需$O(\log n)$时间，存储为$O(n)$。
+
+路径压缩使反复查询同一区域变得更快。可以证明，两条规则同时使用时，初始化$n$个单元素集合并执行$k$次查询或合并的总时间为$O(n+k\,\alpha(n))$，其中$\alpha$是增长极慢的反Ackermann函数。这个界来自对整个操作序列的摊还分析：单次查询仍可能走过较长的路径，但路径压缩随即把这条路径上的元素直接接到根上，后续查询不必再走这一段，把代价平摊到全部操作上，每次操作的平均代价几乎是常数。与每次加边后重新遍历的$O(n+m)$相比，差距随图的规模迅速拉大。
+
+\paragraph{适用范围}
+并查集适合“只加边、不删边”的情形。第~\ref{sec:graph-minimum-spanning-tree}章的Kruskal算法按边权从小到大考虑每条边，需要判断加入这条边是否会成环，也就是判断两个端点是否已在同一分量，正好用并查集完成。删除一条边可能把一个分量拆成两个，而并查集的合并无法撤销，所以它不能直接维护任意删边后的分量。
+
+\subsection{有向图的强连通分量}
+\label{sec:graph-trav-scc}
+
+有向图中的双向可达性无法靠单次遍历直接切出；下面通过Kosaraju两遍深度优先遍历在线性时间内分解全部强连通分量并构造缩点有向无环图。
+
+\subsubsection{问题与思路}
+
+输入是有向图$\mathcal G=(V,E)$的出邻接表，要为每个顶点赋予强分量标签$\operatorname{comp}(v)$，使得$\operatorname{comp}(u)=\operatorname{comp}(v)$当且仅当$u$与$v$相互可达。直接沿用无向图的做法，从$r$出发遍历一次，找到的是$r$能到达的全部顶点，而强分量要求双向可达。图~\ref{fig:graph-trav-scc-reach}(a)中，从$1$出发能到达$1,2,3,4$，但$3,4$回不到$1$，$1$所在的强分量只是$\{1,2\}$。
+
+第~\ref{sec:graph-conn-strong-weak}小节已经说明，$v$所在的强分量等于“从$v$可达的顶点”与“能到达$v$的顶点”的交集，图~\ref{fig:graph-trav-scc-reach}在本例上画出了这两个集合。后者可以在把所有弧反向后的图上从$v$遍历得到。但对每个顶点都这样做两次遍历，需要$O(n(n+m))$时间。
+
+\begin{figure*}[!htb]
+  \centering
+  \includegraphics[width=138.400mm]{figures/01-basic-mathematics/04-graphs/tikz/c2-scc-forward-backward/figure.pdf}
+  \caption{强连通分量是前向可达集与后向可达集的交。图中弧为$1\to2$、$2\to1$、$2\to3$、$3\to4$、$4\to3$、$5\to6$、$6\to4$、$6\to7$、$7\to1$、$7\to5$，双圈为顶点$1$。(a)从$1$出发可达$\{1,2,3,4\}$；(b)能到达$1$的顶点为$\{1,2,5,6,7\}$；(c)两者的交$\{1,2\}$就是$1$所在的强连通分量。}
+  \label{fig:graph-trav-scc-reach}
+\end{figure*}
+
+更快的办法只需两遍遍历，关键是在反向图上选对起点。把有向图$\mathcal G$的每条弧$u\to v$改为$v\to u$，得到\term{反向图}（reverse graph）$\mathcal G^{\mathrm{rev}}$。$\mathcal G$与$\mathcal G^{\mathrm{rev}}$的强连通分量相同，因为相互可达的两个顶点在弧全部反向后仍然相互可达。在反向图上从$v$遍历，找到的是原图中能到达$v$的顶点，它包含$v$的强分量，但也可能越出该分量的范围；越出的部分都是原图中位于$v$的分量“上游”的分量。
+
+关键在于起点的顺序。如果每次都从一个“没有未处理的上游分量”的分量中选起点，在反向图上的遍历就只能走到已经处理过的分量或者本分量内部；只要已处理的顶点不再进入，这次遍历就恰好停在本分量的边界上。这个顺序由第一遍深度优先遍历的完成时刻提供：完成时刻最大的顶点，位于最上游的分量中。这一方法称为\term{Kosaraju算法}（Kosaraju's algorithm）。
+
+\subsubsection{算法实现}
+
+算法开始前先扫描一遍出邻接表，构造反向图$\mathcal G^{\mathrm{rev}}$的出邻接表（即原图的入邻接表），此后分两遍执行：第一遍在$\mathcal G$上运行DFS并记录完成次序表$L$；第二遍按$L$的逆序在$\mathcal G^{\mathrm{rev}}$上对未标记顶点启动遍历并写入分量标签$\operatorname{comp}(\cdot)$（算法~\ref{alg:graph-trav-kosaraju}）。
+
+\begin{algorithm}[Kosaraju强连通分量算法]
+\label{alg:graph-trav-kosaraju}
+\begin{algorithmic}[1]
+\Require 有向图$\mathcal G=(V,E)$的出邻接表
+\Ensure 强连通分量编号$\operatorname{comp}(\cdot)$与分量个数$c$
+\State $E^{\mathrm{rev}}\gets \{(v\to u):(u\to v)\in E\}$;\quad $\mathcal G^{\mathrm{rev}}\gets (V,E^{\mathrm{rev}})$
+\State 在$\mathcal G$上执行算法~\ref{alg:graph-trav-dfs}，按完成时刻升序记录序列$L$
+\State $\forall v\in V,\ \operatorname{comp}(v)\gets 0$;\quad $c\gets 0$
+\For{$r$ 按 $L$ 的逆序遍历}
+  \If{$\operatorname{comp}(r)\neq 0$} \textbf{continue} \EndIf
+  \State $c\gets c+1$;\quad $\operatorname{comp}(r)\gets c$;\quad $Q\gets [r]$
+  \While{$Q\neq\varnothing$}
+    \State $u\gets\operatorname{Dequeue}(Q)$
+    \ForAll{$v\in N^+_{\mathcal G^{\mathrm{rev}}}(u)$}
+      \If{$\operatorname{comp}(v)=0$}
+        \State $\operatorname{comp}(v)\gets c$;\quad $\operatorname{Enqueue}(Q,v)$
+      \EndIf
+    \EndFor
+  \EndWhile
+\EndFor
+\State \Return $(\operatorname{comp},\ c)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+仍用图~\ref{fig:graph-trav-scc-reach}中的有向图。它的强连通分量是$\{5,6,7\}$、$\{1,2\}$和$\{3,4\}$，分量之间只有单向的弧。
+
+第一遍按编号选择起点、按编号读取出邻居，共启动两次：
+\begin{itemize}
+  \item 从$1$出发，依次发现$1,2,3,4$；$4$的出邻居$3$在栈中，$4$完成，随后$3,2,1$依次完成，完成时刻为$f(4)=5$、$f(3)=6$、$f(2)=7$、$f(1)=8$。
+  \item 从$5$重新出发，发现$5,6$；$6$的出邻居$4$已完成，跳过，再发现$7$；$7$的出邻居$1$已完成、$5$在栈中，于是$7,6,5$依次完成，$f(7)=12$、$f(6)=13$、$f(5)=14$。
+\end{itemize}
+完成次序为$4,3,2,1,7,6,5$，见图~\ref{fig:graph-trav-kosaraju}(a)。
+
+第二遍按完成时刻从大到小，即$5,6,7,1,2,3,4$选择起点，在反向图上遍历，见图~\ref{fig:graph-trav-kosaraju}(b)。三次遍历依次为：
+\begin{itemize}
+  \item 从$5$出发，令$c=1$，反向弧把它引向$7$，再引向$6$；$\{5,6,7\}$中没有反向弧通往别处，于是$\operatorname{comp}(5)=\operatorname{comp}(6)=\operatorname{comp}(7)=1$。扫描到$6,7$时已标记，跳过。
+  \item 下一个未标记的是$1$，令$c=2$：反向弧$1\to2$、$1\to7$中$7$已标记，只进入$2$，得到$\{1,2\}$。
+  \item 最后从$3$出发，令$c=3$，反向弧$3\to2$通往已标记的$2$，只进入$4$，得到$\{3,4\}$。
+\end{itemize}
+每次遍历恰好停在一个强分量的边界上。
+
+\begin{figure*}[!htb]
+  \centering
+  \includegraphics[width=146.500mm]{figures/01-basic-mathematics/04-graphs/tikz/c2-kosaraju-condensation/figure.pdf}
+  \caption{Kosaraju算法的两遍过程与缩点图。(a)原图上按编号重启的深度优先遍历，顶点旁为发现/完成时刻；粗箭头是连接不同强分量的弧。(b)反向图上按完成时刻从大到小（$5,6,7,1,2,3,4$）选择起点，三次遍历分别得到蓝、绿、黄三个强连通分量，指向已标记分量的反向弧不再进入。(c)把每个强分量缩成一点得到的缩点图，旁注为各分量中最大的完成时刻；缩点图无环，且最大完成时刻沿弧方向递减。}
+  \label{fig:graph-trav-kosaraju}
+\end{figure*}
+
+\subsubsection{算法分析}
+
+下面通过分量间的完成时刻单调性证明Kosaraju算法的正确性，并分析其时间空间复杂度。
+
+\paragraph{正确性}
+第二遍之所以不会越界，是因为第一遍的完成时刻在分量之间有固定的先后。对强连通分量$C$，记其中最大的完成时刻为
+\[
+f(C)=\max_{v\in C}f(v).
+\]
+在上例中，$f(\{5,6,7\})=14$、$f(\{1,2\})=8$、$f(\{3,4\})=6$，而分量之间的弧都从$f$值大的指向$f$值小的，即从上游指向下游。
+
+\begin{lemma}[分量间的完成时刻]
+\label{lem:graph-trav-scc-finish}
+设$C\neq C'$是有向图的两个强连通分量，且存在一条从$C$中顶点指向$C'$中顶点的弧。则在一次完整的深度优先遍历中，$f(C)>f(C')$。
+\end{lemma}
+
+\begin{proof}
+考察$C\cup C'$中最先被发现的顶点$x$。
+
+若$x\in C$。在时刻$d(x)$，$C\cup C'$中其余顶点都未发现。$C$中每个顶点都能从$x$经$C$内部的路径到达；$C'$中每个顶点都能先在$C$内走到那条弧的起点，经弧进入$C'$，再在$C'$内部到达。这些路径上的顶点此时都未发现，由引理~\ref{lem:graph-trav-white-path}，$C\cup C'$中其余顶点都成为$x$的后代并先于$x$完成，所以$f(C)=f(x)>f(C')$。
+
+若$x\in C'$。同理，$C'$中其余顶点都成为$x$的后代，$f(C')=f(x)$。另一方面，从$C'$中的任何顶点都不能到达$C$：否则结合已有的从$C$到$C'$的弧，$C$与$C'$中的顶点相互可达，它们就应属于同一个强分量。所以在$x$处于处理中期间，$C$中没有顶点被发现（那样的顶点会是$x$的后代，从而从$x$可达）。$C$中顶点都在$f(x)$之后才被发现，也就在$f(x)$之后完成，所以$f(C)>f(x)=f(C')$。
+\end{proof}
+
+在反向图中，这个不等式的方向随弧一起反转：从分量$C$出发的反向弧只能通往$f$值更大的分量。第二遍按$f$值从大到小选择起点，这些分量在轮到$C$之前都已标记，于是遍历不会越出$C$的边界。
+
+\begin{theorem}[Kosaraju算法的正确性]
+\label{thm:graph-trav-kosaraju}
+算法~\ref{alg:graph-trav-kosaraju}在反向图$\mathcal G^{\mathrm{rev}}$上的第二遍扫描中，每次启动的遍历恰好标记一个强连通分量的全部顶点。
+\end{theorem}
+
+\begin{proof}
+对第二遍已经完成的遍历次数归纳，假设此前每次遍历都恰好标记了一个完整的强分量。设下一个起点是$r$，所在分量为$C$。$r$是未标记顶点中完成时刻最大的；由归纳假设，未标记的顶点恰好组成若干个完整的强分量，所以$f(r)=f(C)$，且$C$在未标记的分量中$f$值最大。
+
+$C$在反向图中仍然强连通，从$r$出发能到达$C$的全部顶点，而$C$中的顶点都未标记，因此都会被这次遍历标记。另一方面，设反向图中有一条弧从$C$中顶点指向另一个分量$C'$中的顶点，它对应原图中一条从$C'$指向$C$的弧，由引理~\ref{lem:graph-trav-scc-finish}有$f(C')>f(C)$。而$C$是未标记分量中$f$值最大的，所以$C'$已经被标记，这次遍历不会进入。因此这次遍历标记的恰好是$C$。
+\end{proof}
+
+上述正确性论证依赖算法的三项设计配合，缺一不可。首先，第一遍遍历必须覆盖全部顶点，否则部分顶点缺少完成时刻；其次，第二遍必须在反向图上执行，若仍在原图上从$5$出发遍历，就会顺着弧$6\to4$、$7\to1$进入另外两个分量；最后，第二遍必须按完成时刻从大到小选取起点，若改为从小到大，上例中会先从$4$出发，在反向图上经$4\to6$进入$\{5,6,7\}$、再经$3\to2$进入$\{1,2\}$，误将三个强连通分量归入同一集合。
+
+\paragraph{复杂度}
+第一遍深度优先遍历用$O(n+m)$时间。构造反向图需要扫描每条弧一次，时间与额外存储都是$O(n+m)$。第二遍按完成时刻从大到小扫描，只需把第一遍的完成次序倒过来读，不必排序；遍历本身再用$O(n+m)$时间。总时间为$O(n+m)$，与无向图的分量编号同阶，远小于逐点求两个可达集的$O(n(n+m))$。
+
+\subsubsection{缩点图}
+\label{sec:graph-trav-condensation}
+
+得到强连通分量后，可以把每个分量当作一个整体，压缩为一个顶点。若原图中有从分量$C$指向另一分量$C'$的弧，就在$C$与$C'$之间连一条弧$C\to C'$（多条这样的弧只保留一条，分量内部的弧舍去），得到的有向图称为\term{缩点图}（condensation graph）。图~\ref{fig:graph-trav-kosaraju}(c)中，缩点图有三个顶点和三条弧$\{5,6,7\}\to\{1,2\}$、$\{1,2\}\to\{3,4\}$、$\{5,6,7\}\to\{3,4\}$。
+
+\begin{theorem}[缩点图无环]
+\label{thm:graph-trav-condensation-dag}
+任何有限有向图的缩点图都是有向无环图。
+\end{theorem}
+
+\begin{proof}
+假设缩点图中有有向环$C_1\to C_2\to\cdots\to C_k\to C_1$，$k\geq2$，各$C_i$是不同的强分量。每条弧$C_i\to C_{i+1}$对应原图中一条从$C_i$中某顶点到$C_{i+1}$中某顶点的弧，而每个分量内部任意两点相互可达。于是从$C_1$中任一顶点出发，可以依次经过$C_2,\ldots,C_k$再回到$C_1$，环上所有分量中的顶点两两相互可达，它们应属于同一个强分量，与$C_1,\ldots,C_k$互不相同矛盾。
+\end{proof}
+
+由引理~\ref{lem:graph-trav-scc-finish}，缩点图中每条弧都从$f$值较大的分量指向$f$值较小的分量，所以Kosaraju算法第二遍得到分量的先后次序，恰好使缩点图的每条弧从先得到的分量指向后得到的分量，直接给出了缩点图的一个拓扑序（第~\ref{sec:graph-topological-order}节）。上例中得到的次序$\{5,6,7\}$、$\{1,2\}$、$\{3,4\}$就满足这一点：任何有向图都可以先缩点化为有向无环图，再按拓扑序安排分量之间的先后。

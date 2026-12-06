@@ -1,0 +1,279 @@
+\section{割近似与谱近似}
+\label{sec:graph-sparsification-approximation}
+
+稀疏化的目标是用一张边少得多的图$\mathcal H$来代替原图$\mathcal G$。但代替到什么程度才算够用？本节先从保持所有离散二分割权的“割近似”出发，再阐明为什么在线性方程组求解与谱分析中必须升级为保持全体连续实向量二次型能量的“谱近似”，最后逐一证明谱近似的三项基本性质。
+
+\subsection{割近似}
+\label{sec:graph-cut-approximation}
+
+假设原图中某个二分割的权重是$10$。如果允许相对误差$\varepsilon=10\%$，那么替代图上这个割的权重只要落在$[9,11]$区间内就算合格；如果原图上某两部分之间割权为$0$（互不相连），相对误差则要求替代图上的割权也必须为$0$。
+
+需要注意的是，稀疏化是在执行具体下游任务之前预先构造出一张固定的替代图$\mathcal H$。由于事先不知道后续算法会考察哪一个割，我们必须要求同一张替代图$\mathcal H$对原图的\emph{全部}$2^n$个顶点子集同时满足相对误差界——这就是Bencz\'ur与Karger提出的割近似概念。
+
+\begin{definition}[割近似]
+\label{def:graph-cut-approximation}
+设$\mathcal G$与$\mathcal H$共享同一顶点集$V$，给定相对误差参数$0<\varepsilon<1$。对任意子集$S\subseteq V$（记补集为$\overline S=V\setminus S$），用$c_G(S,\overline S)$和$c_H(S,\overline S)$分别表示两图中跨越$(S,\overline S)$的边权之和。若对每一个$S\subseteq V$都有
+\begin{equation}
+(1-\varepsilon)c_G(S,\overline S)
+\leq c_H(S,\overline S)
+\leq (1+\varepsilon)c_G(S,\overline S),
+\label{eq:graph-cut-approximation}
+\end{equation}
+则称$\mathcal H$是$\mathcal G$的一个$\varepsilon$\term{割近似}（cut approximation）。
+\end{definition}
+
+因为下界系数$1-\varepsilon>0$，割近似自动保持图的连通分量结构。更重要的是，第~\ref{chap:spectral-partition}章研究的所有离散图划分指标——最小割、RatioCut、顶点度数、集合体积、导通率与NCut——完全由子集割权决定，因此全部被割近似图$\mathcal H$以确定的相对误差保持。
+
+\begin{theorem}[割近似保持的图划分量]
+\label{prop:graph-cut-approximation-preservation}
+设$\mathcal H$是$\mathcal G$的$\varepsilon$割近似（$0<\varepsilon<1$）。则：
+\begin{enumerate}
+  \item 记两图的最小非平凡割权分别为$C_G$与$C_H$，则对任意非空真子集$S\subsetneq V$有
+  \begin{equation}
+  \begin{aligned}
+  (1-\varepsilon)C_G&\leq C_H\leq(1+\varepsilon)C_G,\\
+  (1-\varepsilon)\operatorname{RatioCut}_G(S)
+  &\leq\operatorname{RatioCut}_H(S)
+  \leq(1+\varepsilon)\operatorname{RatioCut}_G(S).
+  \end{aligned}
+  \label{eq:graph-sparsification-min-cut}
+  \end{equation}
+  \item 对任意顶点子集$S\subseteq V$，两图上的集合体积满足
+  \begin{equation}
+  (1-\varepsilon)\operatorname{vol}_G(S)
+  \leq \operatorname{vol}_H(S)
+  \leq (1+\varepsilon)\operatorname{vol}_G(S).
+  \label{eq:graph-sparsification-volume}
+  \end{equation}
+  \item 对任意两侧体积均正的划分$S\subsetneq V$，两图上的导通率与NCut目标满足
+  \begin{equation}
+  \begin{aligned}
+  \frac{1-\varepsilon}{1+\varepsilon}\phi_G(S)
+  &\leq \phi_H(S)
+  \leq \frac{1+\varepsilon}{1-\varepsilon}\phi_G(S),\\
+  \frac{1-\varepsilon}{1+\varepsilon}\operatorname{NCut}_G(S)
+  &\leq \operatorname{NCut}_H(S)
+  \leq \frac{1+\varepsilon}{1-\varepsilon}\operatorname{NCut}_G(S).
+  \end{aligned}
+  \label{eq:graph-sparsification-conductance}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（1）设$S^*_G$和$S^*_H$分别为达到$C_G$和$C_H$的最优划分。由定义~\ref{def:graph-cut-approximation}，一方面$C_H=c_H(S^*_H,\overline{S^*_H})\geq(1-\varepsilon)c_G(S^*_H,\overline{S^*_H})\geq(1-\varepsilon)C_G$；另一方面$C_H\leq c_H(S^*_G,\overline{S^*_G})\leq(1+\varepsilon)c_G(S^*_G,\overline{S^*_G})=(1+\varepsilon)C_G$。由于两图共享顶点集$V$，规模因子$\frac{1}{|S|}+\frac{1}{|\overline S|}$在两图上相同，式~\eqref{eq:graph-cut-approximation}同乘该因子即得RatioCut界。
+
+（2）对任意单点集$\{v\}$，其割权恰等于顶点$v$的加权度：$c(\{v\},V\setminus\{v\})=d(v)$。由式~\eqref{eq:graph-cut-approximation}知$(1-\varepsilon)d_G(v)\leq d_H(v)\leq(1+\varepsilon)d_G(v)$，对$v\in S$求和即得体积界~\eqref{eq:graph-sparsification-volume}。
+
+（3）由式~\eqref{eq:graph-sparsification-volume}，对任意$S\subsetneq V$有$(1-\varepsilon)\min\{\operatorname{vol}_G(S),\operatorname{vol}_G(\overline S)\}\leq\min\{\operatorname{vol}_H(S),\operatorname{vol}_H(\overline S)\}\leq(1+\varepsilon)\min\{\operatorname{vol}_G(S),\operatorname{vol}_G(\overline S)\}$。将割权界除以这一最小体积界即得导通率界。对NCut，分别对$\operatorname{vol}(S)$与$\operatorname{vol}(\overline S)$取倒数界，再乘割权界并相加，即得相同的上下界因子。
+\end{proof}
+
+\subsection{谱近似的定义}
+\label{sec:graph-spectral-approximation}
+
+割近似仅约束零一指示向量上的二次型，尚不足以支撑线性方程组求解与连续谱分析。
+
+从应用场景来看，回顾式~\eqref{eq:graph-laplacian-cut-energy}，子集割权$c(S,\overline S)=\bm 1_S^\top\bm L\bm 1_S$只是拉普拉斯二次型$\bm x^\top\bm L\bm x$在零一指示向量$\bm x=\bm 1_S\in\{0,1\}^n$上的特例。然而，在第~\ref{chap:graph-laplacian-matrix}章的图信号平滑去噪、第~\ref{chap:graph-electrical-networks}章的电网络电势求解$\bm L\bm v=\bm b$，以及第~\ref{chap:spectral-partition}章求解谱划分的连续松弛特征向量（Fiedler向量$\bm v_2$）中，算法所操作的顶点向量$\bm x\in\mathbb R^n$都是连续变化的实向量。仅仅保证零一离散向量上的能量接近，不足以保证连续实向量上的能量接近。
+
+从能量计算的机制来看，割近似无法防止“大差值边增重、小差值边减重”所造成的显著失真。在零一指示向量$\bm 1_S$下，所有跨割边两端的差值平方$(x_u-x_v)^2$一律等于$1$，因此一条边增加的权重与另一条边减少的权重可以在割权求和中直接相消；但在一般实向量$\bm x\in\mathbb R^n$下，不同边两端的差值平方$(x_u-x_v)^2$可能相差几个数量级（例如一条边两端差$5$、差平方为$25$，另一条边两端差$1$、差平方仅为$1$）。
+
+如果替代图恰好在差值大的边上增重、在差值小的边上减重，虽然单点割权保持了平衡，实向量上的总能量$\sum_e c_e(x_u-x_v)^2$却会被显著放大或缩小。
+
+从代数与数值求解的要求来看，若要让替代图$\mathcal H$能够作为原图$\mathcal G$的谱代理（近似全部特征值）和拉普拉斯线性方程组的预条件子（近似逆算子$\bm L_G^\dagger$及有效电阻），就必须在算子层面上同时控制$\bm L_H$与$\bm L_G$在所有实向量方向上的二次型比值。为此，Spielman与Teng于2004年提出了谱近似与谱稀疏化的定义：要求替代图$\mathcal H$在全体实向量$\bm x\in\mathbb R^n$上的拉普拉斯二次型能量都与原图$\mathcal G$保持$1\pm\varepsilon$相对误差。
+
+\begin{definition}[谱近似与谱稀疏化]
+\label{def:graph-spectral-approximation}
+设$\bm L_G$和$\bm L_H$是同一顶点集$V$上两张图$\mathcal G$和$\mathcal H$的拉普拉斯矩阵，给定$0<\varepsilon<1$。若对\emph{任意}实向量$\bm x\in\mathbb R^n$都有
+\begin{equation}
+(1-\varepsilon)\bm x^\top\bm L_G\bm x
+\leq \bm x^\top\bm L_H\bm x
+\leq (1+\varepsilon)\bm x^\top\bm L_G\bm x,
+\label{eq:graph-spectral-approximation-energy}
+\end{equation}
+则称$\mathcal H$是$\mathcal G$的一个$\varepsilon$\term{谱近似}（spectral approximation）。用对称矩阵的Loewner半正定偏序记号（$\bm A\preceq\bm B$表示$\bm B-\bm A$半正定），式~\eqref{eq:graph-spectral-approximation-energy}等价地写为
+\begin{equation}
+(1-\varepsilon)\bm L_G\preceq\bm L_H\preceq(1+\varepsilon)\bm L_G.
+\label{eq:graph-spectral-approximation-order}
+\end{equation}
+若$\mathcal H$是$\mathcal G$的$\varepsilon$谱近似且边数显著少于$\mathcal G$，则称$\mathcal H$为$\mathcal G$的\term{谱稀疏化}（spectral sparsification）子图。
+\end{definition}
+
+\paragraph{谱近似严格强于割近似}
+
+在式~\eqref{eq:graph-spectral-approximation-energy}中特取$\bm x=\bm 1_S\in\{0,1\}^n$，由于$\bm 1_S^\top\bm L\bm 1_S=c(S,\overline S)$，立即可知任何$\varepsilon$谱近似图必定也是$\varepsilon$割近似图，且两图的零空间（从而连通分量）完全相同。
+
+反过来，下面的三顶点反例直观展示了同一误差参数下的割近似并不蕴含谱近似。
+
+\begin{example}[满足$\varepsilon$割近似但违背$\varepsilon$谱近似的反例]
+\label{ex:graph-cut-not-spectral}
+令原图$\mathcal G$为单位权三角形$K_3$，三条边的权重均为$1$。取$0<\varepsilon<1/2$，构造替代图$\mathcal H$：将边$12$的权重调高$2\varepsilon$，将边$23$的权重调低$2\varepsilon$，边$13$保持$1$不变（图~\ref{fig:sparsification-cut-energy}展示了$\varepsilon=1/4$的情形）：
+\[
+c_H(12)=1+2\varepsilon,\qquad c_H(23)=1-2\varepsilon,\qquad c_H(13)=1.
+\]
+
+第一步：验证$\mathcal H$是$\mathcal G$的$\varepsilon$割近似。三角形的非空真子集割只有三个单点割（两点割与其补集相同）。在原图$\mathcal G$中，三个单点割的割权均为$2$；在替代图$\mathcal H$中，三个单点割的割权分别为
+\[
+\begin{aligned}
+  d_H(1)&=(1+2\varepsilon)+1=2(1+\varepsilon),\qquad
+  d_H(2)=(1+2\varepsilon)+(1-2\varepsilon)=2,\\
+  d_H(3)&=(1-2\varepsilon)+1=2(1-\varepsilon).
+\end{aligned}
+\]
+三者全部落在允许区间$[2(1-\varepsilon),2(1+\varepsilon)]$之内，故$\mathcal H$严格满足$\varepsilon$割近似定义~\ref{def:graph-cut-approximation}。
+
+第二步：验证$\mathcal H$在连续实向量上违背$\varepsilon$谱近似。取实向量$\bm x=(3,-2,-1)^\top$，三条边两端的差值平方分别为
+\[
+\begin{aligned}
+  (x_1-x_2)^2&=(3-(-2))^2=25,\qquad
+  (x_2-x_3)^2=(-2-(-1))^2=1,\\
+  (x_1-x_3)^2&=(3-(-1))^2=16.
+\end{aligned}
+\]
+于是在原图$\mathcal G$上，$\bm x^\top\bm L_G\bm x=25+1+16=42$；而在替代图$\mathcal H$上，由于增重$+2\varepsilon$恰好落在差平方高达$25$的边$12$上，减重$-2\varepsilon$落在差平方仅为$1$的边$23$上，两者无法相消：
+\[
+\begin{aligned}
+\bm x^\top\bm L_H\bm x
+&= 25(1+2\varepsilon)+1\cdot(1-2\varepsilon)+16\cdot 1 = 42+48\varepsilon \\
+&= 42\left(1+\frac{8}{7}\varepsilon\right) > (1+\varepsilon)\bm x^\top\bm L_G\bm x.
+\end{aligned}
+\]
+例如当$\varepsilon=1/4$时，谱近似若要求相对误差不超过$25\%$，则能量上限为$42\times 1.25=52.5$，但$\bm x^\top\bm L_H\bm x$实际达到了$42+12=54>52.5$，超出了$\varepsilon$谱近似的允许范围。
+\end{example}
+
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics{figures/03-graphs/04-matrices-and-spectra/tikz/sparsification-cut-energy/figure.pdf}
+  \caption{同一误差参数下割近似不蕴含谱近似的三顶点反例（$\varepsilon=1/4$）。(a) 单位权原图$\mathcal G$，能量为$25+1+16=42$；(b) 替代图$\mathcal H$，边$12$增权至$1.5$（粗线）、边$23$减权至$0.5$（虚线）。虽然所有割权误差均在$\pm 25\%$以内，但实向量$\bm x=(3,-2,-1)^\top$的能量升至$54>52.5$。}
+  \label{fig:sparsification-cut-energy}
+\end{BookInlineFigure}
+
+\subsection{谱近似的性质}
+\label{sec:graph-spectral-approximation-consequences}
+
+一旦替代图$\mathcal H$满足谱近似条件$(1-\varepsilon)\bm L_G\preceq\bm L_H\preceq(1+\varepsilon)\bm L_G$，它不仅自动是一个$\varepsilon$割近似，而且还具备三项关键的代数保持性质：保持全部拉普拉斯特征值、保持拉普拉斯伪逆与任意两点间的有效电阻，以及保持拉普拉斯线性方程组的解。下面将这三条性质分开阐述并逐一证明。以下设原图$\mathcal G$连通（若不连通则在每个连通分量上分别应用）。
+
+\subsubsection{特征值保持}
+\label{sec:graph-sparsification-eigenvalue-preservation}
+
+第一条性质说明，谱近似图$\mathcal H$的每一个拉普拉斯特征值都与原图$\mathcal G$对应阶数的特征值保持$1\pm\varepsilon$相对误差。特别地，代数连通度$\lambda_2$与谱半径$\lambda_n$都在相应相对误差内保持。
+
+\begin{theorem}[谱近似保持拉普拉斯特征值]
+\label{thm:graph-spectral-approximation-consequences}
+设$\mathcal H$是$\mathcal G$的$\varepsilon$谱近似（$0<\varepsilon<1$）。将$\bm L_G$与$\bm L_H$的特征值均按升序排列为$0=\lambda_1\leq\lambda_2\leq\cdots\leq\lambda_n$，则对每一个$i=1,2,\ldots,n$都有
+\begin{equation}
+(1-\varepsilon)\lambda_i(\bm L_G)
+\leq \lambda_i(\bm L_H)
+\leq (1+\varepsilon)\lambda_i(\bm L_G).
+\label{eq:graph-sparsification-eigenvalue}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+对任意非零向量$\bm x\in\mathbb R^n\setminus\{\bm 0\}$，将谱近似定义式~\eqref{eq:graph-spectral-approximation-energy}两边同除以正数$\bm x^\top\bm x>0$，得到Rayleigh商的逐点夹逼不等式：
+\[
+  (1-\varepsilon)\frac{\bm x^\top\bm L_G\bm x}{\bm x^\top\bm x}
+  \leq \frac{\bm x^\top\bm L_H\bm x}{\bm x^\top\bm x}
+  \leq (1+\varepsilon)\frac{\bm x^\top\bm L_G\bm x}{\bm x^\top\bm x}.
+\]
+任取$\mathbb R^n$的一个$i$维子空间$U$，在$U\setminus\{\bm 0\}$上对上述不等式三端同时取最大值，再对所有$i$维子空间$U$取最小值。根据实对称矩阵特征值的Courant--Fischer极小极大定理（见\BookChapterRef{chap:eigen-spectral-decomposition}{卷二“谱分解”章}）：
+\[
+  \lambda_i(\bm L) = \min_{\dim U=i}\max_{\bm x\in U\setminus\{\bm 0\}}\frac{\bm x^\top\bm L\bm x}{\bm x^\top\bm x},
+\]
+夹逼关系在取极值后依然保持，从而直接得出式~\eqref{eq:graph-sparsification-eigenvalue}。
+\end{proof}
+
+需要注意，定理~\ref{thm:graph-spectral-approximation-consequences}保证的是排序后的\emph{特征值}逐个接近；至于单个特征向量方向是否接近，则还取决于该特征值与相邻特征值之间的谱间隙（可结合卷二的Davis--Kahan正弦定理分析）。
+
+\subsubsection{伪逆与有效电阻保持}
+\label{sec:graph-sparsification-resistance-preservation}
+
+第二条性质说明，半正定序$(1-\varepsilon)\bm L_G\preceq\bm L_H\preceq(1+\varepsilon)\bm L_G$在取Moore--Penrose伪逆后会反转为倒数区间的半正定序；而由于任意两点$u,v$之间的有效电阻正是伪逆二次型$R(u,v)=(\bm e_u-\bm e_v)^\top\bm L^\dagger(\bm e_u-\bm e_v)$，全图所有顶点对的有效电阻也随之被统一保持。
+
+\begin{theorem}[谱近似保持伪逆与有效电阻]
+\label{thm:graph-sparsification-resistance}
+设连通图$\mathcal G$的替代图$\mathcal H$满足$(1-\varepsilon)\bm L_G\preceq\bm L_H\preceq(1+\varepsilon)\bm L_G$（$0<\varepsilon<1$）。则：
+\begin{enumerate}
+\item 两图的拉普拉斯伪逆满足半正定序：
+\begin{equation}
+\frac{1}{1+\varepsilon}\bm L_G^\dagger
+\preceq \bm L_H^\dagger
+\preceq \frac{1}{1-\varepsilon}\bm L_G^\dagger.
+\label{eq:graph-sparsification-inverse-order}
+\end{equation}
+\item 对任意顶点对$u,v\in V$，两图上的有效电阻满足：
+\begin{equation}
+\frac{R_G(u,v)}{1+\varepsilon}
+\leq R_H(u,v)
+\leq \frac{R_G(u,v)}{1-\varepsilon}.
+\label{eq:graph-sparsification-resistance}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+第一步：变换到原图能量坐标。因为$\mathcal G$连通，$\bm L_G$与$\bm L_H$的零空间同为$\operatorname{span}\{\bm 1\}$，且两者在$n-1$维正交补空间$\bm 1^\perp$上均对称正定。对任意$\bm x\in\bm 1^\perp$，作可逆坐标变换$\bm y=\bm L_G^{1/2}\bm x\in\bm 1^\perp$（即$\bm x=\bm L_G^{-1/2}\bm y$），则原图能量化为标准欧氏长度平方$\bm x^\top\bm L_G\bm x=\bm y^\top\bm y$，替代图能量化为$\bm x^\top\bm L_H\bm x=\bm y^\top\bm A\bm y$，其中对称正定算子$\bm A\colon\bm 1^\perp\to\bm 1^\perp$定义为
+\[
+\bm A=\bm L_G^{-1/2}\bm L_H\bm L_G^{-1/2}.
+\]
+于是，谱近似条件~\eqref{eq:graph-spectral-approximation-energy}在$\bm 1^\perp$上等价于
+\begin{equation}
+(1-\varepsilon)\bm I_{\bm 1^\perp}\preceq\bm A\preceq(1+\varepsilon)\bm I_{\bm 1^\perp},
+\label{eq:graph-sparsification-normalized-order}
+\end{equation}
+即算子$\bm A$在$\bm 1^\perp$上的全部$n-1$个特征值$\lambda$均落在区间$[1-\varepsilon,1+\varepsilon]$内。
+
+第二步：在正交特征基下取逆并还原伪逆偏序。因为$\bm A$与逆算子$\bm A^{-1}=\bm L_G^{1/2}\bm L_H^{-1}\bm L_G^{1/2}$共享同一组标准正交特征向量，且$\bm A^{-1}$的特征值恰好是$1/\lambda$。当$\lambda\in[1-\varepsilon,1+\varepsilon]$时，倒数$1/\lambda$落在翻转后的区间$\bigl[\frac{1}{1+\varepsilon},\frac{1}{1-\varepsilon}\bigr]$内（图~\ref{fig:sparsification-inverse-band}），这意味着在$\bm 1^\perp$上有
+\[
+\frac{1}{1+\varepsilon}\bm I_{\bm 1^\perp}\preceq\bm A^{-1}\preceq\frac{1}{1-\varepsilon}\bm I_{\bm 1^\perp}.
+\]
+将上式左右两侧同时夹乘对称正定算子$\bm L_G^{-1/2}$，并在常向量方向$\operatorname{span}\{\bm 1\}$上补零延拓至全空间$\mathbb R^n$，即得伪逆半正定序~\eqref{eq:graph-sparsification-inverse-order}。
+
+第三步：代入点对差向量导出有效电阻界。对任意两个顶点$u,v\in V$，将向量$\bm b_{u,v}=\bm e_u-\bm e_v$代入式~\eqref{eq:graph-sparsification-inverse-order}对应的二次型，由第~\ref{sec:graph-effective-resistance}节有效电阻公式$R(u,v)=\bm b_{u,v}^\top\bm L^\dagger\bm b_{u,v}$立得式~\eqref{eq:graph-sparsification-resistance}。
+\end{proof}
+
+\begin{BookInlineFigure}
+  \centering
+  \includegraphics{figures/03-graphs/04-matrices-and-spectra/tikz/sparsification-inverse-band/figure.pdf}
+  \caption{能量坐标中算子$\bm A$的特征值区间$[1-\varepsilon,1+\varepsilon]$与逆算子$\bm A^{-1}$的特征值区间$\bigl[\frac{1}{1+\varepsilon},\frac{1}{1-\varepsilon}\bigr]$。虚线标出两端端点取倒数后的上下界换位关系。}
+  \label{fig:sparsification-inverse-band}
+\end{BookInlineFigure}
+
+\subsubsection{拉普拉斯方程解保持}
+\label{sec:graph-sparsification-solution-preservation}
+
+第三条性质说明，对于同一个满足守恒条件的外部注入向量$\bm b\in\bm 1^\perp$，直接在稀疏图$\mathcal H$上求解拉普拉斯方程$\bm L_H\bm x_H=\bm b$所得的电势解$\bm x_H$，与原图真实电势解$\bm x_G$在原图能量范数下的相对偏差至多为$\varepsilon/(1-\varepsilon)$，在$\varepsilon$远离$1$时为$O(\varepsilon)$。
+
+\begin{theorem}[谱近似保持拉普拉斯方程解]
+\label{thm:graph-sparsification-solution}
+设连通图$\mathcal G$的替代图$\mathcal H$是其$\varepsilon$谱近似（$0<\varepsilon<1$）。对任意相容右端向量$\bm b\in\bm 1^\perp$，记$\bm x_G=\bm L_G^\dagger\bm b$与$\bm x_H=\bm L_H^\dagger\bm b$分别为原图与替代图上的零均值精确解。则在原图能量范数$\lVert\bm z\rVert_{\bm L_G}=\sqrt{\bm z^\top\bm L_G\bm z}$下有
+\begin{equation}
+\lVert\bm x_H-\bm x_G\rVert_{\bm L_G}
+\leq \frac{\varepsilon}{1-\varepsilon}
+      \lVert\bm x_G\rVert_{\bm L_G}.
+\label{eq:graph-sparsification-solution-error}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+沿用定理~\ref{thm:graph-sparsification-resistance}证明中的能量坐标变换：在$\bm 1^\perp$上令$\bm y_G=\bm L_G^{1/2}\bm x_G=\bm L_G^{-1/2}\bm b$，$\bm y_H=\bm L_G^{1/2}\bm x_H$。将$\bm x_H=\bm L_G^{-1/2}\bm y_H$代入方程$\bm L_H\bm x_H=\bm b$并左乘$\bm L_G^{-1/2}$，可得
+\[
+  (\bm L_G^{-1/2}\bm L_H\bm L_G^{-1/2})\bm y_H = \bm L_G^{-1/2}\bm b
+  \quad\Longrightarrow\quad
+  \bm A\bm y_H = \bm y_G,
+\]
+故$\bm y_H=\bm A^{-1}\bm y_G$，两解在能量坐标下的差向量为$\bm y_H-\bm y_G=(\bm A^{-1}-\bm I)\bm y_G$。
+
+因为$\bm A$的特征值$\lambda\in[1-\varepsilon,1+\varepsilon]$，差算子$\bm A^{-1}-\bm I$的特征值为$\frac{1}{\lambda}-1=\frac{1-\lambda}{\lambda}$，其绝对值满足
+\[
+  \left|\frac{1}{\lambda}-1\right| = \frac{|\lambda-1|}{\lambda} \leq \frac{\varepsilon}{1-\varepsilon},
+\]
+从而算子谱范数满足$\lVert\bm A^{-1}-\bm I\rVert_2\leq\frac{\varepsilon}{1-\varepsilon}$。最后，注意到能量坐标下的标准欧氏范数恰好等于原坐标下的$\bm L_G$-能量范数（即$\lVert\bm y_H-\bm y_G\rVert_2=\lVert\bm x_H-\bm x_G\rVert_{\bm L_G}$且$\lVert\bm y_G\rVert_2=\lVert\bm x_G\rVert_{\bm L_G}$），故
+\[
+  \lVert\bm x_H-\bm x_G\rVert_{\bm L_G}
+  =\lVert(\bm A^{-1}-\bm I)\bm y_G\rVert_2
+  \leq\lVert\bm A^{-1}-\bm I\rVert_2\,\lVert\bm y_G\rVert_2
+  \leq\frac{\varepsilon}{1-\varepsilon}\lVert\bm x_G\rVert_{\bm L_G}.\qedhere
+\]
+\end{proof}
+
+式~\eqref{eq:graph-sparsification-solution-error}度量的是解误差的能量范数$\lVert\bm x_H-\bm x_G\rVert_{\bm L_G}$。若要求更小的相对误差$\delta$，可以保持谱近似参数为常数（如$\varepsilon=1/2$），将稀疏图$\mathcal H$用作预条件子，而不必直接将谱近似参数也降到$\delta$。在精确算术下，相应的预条件共轭梯度法需要$O(\log(1/\delta))$步将能量范数相对误差降至$\delta$；每步仍需执行原图乘法和预条件求解（见第~\ref{sec:graph-sparse-preconditioning}节）。

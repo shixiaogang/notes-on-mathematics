@@ -1,0 +1,208 @@
+% 第14章第2节：计算结构的构建（由消元次序构造袋树；由弦图构造团树；树分解与消元次序的等价性）。
+
+\section{计算结构的构建}
+\label{sec:graph-tree-decomposition-construction}
+\label{sec:graph-dp-from-decomposition}
+\label{sec:graph-dp-construction-equivalence}
+
+上一节确立了树分解与团树的定义、基本性质及结构优势。本节解决怎样从原始关系图实际构建这两类计算结构，并闭合它们与变量消元之间的等价关系：先给出由任意消元次序直接构造消元袋树的算法，再在填充弦图上利用最大权生成树一步构造无冗余团树，最后通过反向剥叶读序严格证明“树宽等于最小诱导宽度等于最小弦化团数减一”。
+
+\subsection{由消元次序构造袋树}
+\label{sec:graph-dp-order-to-decomposition}
+\label{sec:graph-dp-clusters-to-decomposition}
+
+给定图$\mathcal G$与一条消元次序$\pi$，最直接的建树方式就是在图上模拟消元补边，并按中间函数的去向连接各步消元簇。
+
+\subsubsection{问题与思路}
+
+给定非空有限无向图$\mathcal G=(V,E)$与一个消元次序$\pi=(v_1,\ldots,v_n)$，第~\ref{sec:graph-dp-fill-in}小节的图消元操作在每一步都产生消元簇$B_i=\{v_i\}\cup S_i$，其中$S_i=N^+_\pi(v_i)$为$v_i$在当前图中的剩余邻居。将每个消元簇$B_i$作为一个袋；由于中间函数$\psi_i(\bm x_{S_i})$要等到$S_i$中\emph{最早被消去的变量}才会被取出使用，自然将$B_i$连向该变量对应的袋作为父袋。
+
+设$v_j$是$S_i$中在$\pi$里排最前的顶点。第$i$步已把$S_i$补成团，此后直到处理$v_j$前$S_i$中无顶点被删去，因此处理$v_j$时$S_i\setminus\{v_j\}\subseteq S_j$，从而父袋$B_j$必然完整容纳$S_i$。若$S_i=\varnothing$，则$B_i$成为一个连通分量的根，这些袋与父袋连接按分量组成\term{消元森林}（elimination forest）；不同分量的根之间用任意空接口边连成一棵树。
+
+\subsubsection{算法实现}
+
+算法~\ref{alg:graph-dp-order-to-decomposition}汇总了由消元次序直接构造袋树的步骤。
+
+\begin{algorithm}[由消元次序构造袋树]
+\label{alg:graph-dp-order-to-decomposition}
+\begin{algorithmic}[1]
+\Require 非空有限无向图$\mathcal G=(V,E)$，消元次序$\pi=(v_1,\ldots,v_n)$
+\Ensure $\mathcal G$的树分解$(\mathcal T,\{B_v\}_{v\in V})$
+\State $\mathcal H\gets\mathcal G$;\quad $\forall k\in\{1,\ldots,n\},\ \operatorname{pos}(v_k)\gets k$;\quad $E_{\mathcal T}\gets\varnothing$;\quad $R_{\mathrm{comp}}\gets\varnothing$
+\For{$k=1,\ldots,n$}
+  \State $v\gets v_k$;\quad $S_v\gets N_{\mathcal H}(v)$;\quad $B_v\gets\{v\}\cup S_v$
+  \State 将$S_v$在$\mathcal H$中补成团，再令$\mathcal H\gets\mathcal H-\{v\}$
+\EndFor
+\ForAll{$v\in V$}
+  \If{$S_v\neq\varnothing$}
+    \State $p(v)\gets\argmin_{u\in S_v}\operatorname{pos}(u)$;\quad $E_{\mathcal T}\gets E_{\mathcal T}\cup\{\{B_v,B_{p(v)}\}\}$
+  \Else
+    \State $R_{\mathrm{comp}}\gets R_{\mathrm{comp}}\cup\{B_v\}$
+  \EndIf
+\EndFor
+\State 用$|R_{\mathrm{comp}}|-1$条空接口树边将$R_{\mathrm{comp}}$连为单棵树$\mathcal T$
+\State \Return $\bigl(\mathcal T,\ \{B_v\}_{v\in V}\bigr)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+在图~\ref{fig:graph-dp-elimination-to-decomposition}的五顶点图上按次序$(1,2,5,3,4)$运行算法~\ref{alg:graph-dp-order-to-decomposition}（表~\ref{tab:graph-dp-decomposition-trace}）：消去$1$补入填充边$\{2,4\}$，得$B_1=\{1,2,4\}$；消去$2$时读到含填充边邻居$\{3,4\}$，得$B_2=\{2,3,4\}$；消去$5,3,4$依次得$B_5=\{3,4,5\}$、$B_3=\{3,4\}$与$B_4=\{4\}$。按“连向后续邻居中最早消去者”连接父袋，得到以$B_4$为根、宽度为$2$的袋树，且每个非根袋与父袋的交集恰为$S_v$。
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    轮 & 消去 & 当前邻居$S_v$ & 填充边 & 袋$B_v$ & 父袋 & 接口\\
+    \midrule
+    $1$ & $1$ & $\{2,4\}$ & $\{2,4\}$ & $\{1,2,4\}$ & $B_2$ & $\{2,4\}$\\
+    $2$ & $2$ & $\{3,4\}$ & 无 & $\{2,3,4\}$ & $B_3$ & $\{3,4\}$\\
+    $3$ & $5$ & $\{3,4\}$ & 无 & $\{3,4,5\}$ & $B_3$ & $\{3,4\}$\\
+    $4$ & $3$ & $\{4\}$ & 无 & $\{3,4\}$ & $B_4$ & $\{4\}$\\
+    $5$ & $4$ & $\varnothing$ & 无 & $\{4\}$ & 根 & —\\
+    \bottomrule
+  \end{tabular}
+  \caption{按次序$(1,2,5,3,4)$在五顶点图上构造消元袋树的逐轮记录。}
+  \label{tab:graph-dp-decomposition-trace}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=104.369mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-elimination-to-decomposition/figure.pdf}
+  \caption{由消元次序$(1,2,5,3,4)$构造袋树。上行：逐轮消去黄色顶点，绿色虚线为本轮填充边，下方标出各步袋$B_v$；下行：按“连向后续邻居中最早消去者”连出的袋树，边旁为接口。}
+  \label{fig:graph-dp-elimination-to-decomposition}
+\end{figure}
+
+\subsubsection{算法分析}
+
+\paragraph{正确性}
+下面的定理保证算法~\ref{alg:graph-dp-order-to-decomposition}对任意有限无向图与任意消元次序均输出合法树分解。
+
+\begin{theorem}[消元次序产生树分解]
+\label{thm:graph-dp-elimination-decomposition}
+设$\mathcal G$是非空有限无向图，$\pi$是其消元次序。算法~\ref{alg:graph-dp-order-to-decomposition}输出的袋树是$\mathcal G$（亦是填充图$\mathcal G^+_\pi$）的合法树分解，其宽度等于$\pi$的诱导宽度。
+\end{theorem}
+
+\begin{proof}
+每个非根袋恰连向一个次序严格靠后的父袋，故父边无环，各分量根再以树边相连构成一棵树。顶点覆盖由$v\in B_v$显然成立。对任意边$\{u,v\}$（含填充边），设$u$先于$v$被处理，则处理$u$时$v\in S_u$，故$B_u$覆盖该边。对运行交集，若$z\in B_v$且$z\neq v$，则$z\in S_v\subseteq B_{p(v)}$，沿父链向上迭代（次序严格增大），整条路径上的每个袋都含$z$直至到达$B_z$，因而$T_z$连通。袋大小为$|S_v|+1$，宽度恰为诱导宽度$\max_v|S_v|$。
+\end{proof}
+
+\paragraph{复杂度}
+模拟消元并补边建袋树的全部结构操作耗时$O\bigl(n+m+\sum_v|S_v|^2\bigr)$，生成的袋树恰含$n$个节点。
+
+\paragraph{局限与冗余子袋}
+表~\ref{tab:graph-dp-decomposition-trace}清晰地暴露了消元袋树的冗余：$n$个袋中$B_4=\{4\}\subset B_3=\{3,4\}\subset B_2=\{2,3,4\}$逐层被相邻大袋包含。当然可以按引理~\ref{lem:graph-dp-bag-contraction}对消元袋树反复收缩得到团树，而下一小节给出在填充弦图上一步直接构造无冗余团树的标准算法。
+
+\subsection{由弦图构造团树}
+\label{sec:graph-dp-clique-tree}
+
+为跳过“先建$n$个袋再逐条收缩”的冗余过程，本小节直接在弦图（或由消元补边得到的填充弦图）上提取全部极大团并一步连成紧凑的团树。
+
+\subsubsection{问题与思路}
+
+回顾第~\ref{sec:graph-dp-chordal}小节（引理~\ref{lem:graph-dp-filled-chordal-forward}）与第~\ref{sec:graph-dp-clique-tree-properties}小节，按消元次序$\pi$得到的填充图$\mathcal H=\mathcal G^+_\pi$是一张弦图，$\pi$是其完美消元序，而团树（定义~\ref{def:graph-dp-clique-tree}）以$\mathcal H$的全部极大团为袋。因此，只要拥有弦图$\mathcal H$及其完美消元序$\pi$，构造团树就自然拆成“找全部极大团”与“把极大团连成满足运行交集的树”两步。
+
+第一步从完美消元序中提取极大团。对每个顶点$v$构造候选团$K_v=\{v\}\cup N^+_\pi(v)$：因$v$被消去时是单纯顶点，$K_v$必为团；反过来，对$\mathcal H$中任意团$C$，取$C$中按$\pi$最早被消去的顶点$v$，则$C$中其余顶点都在$v$之后且与$v$相邻，故$C\subseteq K_v$。于是每个极大团都等于某个$K_v$（弦图极大团总数至多为$n$），只需从$\{K_v\}_{v\in V}$中删去重复项及被其他候选严格包含的子集，剩下的恰好是$\mathcal H$的全部极大团$\mathcal C$。
+
+第二步把极大团$\mathcal C$连成满足运行交集的生成树。以$\mathcal C$为顶点构造完全图，给每对极大团$\{C,D\}$赋边权$w(C,D)=|C\cap D|$。借用第~\ref{sec:graph-tree-decomposition}小节的共享边计数，把任一生成树$\mathcal T'$的总权按共享变量拆开得$\sum_{\{C,D\}\in\mathcal T'}|C\cap D|=\sum_{v\in V}e_v$，其中$e_v$是两端都含$v$的树边数。设$v$属于$r_v$个极大团，则这$r_v$个团在$\mathcal T'$上的诱导子图无环，故$e_v\leq r_v-1$，且等号成立当且仅当含$v$的团在$\mathcal T'$中连通。由此总权不超过$\sum_v(r_v-1)$，\emph{满足运行交集的生成树恰好是总权最大的生成树}——将边权取负调用第~\ref{chap:minimum-spanning-tree}章的Kruskal或Prim算法即可一步求出。
+
+\subsubsection{算法实现}
+
+算法~\ref{alg:graph-dp-clique-tree}给出由弦图直接构造无冗余团树的完整流程。
+
+\begin{algorithm}[由弦图构造团树]
+\label{alg:graph-dp-clique-tree}
+\begin{algorithmic}[1]
+\Require 非空有限弦图$\mathcal H=(V,E_{\mathcal H})$及其完美消元序$\pi$
+\Ensure $\mathcal H$的团树$(\mathcal T,\mathcal C)$
+\ForAll{$v\in V$}
+  \State $K_v\gets\{v\}\cup N^+_\pi(v)$
+\EndFor
+\State $\mathcal C\gets\{K_v:\text{去重后不存在}K_u\supsetneq K_v\}$ \Comment{保留全部极大团}
+\State 在完全图$(\mathcal C,\binom{\mathcal C}{2})$上赋边权$w(C,D)\gets |C\cap D|$
+\State 用Kruskal或Prim算法（第~\ref{chap:minimum-spanning-tree}章）求最大权生成树$\mathcal T$
+\State \Return $(\mathcal T,\ \mathcal C)$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{执行过程}
+在图~\ref{fig:graph-dp-clique-tree-mst}左图的五顶点弦图上取完美消元序$(1,2,5,3,4)$，生成候选团$K_1=\{1,2,3\}$、$K_2=\{2,3,4\}$、$K_5=\{3,4,5\}$、$K_3=\{3,4\}$、$K_4=\{4\}$。去除被包含的$K_3,K_4$后只剩三个极大团$A=\{1,2,3\}$、$B=\{2,3,4\}$、$C=\{3,4,5\}$，两两交集大小为$w(A,B)=2$、$w(B,C)=2$、$w(A,C)=1$。
+
+按权从大到小依次选入$A-B$与$B-C$，跳过成环的$A-C$，得到总权为$4$的最大权生成树$A-B-C$，含每个变量的团均连成一片。作为对照，图~\ref{fig:graph-dp-clique-tree-mst}右图的生成树$B-A-C$总权仅为$3$，含$4$的团$B,C$被不含$4$的$A$隔开，破坏了运行交集。
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=102.306mm]{figures/01-basic-mathematics/04-graphs/tikz/c5-clique-tree-mst/figure.pdf}
+  \caption{用交集大小的最大权生成树连接极大团。左：弦图；中：极大团完全图与总权为$4$的最大权生成树$A-B-C$（蓝色粗线）；右：总权为$3$的$B-A-C$，含$4$的团$B,C$被不含$4$的红色团$A$隔开，违反运行交集。}
+  \label{fig:graph-dp-clique-tree-mst}
+\end{figure}
+
+\subsubsection{算法分析}
+
+\paragraph{正确性}
+候选团筛选已确保$\mathcal C$恰为$\mathcal H$的全部极大团且$|\mathcal C|\leq n$。下面的定理保证最大权生成树必为合法团树。
+
+\begin{theorem}[团树与最大权生成树]
+\label{thm:graph-dp-clique-tree-mst}
+设$\mathcal H$是非空有限弦图，$\mathcal C$是它的全部极大团。在以$\mathcal C$为顶点的完全图上令$w(C,D)=|C\cap D|$，则一棵生成树满足运行交集，当且仅当它的总权最大。
+\end{theorem}
+
+\begin{proof}
+对任意生成树$\mathcal T'$，按共享变量拆开边权得$\sum_{\{C,D\}\in\mathcal T'}|C\cap D|=\sum_v e_v$，其中$e_v$是两端均含$v$的树边数。设$v$属于$r_v$个极大团，这$r_v$个极大团在$\mathcal T'$上的诱导子图无环，故$e_v\leq r_v-1$，等号成立当且仅当该诱导子图连通。于是总权不超过$\sum_v(r_v-1)$，达到上界当且仅当对所有$v$均满足运行交集。
+
+剩下的只需证明团树确实存在（从而最大总权恰好等于$\sum_v(r_v-1)$）。取$\mathcal H$的完美消元序，按定理~\ref{thm:graph-dp-elimination-decomposition}以各$K_v$为袋建出每个袋皆为团的消元袋树；再按引理~\ref{lem:graph-dp-bag-contraction}反复收缩相邻包含子袋，直至树中任意两袋互不包含。结合引理~\ref{lem:graph-dp-clique-in-bag}，剩余各袋恰好不重不漏地对应全部极大团$\mathcal C$，构成$\mathcal H$的一棵团树。
+\end{proof}
+
+\paragraph{复杂度}
+极大团个数$p\leq n$，两两筛选被包含候选需$O(n^3)$，计算$p(p-1)/2$条边权并运行Kruskal或Prim算法为$O(n^2\log n)$与集合求交开销。
+
+\paragraph{适用范围}
+定理~\ref{thm:graph-dp-clique-tree-mst}要求输入是弦图（非弦图如无弦四环的极大团是四条边，任何生成树都无法满足运行交集）。对一般图，标准流程是先用第~\ref{sec:graph-dp-order-heuristics}节的贪心规则选出消元次序完成补边弦化，再对填充弦图运行算法~\ref{alg:graph-dp-clique-tree}构造无冗余的团树。不连通图的不同分量之间极大团交集为空，零权树边将其连成整棵团树即可。
+
+\subsection{树分解与消元次序的等价性}
+\label{sec:graph-dp-decomposition-to-order}
+\label{sec:graph-dp-treewidth-induced-width}
+\label{sec:graph-dp-four-cycle-construction}
+
+前两小节从消元次序出发构造了消元袋树与无冗余团树，证明了图的树宽不超过任何消元次序的诱导宽度。反过来，给定任意一棵宽度为$w$的树分解，是否总能无损读出一个诱导宽度不超过$w$的消元次序？答案是肯定的：只需选定一个根，从叶袋向内逐个剥离叶袋独有的变量即可。
+
+具体而言，考察非根叶袋$\ell$及其父袋$p$。对任意变量$v\in B_\ell\setminus B_p$，由运行交集性质，$T_v$在袋树中连通；而叶节点$\ell$只与$p$相邻且$p\notin T_v$，故$T_v=\{\ell\}$，即$v$只出现在$B_\ell$中。再由边覆盖性质，$v$在当前图中的全部邻居必然全部落在$B_\ell$内，个数至多为$|B_\ell|-1\leq w$。于是消去$v$时新增的填充边两端也都落在$B_\ell$内，不破坏树分解的合法性；将$B_\ell\setminus B_p$全部消去后剩余$B_\ell\subseteq B_p$，直接删去叶节点$\ell$后余下袋树仍是当前剩余图的树分解。重复此过程直至只剩根袋，最后在根袋内按任意次序消去剩余变量，即得算法~\ref{alg:graph-dp-decomposition-to-order}。
+
+\begin{algorithm}[由树分解读出消元次序]
+\label{alg:graph-dp-decomposition-to-order}
+\begin{algorithmic}[1]
+\Require 宽度为$w$的树分解$(\mathcal T,\{B_u\})$及选定的根$r\in V(\mathcal T)$
+\Ensure 诱导宽度不超过$w$的消元次序$\pi$
+\State $\mathcal T'\gets\mathcal T$;\quad $\pi\gets [\ ]$
+\While{$|V(\mathcal T')|>1$}
+  \State 任取$\mathcal T'$的非根叶节点$\ell$（父节点为$p$）
+  \State 将$B_\ell\setminus B_p$中的变量按任意次序追加至$\pi$末尾
+  \State $\mathcal T'\gets\mathcal T'-\{\ell\}$
+\EndWhile
+\State 将$B_r$中剩余变量按任意次序追加至$\pi$末尾
+\State \Return $\pi$
+\end{algorithmic}
+\end{algorithm}
+
+以四环$1-2-3-4-1$的团树$\{1,2,4\}-\{2,3,4\}$为例即可直观看到这一双向转换：以$\{2,3,4\}$为根时，叶袋$\{1,2,4\}$独有变量为$1$，先消$1$（补边$\{2,4\}$）再在根袋依次消$2,3,4$，读回次序$(1,2,3,4)$；若换以$\{1,2,4\}$为根，则先消叶袋$\{2,3,4\}$独有的$3$（同样补入$\{2,4\}$）再消$1,2,4$，读出次序$(3,1,2,4)$，两条次序的诱导宽度均为$2$。
+
+合并定理~\ref{thm:graph-dp-elimination-decomposition}（消元次序$\to$树分解）与算法~\ref{alg:graph-dp-decomposition-to-order}（树分解$\to$消元次序）两个方向，即得树分解与变量消元的核心等价定理。
+
+\begin{theorem}[树宽等于最小诱导宽度]
+\label{thm:graph-dp-treewidth-induced-width}
+对任意非空有限无向图$\mathcal G$，
+\[
+\operatorname{tw}(\mathcal G)=\min_{\pi}\ \max_{v\in V}\ |N^+_\pi(v)|,
+\]
+其中$\pi$取遍$V$的全部消元次序。
+\end{theorem}
+
+\begin{proof}
+设右端最小值为$w^\ast$，取达到$w^\ast$的次序，由定理~\ref{thm:graph-dp-elimination-decomposition}得$\operatorname{tw}(\mathcal G)\leq w^\ast$；反之取宽度为$\operatorname{tw}(\mathcal G)$的树分解，由算法~\ref{alg:graph-dp-decomposition-to-order}及上述不变量读出诱导宽度不超过$\operatorname{tw}(\mathcal G)$的次序，得$w^\ast\leq\operatorname{tw}(\mathcal G)$。
+\end{proof}
+
+联立第~\ref{sec:graph-dp-chordal}小节的定理~\ref{thm:graph-dp-filled-chordal}，图的树宽、最小诱导宽度与最小弦化团数三者完全统一：
+\[
+\operatorname{tw}(\mathcal G)=\min_{\pi}\ \max_{v\in V}\ |N^+_\pi(v)|=\min_{\mathcal H}\ \omega(\mathcal H)-1,
+\]
+其中$\mathcal H$取遍$\mathcal G$的全部弦化。这一等式刻画的是三种视角下\emph{最优宽度}的相等，而不是具体对象的一一对应：多条不同消元次序收缩后可落回同一棵团树，同一棵团树换根或变换剥叶顺序也可读出多条同宽消元次序。至此，计算结构的定义、性质与构建已全部就绪，下一节起进入结构上的数值计算。

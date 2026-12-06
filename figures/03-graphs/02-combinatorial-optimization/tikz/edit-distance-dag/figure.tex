@@ -1,0 +1,98 @@
+\begin{tikzpicture}[
+    x=1mm,y=1mm,
+    >=Stealth,
+    font=\figurefont\fontsize{8}{10}\selectfont
+  ]
+  \colorlet{FigInk}{FigureInk}
+  \colorlet{FigMuted}{FigureMuted}
+  \colorlet{FigStroke}{FigureStroke}
+  \colorlet{FigBlue}{FigureBlue}
+  \colorlet{FigBlueFill}{FigureBlueFill}
+  \colorlet{FigGreen}{FigureGreen}
+  \colorlet{FigGreenFill}{FigureGreenFill}
+  \colorlet{FigYellow}{FigureYellow}
+  \colorlet{FigYellowFill}{FigureYellowFill}
+
+  \tikzset{
+    sbox/.style={rectangle,rounded corners=2pt,draw=FigBlue,fill=FigBlueFill,minimum width=13.5mm,minimum height=5.8mm,inner sep=1.2pt,line width=.6pt,text=FigInk,font=\figurefont\fontsize{7.5}{9}\selectfont},
+    stgt/.style={sbox,draw=FigYellow,fill=FigYellowFill,line width=.75pt},
+    gnode/.style={circle,draw=FigBlue,fill=FigBlueFill,minimum size=5.0mm,inner sep=0pt,line width=.55pt,text=FigInk,font=\figurefont\fontsize{7.5}{9}\selectfont},
+    gopt/.style={circle,draw=FigGreen,fill=FigGreenFill,minimum size=5.0mm,inner sep=0pt,line width=.8pt,text=FigInk,font=\figurefont\fontsize{7.5}{9}\selectfont},
+    arc/.style={->,draw=FigStroke,line width=.6pt,shorten >=.6pt,shorten <=.6pt},
+    faintarc/.style={->,draw=FigMuted,line width=.45pt,shorten >=.5pt,shorten <=.5pt},
+    optarc/.style={->,draw=FigGreen,line width=1.15pt,shorten >=.5pt,shorten <=.5pt},
+    wlabel/.style={font=\figurefont\fontsize{7.0}{8.5}\selectfont,text=FigInk,inner sep=1pt,fill=white},
+    hdr/.style={font=\figurefont\fontsize{7.2}{8.8}\selectfont,text=FigMuted},
+    subcap/.style={font=\figurefont\fontsize{7.5}{9}\selectfont,text=FigInk}
+  }
+
+  % Panel (a): Local incoming arcs into state (i,j)
+  \begin{scope}[xshift=0mm]
+    \node[sbox] (p00) at (0,20) {$(i-1,j-1)$};
+    \node[sbox] (p01) at (25,20) {$(i-1,j)$};
+    \node[sbox] (p10) at (0,2) {$(i,j-1)$};
+    \node[stgt] (p11) at (25,2) {$(i,j)$};
+
+    \draw[arc] (p01) -- node[wlabel,right=1pt] {删$a_i$（$1$）} (p11);
+    \draw[arc] (p10) -- node[wlabel,below=1.5pt] {插$b_j$（$1$）} (p11);
+    \draw[arc] (p00) -- node[wlabel,sloped,above=.5pt] {匹配$0$/替$1$} (p11);
+
+    \node[subcap] at (13.5,-8.5) {(a) 状态$(i,j)$的三条入弧};
+  \end{scope}
+
+  % Panel (b): 3x4 state-transition DAG for a=(A,B) -> b=(A,C,B)
+  \begin{scope}[xshift=56mm]
+    % Column & row headers
+    \node[hdr] at (0,27.5) {$j=0$};
+    \node[hdr] at (13,27.5) {$A$};
+    \node[hdr] at (26,27.5) {$C$};
+    \node[hdr] at (39,27.5) {$B$};
+
+    \node[hdr,anchor=east] at (-4.2,22) {$i=0$};
+    \node[hdr,anchor=east] at (-4.2,11) {$A$};
+    \node[hdr,anchor=east] at (-4.2,0) {$B$};
+
+    % Grid nodes with E(i,j) values
+    \node[gopt]  (n00) at (0,22)  {$0$};
+    \node[gnode] (n01) at (13,22) {$1$};
+    \node[gnode] (n02) at (26,22) {$2$};
+    \node[gnode] (n03) at (39,22) {$3$};
+
+    \node[gnode] (n10) at (0,11)  {$1$};
+    \node[gopt]  (n11) at (13,11) {$0$};
+    \node[gopt]  (n12) at (26,11) {$1$};
+    \node[gnode] (n13) at (39,11) {$2$};
+
+    \node[gnode] (n20) at (0,0)   {$2$};
+    \node[gnode] (n21) at (13,0)  {$1$};
+    \node[gnode] (n22) at (26,0)  {$1$};
+    \node[gopt]  (n23) at (39,0)  {$1$};
+
+    % Horizontal arcs (insert, cost 1)
+    \foreach \r in {0,1,2}{
+      \draw[faintarc] (n\r0) -- (n\r1);
+      \draw[faintarc] (n\r2) -- (n\r3);
+    }
+    \draw[faintarc] (n01) -- (n02);
+    \draw[faintarc] (n21) -- (n22);
+
+    % Vertical arcs (delete, cost 1)
+    \foreach \c in {0,1,2,3}{
+      \draw[faintarc] (n0\c) -- (n1\c);
+      \draw[faintarc] (n1\c) -- (n2\c);
+    }
+
+    % Non-optimal diagonal arcs
+    \draw[faintarc] (n01) -- (n12);
+    \draw[faintarc] (n02) -- (n13);
+    \draw[faintarc] (n10) -- (n21);
+    \draw[faintarc] (n11) -- (n22);
+
+    % Optimal path: (0,0) -> (1,1) -> (1,2) -> (2,3)
+    \draw[optarc] (n00) -- node[wlabel,pos=0.48] {$0$} (n11);
+    \draw[optarc] (n11) -- node[wlabel,above=1pt] {$1$} (n12);
+    \draw[optarc] (n12) -- node[wlabel,pos=0.48] {$0$} (n23);
+
+    \node[subcap] at (19.5,-8.5) {(b) $\bm a=(A,B)$到$\bm b=(A,C,B)$的状态图};
+  \end{scope}
+\end{tikzpicture}

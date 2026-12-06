@@ -1,0 +1,107 @@
+% 第8章第5节：集合覆盖问题（覆盖最小化模型；单位成本覆盖贪心；算法分析）。
+
+\section{集合覆盖问题}
+\label{sec:set-cover-problem}
+
+前两节解决的是“给定名额$k$或预算$B$，最大化覆盖量$F(S)$”。在设施选址、传感器部署与测试集压缩中，常常需要反过来提问：要求\emph{全部}目标元素都被覆盖，怎样挑选总成本最小的候选子集？这是与最大覆盖严格对偶的最小化组合优化问题——加权集合覆盖。
+
+\subsection{覆盖最小化模型}
+\label{sec:set-cover-model}
+
+给定待覆盖的有限全集与一批带成本的候选子集，要求用最低总成本拼出覆盖全集的并集。
+
+\begin{definition}[加权集合覆盖问题]
+\label{def:weighted-set-cover}
+设$U$是有限全集（$|U|=m$），$\mathcal C=\{C_1,C_2,\ldots,C_n\}\subseteq\mathcal P(U)$是满足$\bigcup_{i=1}^n C_i=U$的候选子集族，每个候选子集$C_i$配有正成本$w_i>0$。若指标子集$S\subseteq\{1,\ldots,n\}$满足$\bigcup_{i\in S}C_i=U$，称$S$为$U$的一个\term{集合覆盖}（set cover）。加权集合覆盖问题要求寻找总成本最小的集合覆盖：
+\begin{equation}
+  \mathrm{OPT}=\min\Bigl\{\sum_{i\in S}w_i\ \Big|\ S\subseteq\{1,\ldots,n\},\ \bigcup_{i\in S}C_i=U\Bigr\}.
+  \label{eq:weighted-set-cover}
+\end{equation}
+\end{definition}
+
+按第~\ref{chap:set-families-and-functions}章的集合函数视角，记覆盖函数$F(S)=\bigl|\bigcup_{i\in S}C_i\bigr|$，则式~\eqref{eq:weighted-set-cover}等价于在覆盖达满约束$F(S)=|U|$下最小化正权模函数$w(S)=\sum_{i\in S}w_i$。与第~\ref{sec:graph-cardinality-selection}节的基数约束最大覆盖相比，二者正好互换了目标函数与约束条件：前者固定成本上限求最大覆盖，后者固定全覆盖要求求最小成本。
+
+\subsection{单位成本覆盖贪心}
+\label{sec:set-cover-greedy}
+
+每一轮，算法面对尚未被覆盖的剩余元素集合$R\subseteq U$。选入候选子集$C_i$（要求$C_i\cap R\neq\varnothing$）需付出成本$w_i$，并能新覆盖$|C_i\cap R|=\Delta_F(i\mid S)$个元素；因此每个新覆盖元素分摊到的平均成本为$w_i/|C_i\cap R|$。贪心策略每轮都挑选平均单元素成本最低的候选子集（等价于单位成本边际覆盖增益$|C_i\cap R|/w_i$最大），直至$R=\varnothing$。
+
+\begin{algorithm}[加权集合覆盖贪心算法]
+\label{alg:weighted-set-cover-greedy}
+输入：有限全集$U$，候选子集族$\mathcal C=\{C_1,\ldots,C_n\}$（满足$\bigcup_{i=1}^n C_i=U$），正成本$w_1,\ldots,w_n>0$。输出：集合覆盖$S_{\mathrm g}\subseteq\{1,\ldots,n\}$及总成本$W$。
+\begin{enumerate}
+  \item 令$S_{\mathrm g}=\varnothing$，$R=U$，$W=0$。
+  \item 当$R\neq\varnothing$时重复：
+  \begin{enumerate}
+    \item 在所有满足$C_i\cap R\neq\varnothing$的候选中，选取使$w_i/|C_i\cap R|$最小的指标$i^\ast$（平局按编号升序）。
+    \item 令$S_{\mathrm g}\gets S_{\mathrm g}\cup\{i^\ast\}$，$W\gets W+w_{i^\ast}$，$R\gets R\setminus C_{i^\ast}$。
+  \end{enumerate}
+  \item 输出$S_{\mathrm g}$与$W$。
+\end{enumerate}
+\end{algorithm}
+
+\begin{example}[四元素上的加权覆盖贪心与紧例结构]
+\label{ex:set-cover-harmonic-tight}
+取$U=\{1,2,3,4\}$，候选子集为四个单元素集$C_1=\{1\},C_2=\{2\},C_3=\{3\},C_4=\{4\}$以及全集$C_0=\{1,2,3,4\}$，成本依次设为
+\[
+  w_1=\frac{1}{4},\quad w_2=\frac{1}{3},\quad w_3=\frac{1}{2},\quad w_4=1,\quad w_0=1+\varepsilon\quad(0<\varepsilon<\tfrac{1}{12}).
+\]
+追踪算法~\ref{alg:weighted-set-cover-greedy}（见图~\ref{fig:v1-set-cover-charging}）：
+\begin{itemize}
+  \item 第$1$轮：$R=\{1,2,3,4\}$。$C_1$的均价为$\frac{1/4}{1}=0.25$，$C_0$的均价为$\frac{1+\varepsilon}{4}>0.25$，算法选$C_1$，元素$1$分摊价格$p(1)=\frac{1}{4}$；
+  \item 第$2$轮：$R=\{2,3,4\}$。$C_2$均价$\frac{1}{3}$，$C_0$均价$\frac{1+\varepsilon}{3}>\frac{1}{3}$，算法选$C_2$，$p(2)=\frac{1}{3}$；
+  \item 第$3$轮：$R=\{3,4\}$。$C_3$均价$\frac{1}{2}$，$C_0$均价$\frac{1+\varepsilon}{2}>\frac{1}{2}$，算法选$C_3$，$p(3)=\frac{1}{2}$；
+  \item 第$4$轮：$R=\{4\}$。$C_4$均价$1$，$C_0$均价$1+\varepsilon>1$，算法选$C_4$，$p(4)=1$。
+\end{itemize}
+贪心算法选出$\{1,2,3,4\}$，总成本$w(S_{\mathrm g})=\frac{1}{4}+\frac{1}{3}+\frac{1}{2}+1=\frac{25}{12}=H_4$；而最优覆盖只需单选$C_0$，成本$\mathrm{OPT}=1+\varepsilon$。当$\varepsilon\to0^+$时，比值$w(S_{\mathrm g})/\mathrm{OPT}$任意逼近第$4$个调和数$H_4$。
+\end{example}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=109.407mm]{figures/01-sets-and-univariate-calculus/02-combinatorics/tikz/set-cover-charging/figure.pdf}
+  \caption{加权集合覆盖贪心的元素费用分摊与$H_d$紧例。(a) 全集$U=\{1,2,3,4\}$上，$C_0$总成本$1+\varepsilon$而单元素集成本依次为$1/4,1/3,1/2,1$，贪心逐轮均选单元素集；(b) 每个元素首次被覆盖时分摊到的价格满足$p(u_j)\leq w_i/(k-j+1)$，总成本之和被调和数$H_d=\sum_{j=1}^d 1/j$控制。}
+  \label{fig:v1-set-cover-charging}
+\end{figure}
+
+\subsection{算法分析}
+\label{sec:set-cover-analysis}
+
+例~\ref{ex:set-cover-harmonic-tight}表明，对最大候选集大小为$d$的集合覆盖问题，贪心算法的近似比不可能优于调和数$H_d=\sum_{j=1}^d\frac{1}{j}$。下面用Chvátal的元素费用分摊论证证明：$H_d$同时也恰好是精确的最坏情形上界。
+
+\begin{theorem}[加权集合覆盖贪心的谐波近似保证]
+\label{thm:set-cover-harmonic-bound}
+设$d=\max_{1\leq i\leq n}|C_i|\geq1$，记调和数$H_d=\sum_{j=1}^d\frac{1}{j}$。算法~\ref{alg:weighted-set-cover-greedy}在至多$\min\{n,m\}$轮内终止并输出合法集合覆盖$S_{\mathrm g}$，且对任意合法覆盖$S^\ast$均满足
+\begin{equation}
+  w(S_{\mathrm g})\leq H_d\,w(S^\ast)\leq (\ln d+1)\,w(S^\ast).
+  \label{eq:set-cover-harmonic-bound}
+\end{equation}
+\end{theorem}
+\begin{proof}
+\textbf{可行性与停止性。}因$\bigcup_{i=1}^n C_i=U$，只要$R\neq\varnothing$就至少存在一个候选$C_i$满足$|C_i\cap R|\geq1$。每轮至少覆盖$1$个新元素且不会重复选取已完全覆盖的候选集，故循环至多执行$\min\{n,m\}$轮即停于$R=\varnothing$，输出$S_{\mathrm g}$必为合法集合覆盖。
+
+\textbf{近似比证明（元素费用分摊法）。}设算法共执行$T$轮，第$t$轮选入指标$i_t$，令$R_{t-1}$为第$t$轮开始前尚未覆盖的元素集合，$N_t=C_{i_t}\cap R_{t-1}$为该轮新覆盖的元素集合（$r_t=|N_t|\geq1$）。把该轮付出的成本$w_{i_t}$均匀分摊到本轮新覆盖的每个元素上，即对每个$u\in N_t$定义价格
+\[
+  p(u)=\frac{w_{i_t}}{|N_t|}=\frac{w_{i_t}}{|C_{i_t}\cap R_{t-1}|}.
+\]
+因为$N_1,\ldots,N_T$构成全集$U$的一个两两不交划分，每个元素$u\in U$恰好被定价一次，于是
+\begin{equation}
+  w(S_{\mathrm g})=\sum_{t=1}^{T}w_{i_t}=\sum_{t=1}^{T}\sum_{u\in N_t}p(u)=\sum_{u\in U}p(u).
+  \label{eq:set-cover-price-sum}
+\end{equation}
+
+现在固定任意一个候选子集$C_i$（令$k=|C_i|\leq d$），将$C_i$中的元素按它们被算法~\ref{alg:weighted-set-cover-greedy}首次覆盖的先后次序排为$u_1,u_2,\ldots,u_k$（同一轮覆盖的任意排序）。考察第$j$个元素$u_j$被覆盖的那一轮$t$：在该轮开始前，$u_j,u_{j+1},\ldots,u_k$这$k-j+1$个元素都尚未被覆盖，因此$|C_i\cap R_{t-1}|\geq k-j+1$。按贪心选择规则，$i_t$的均价不超过候选$i$在该轮的均价，故
+\[
+  p(u_j)=\frac{w_{i_t}}{|C_{i_t}\cap R_{t-1}|}\leq \frac{w_i}{|C_i\cap R_{t-1}|}\leq \frac{w_i}{k-j+1}.
+\]
+对$j=1,\ldots,k$求和，得到单个候选子集内所有元素的分摊价格总和上界：
+\[
+  \sum_{u\in C_i}p(u)=\sum_{j=1}^{k}p(u_j)\leq w_i\sum_{j=1}^{k}\frac{1}{k-j+1}=H_k\,w_i\leq H_d\,w_i.
+\]
+最后对最优覆盖$S^\ast$中的全部指标$i\in S^\ast$求和。因为$\bigcup_{i\in S^\ast}C_i=U$且每个$p(u)>0$，结合式~\eqref{eq:set-cover-price-sum}即得
+\[
+  w(S_{\mathrm g})=\sum_{u\in U}p(u)\leq \sum_{i\in S^\ast}\sum_{u\in C_i}p(u)\leq H_d\sum_{i\in S^\ast}w_i=H_d\,w(S^\ast).
+\]
+至于对数上界$H_d\leq \ln d+1$，对每个$j\geq2$有$\frac{1}{j}\leq\ln\frac{j}{j-1}$（因$\mathrm e^{1/j}\leq \frac{j}{j-1}$，即$(1-1/j)\mathrm e^{1/j}\leq1$，第三部分微积分将用指数函数凸性严格验证），裂项相加即得$H_d=1+\sum_{j=2}^d\frac{1}{j}\leq 1+\ln d$。
+\end{proof}
+
+从计算复杂度看，算法~\ref{alg:weighted-set-cover-greedy}至多执行$\min\{n,m\}$轮，每轮遍历至多$n$个候选子集更新剩余交集大小，总时间复杂度为$O(n\sum_{i=1}^n|C_i|)$（若用元素到所属候选集的倒排索引维护各$|C_i\cap R|$，整体扫描开销可进一步降至$O(\sum_{i=1}^n|C_i|\log n)$）。与第~\ref{sec:graph-cardinality-selection}节的常数近似比$1-e^{-1}$不同，集合覆盖的近似比$H_d\approx\ln d$随候选集最大规模对数增长；把例~\ref{ex:set-cover-harmonic-tight}推广到$d$个元素（单元素成本依次为$1/d,1/(d-1),\ldots,1$，全集成本$1+\varepsilon$），即可看到$H_d$是贪心算法无法逾越的紧界。

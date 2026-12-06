@@ -1,0 +1,65 @@
+% 第9章第1节：子集选择基础（问题模型；评价准则；逐轮贪心框架）。
+
+\section{子集选择基础}
+\label{sec:subset-selection-foundations}
+
+不同的组合优化问题表面上形态各异：有的在若干备选项目中按分组名额筛选，有的在区域内布置有限个传感器以扩大覆盖，有的则在固定经费下挑选最具性价比的组合。把它们的共同骨架抽象出来，就能看清：究竟是目标函数的性质，还是可行集族的结构，决定了简单贪心能否给出精确解或有保证的近似解。
+
+\subsection{问题模型}
+\label{sec:subset-selection-model}
+
+\begin{definition}[约束子集选择问题]
+\label{def:subset-selection-problem}
+设$V$为有限底集（$|V|=n$），$\mathcal F\subseteq\mathcal P(V)$为非空\term{可行集族}（feasible family），$F:\mathcal P(V)\to\mathbb R$为目标集合函数。约束子集选择（最大化）问题要求寻找可行子集$S\in\mathcal F$，使目标值尽可能大：
+\begin{equation}
+  \mathrm{OPT}=\max_{S\in\mathcal F}F(S).
+  \label{eq:subset-selection-general}
+\end{equation}
+\end{definition}
+
+一个子集选择实例由目标函数$F$与可行集族$\mathcal F$两部分共同决定。
+\begin{itemize}
+  \item \textbf{目标函数类别}：最简单的是第~\ref{sec:graph-setfn-modularity}小节的模函数$F(S)=c_0+\sum_{v\in S}w_v$，各元素贡献彼此独立；进一步是第~\ref{sec:graph-setfn-submodularity}小节的归一化单调次模函数（如覆盖函数），元素之间存在边际收益递减；若既不满足模性也不满足次模性，元素之间可能出现任意协同或互补。
+  \item \textbf{约束结构}：常见可行集族包括基数约束$\{S:|S|\leq k\}$、分组名额上限约束、分层累计名额约束、预算约束$\{S:\sum_{v\in S}c_v\leq B\}$以及各类互斥冲突约束。
+  \item \textbf{计算与求值口径}：沿用第~\ref{sec:setfn-evaluation-rules}小节的口径，规模较大时$F$与$\mathcal F$都不是以$2^n$长度的完整表给出，而是通过两条黑盒规则访问：给定$S$，一次\emph{函数求值}返回$F(S)$（代价记为$\tau$），一次\emph{可行性判定}回答$S\in\mathcal F$是否成立（代价记为$T_{\mathrm{ind}}$）。分析算法效率时，将调用次数与单次调用代价分开计数。
+\end{itemize}
+
+\subsection{评价准则}
+\label{sec:subset-selection-criteria}
+
+由于可行子集个数往往达到指数级，多项式时间算法未必总能找到全局最大值$\mathrm{OPT}$。评价一个子集选择算法时，区分两类最坏情形保证。
+
+\paragraph{精确最优与近似比}
+若对某类问题中的每一个实例，算法输出的可行子集$S\in\mathcal F$都达到全局最优值$\mathrm{OPT}$，称该算法对该类问题\emph{精确最优}。对于非负目标的最大化问题，若对每个实例都有
+\begin{equation}
+  F(S)\geq\alpha\,\mathrm{OPT},
+  \label{eq:subset-selection-approx-ratio}
+\end{equation}
+其中常数$\alpha\in(0,1]$与底集规模$n$无关，则称算法具有$\alpha$-\term{近似保证}（approximation guarantee），$\alpha$称为最坏情形近似比（$\alpha=1$即退化为精确最优）。对称地，对于第~\ref{sec:set-cover-problem}节将遇到的正权最小化问题（$\mathrm{OPT}=\min_{S\in\mathcal F}w(S)$），若算法输出的可行解满足$w(S)\leq \rho\,\mathrm{OPT}$（$\rho\geq1$），则称算法具有$\rho$-近似保证（$\rho$允许依赖实例参数，如最大子集规模$d$）。
+
+\paragraph{归一化与结构假设的必要性}
+讨论乘性近似比~\eqref{eq:subset-selection-approx-ratio}时，通常要求$F$非负且归一化（$F(\varnothing)=0$）：若把$F$整体加上一个很大的正数$C$，比值$(F(S)+C)/(\mathrm{OPT}+C)$会人为趋近于$1$而掩盖真实差距；若允许$F$取负值，乘性比例本身也会失去意义。
+
+如果没有任何关于$F$的结构假设，仅靠多项式次黑盒求值不可能获得任何常数近似比。考虑底集$V$（$|V|=n$）与基数约束$|S|\leq k$（$k=\lfloor n/2\rfloor$）：在所有$k$元子集中暗中挑出一个目标子集$S^\star$，令$F(S^\star)=1$而其余所有子集均取$F(S)=0$。在询问到$S^\star$之前，算法从黑盒中看到的返回值全为$0$，无法区分剩余的候选子集；因此任何确定性算法在最坏情形下都至少要询问$\binom nk$次，才能保证区分出$S^\star$。由此可见，一切高效的精确或近似算法都必须依赖$F$与$\mathcal F$的特定组合结构。
+
+\subsection{逐轮贪心框架}
+\label{sec:subset-selection-greedy-framework}
+
+在没有全局枚举能力时，最自然的启发式是从空集出发，每轮在保持可行的前提下选入一个当前看来最有利的候选元素，且选入后不再撤销。
+
+为了让“从空集出发逐步添加元素”的过程合理，可行集族$\mathcal F$首先应当满足两条基本前提：
+\begin{enumerate}
+  \item \textbf{非空性}：$\varnothing\in\mathcal F$，使算法有合法的起点；
+  \item \textbf{\term{遗传性}}（hereditary property，亦称向下封闭性）：若$B\in\mathcal F$且$A\subseteq B$，则$A\in\mathcal F$，即任何可行解的子集仍然可行。
+\end{enumerate}
+满足这两条性质的二元组$(V,\mathcal F)$正是第~\ref{sec:set-family-structures}小节引入的独立集系统，其中的可行子集也称为独立集。
+
+在独立集系统上，逐轮贪心框架统一写为：初始化$S=\varnothing$；每轮构造当前可扩充的候选集合$Q=\{v\in V\setminus S:S\cup\{v\}\in\mathcal F\}$，若$Q$为空或满足停止条件则输出$S$，否则按选定的评分规则（例如元素权重$w_v$、当前边际增益$\Delta(v\mid S)$或单位成本增益$\Delta(v\mid S)/c_v$）从$Q$中选出得分最高的元素并入$S$。
+
+后四节依次考察这一框架在四类核心组合优化问题中的表现：
+\begin{itemize}
+  \item 第~\ref{sec:exact-greedy-selection}节：目标为非负模函数，寻找哪些可行集族$\mathcal F$能让按权重降序的贪心算法求得\emph{精确最优解}（拟阵与Rado--Edmonds定理）；
+  \item 第~\ref{sec:graph-cardinality-selection}节：约束固定为基数约束$|S|\leq k$，目标放宽为归一化单调次模函数，建立边际增益贪心的$1-e^{-1}$近似保证与惰性贪心加速；
+  \item 第~\ref{sec:graph-budget-selection}节：约束进一步放宽为不等正成本的预算约束，检验单位成本贪心的可行性、复杂度与近似失效边界；
+  \item 第~\ref{sec:set-cover-problem}节：转向对偶的最小成本覆盖方向，研究加权集合覆盖问题的单位成本覆盖贪心与谐波数$H_d$对数近似保证。
+\end{itemize}
