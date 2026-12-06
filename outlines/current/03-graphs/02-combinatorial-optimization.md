@@ -22,7 +22,7 @@
 - **4.1.1 问题的定义**：以全体有限行走成本的下确界定义最短路距离（`def:graph-opt-shortest-path`），区分单源与全源最短路，并以`\paragraph{编辑距离}`演示状态图建模（配图`fig:graph-opt-edit-distance-dag`与表`tab:graph-opt-edit-distance`）。
 - **4.1.2 问题的三类结果**：建立定理`thm:graph-opt-distance-trichotomy`区分不可达（$+\infty$）、受可达负环影响（$-\infty$）与有限简单路径达到三类结果（配图`fig:graph-opt-distance-outcomes`），说明全源无$-\infty$当且仅当全图无负环，并以`\paragraph{无向图中的负边}`说明双向弧转换的限制。
 - **4.1.3 松弛操作**：定义距离标签、前驱指针与逐弧松弛（配图`fig:graph-opt-relaxation`），以`\paragraph{上界不变量}`归纳证明有限标签总有实际行走见证。
-- **4.1.4 最优性条件**：以`\paragraph{单源最短路}`（`thm:graph-opt-optimality`）与`\paragraph{全源最短路}`（`thm:graph-opt-apsp-optimality`）证明上界见证加逐弧三角不等式刻画最优距离；以`\paragraph{局部不动点方程的局限}`用零权环反例说明路线见证的必要性；以`\paragraph{路线恢复}`证明单份前驱数组在标签稳定后于有限距离顶点上无环且回溯得最短路树。
+- **4.1.4 最优性条件**：以`\paragraph{单源最短路}`（`thm:graph-opt-optimality`）与`\paragraph{全源最短路}`（`thm:graph-opt-apsp-optimality`）证明上界见证加逐弧三角不等式刻画最优距离，并补充含可达负环时对$-\infty$集合$N$的出弧封闭检验条件；以`\paragraph{局部不动点方程的局限}`用零权环反例说明路线见证的必要性；以`\paragraph{路线恢复}`证明单份前驱数组在标签稳定后于有限距离顶点上无环且回溯得最短路树。
 
 ### 4.2 单源最短路
 - **4.2.1 有向无环图上的最短路**：

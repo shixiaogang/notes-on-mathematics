@@ -3,7 +3,7 @@
 
 得到谱近似图后，一个直接用途是辅助求解原图上的拉普拉斯方程$\bm L_G\bm x=\bm b$。
 
-迭代求解的基本思路如下：给定当前近似解$\bm x$，先在原图上计算残差$\bm r=\bm b-\bm L_G\bm x$。若直接求解$\bm L_G\bm z=\bm r$并用$\bm x+\bm z$修正，虽能一步得到精确解，但计算代价与原问题相同。预条件方法改为在边数更少的谱近似图$\mathcal H$上求解$\bm L_H\bm z=\bm r$，以$\bm z$作为修正方向；尽管$\bm L_H$与$\bm L_G$并不完全相同，但当两者谱近似程度较高时，修正方向偏差有限，沿该方向更新并回到原图重新计算残差即可逐步逼近真解。每轮由原图计算残差保证精度，由稀疏图提供修正方向降低单步开销。
+迭代求解的基本思路如下：给定当前近似解$\bm x$，先在原图上计算残差$\bm r=\bm b-\bm L_G\bm x$。若直接求解$\bm L_G\bm z=\bm r$并用$\bm x+\bm z$修正，虽能一步得到精确解，但计算代价与原问题相同。预条件方法改为在边数更少的谱近似图$\mathcal H$上求解$\bm L_H\bm z=\bm r$得到\emph{预条件残差}$\bm z$，再将其与前一轮搜索方向线性组合成$\bm L_G$-共轭搜索方向$\bm p$；当$\bm L_H$与$\bm L_G$谱近似程度较高时，预条件系统条件数接近$1$，仅需少数几轮即可逼近真解。每轮由原图计算矩阵向量乘与残差保证精度，由稀疏图求解预条件残差降低单步开销。
 
 设原图$\mathcal G$连通，相容右端$\bm b\in\bm 1^\perp$，取$\mathcal G$的一个$\varepsilon$谱近似图$\mathcal H$（$0<\varepsilon<1$），以其拉普拉斯矩阵$\bm M=\bm L_H$作为预条件矩阵。在正交补空间$\bm 1^\perp$上，$\bm L_G$与$\bm M$均对称正定。下面的定理给出预条件算子的条件数上界以及\term{预条件共轭梯度法}（preconditioned conjugate gradient method，PCG）的收敛速度。
 
@@ -53,7 +53,7 @@
 直接对$\bm A\bm y=\bm M^{-1/2}\bm b$应用第~\ref{sec:electrical-numerical-solve}小节的共轭梯度误差界~\eqref{eq:electrical-cg-error}，即得式~\eqref{eq:graph-sparse-preconditioned-cg-error}。
 \end{proof}
 
-在实际执行预条件共轭梯度法时，无需显式计算平方根$\bm M^{1/2}$，而是在原坐标下每轮只做两项核心操作：先在原图$\mathcal G$上计算一次矩阵向量乘法$\bm L_G\bm p$以更新步长与残差$\bm r$，再在稀疏图$\mathcal H$上求解一次预条件方程$\bm M\bm z=\bm r$以获得修正方向$\bm z$（完整算法递推见\BookChapterRef{chap:krylov-methods}{卷二“Krylov子空间法”章}）。
+在实际执行预条件共轭梯度法时，无需显式计算平方根$\bm M^{1/2}$，而是在原坐标下每轮只做两项核心操作：先在原图$\mathcal G$上计算一次矩阵向量乘法$\bm L_G\bm p^{(k)}$以更新步长$\alpha_k$、迭代解$\bm x^{(k+1)}$与残差$\bm r^{(k+1)}$，再在稀疏图$\mathcal H$上求解一次预条件方程$\bm M\bm z^{(k+1)}=\bm r^{(k+1)}$（在$\bm 1^\perp$上取零均值解）得到预条件残差$\bm z^{(k+1)}$，最后由$\bm p^{(k+1)}=\bm z^{(k+1)}+\beta_k\bm p^{(k)}$（其中$\beta_k=\frac{(\bm r^{(k+1)})^\top\bm z^{(k+1)}}{(\bm r^{(k)})^\top\bm z^{(k)}}$，首轮取$\bm p^{(0)}=\bm z^{(0)}$）合成新的共轭搜索方向（完整算法递推见\BookChapterRef{chap:krylov-methods}{卷二“Krylov子空间法”章}；若每轮直接沿$\bm z^{(k)}$更新而不叠加$\beta_k\bm p^{(k)}$，则退化为预条件最速下降法）。
 
 若采用单点接地方式，只需在$\mathcal G$和$\mathcal H$中选取同一个接地点$q$：将接地点坐标取零的向量代入式~\eqref{eq:graph-spectral-approximation-energy}，即知两个$(n-1)\times(n-1)$约化正定矩阵$\overline{\bm L}_G$与$\overline{\bm M}=\overline{\bm L}_H$满足完全相同的谱近似界和条件数上界~\eqref{eq:graph-sparse-preconditioned-condition}。
 
@@ -67,25 +67,36 @@
 
 还有一个方向（如$(1,-1,1,-1)^\top/2$归一化），也可核对对角边上差为零。因此四环$\bm M$在$\bm u$方向的特征值是$2$，添对角边后$\bm L_G$在同方向变为$4$，而其余两个方向上两图一样。预条件矩阵$\bm A$的三个特征值为$1,1,2$。通用界$\varepsilon=1/2$给出条件数上界$(1+1/2)/(1-1/2)=3$，覆盖了实际条件数$2$。
 
-用同一例子走一轮迭代。设右端$\bm b=\bm u+\bm v$，初值为零。第一次残差就是$\bm b$。在四环上解$\bm M\bm z=\bm b$，得到$\bm z=(\bm u+\bm v)/2$。
-
-沿$\bm z$更新时，步长由原图决定。因为$\bm u,\bm v$正交且长度平方都是$2$，
+用同一例子走完两轮PCG迭代。设右端$\bm b=\bm u+\bm v$，初值$\bm x^{(0)}=\bm 0$，初始残差$\bm r^{(0)}=\bm b$。第一轮（$k=0$），在四环上解$\bm M\bm z^{(0)}=\bm r^{(0)}$，得预条件残差$\bm z^{(0)}=(\bm u+\bm v)/2$，首轮搜索方向即取$\bm p^{(0)}=\bm z^{(0)}$。步长由原图决定：因为$\bm u,\bm v$正交且长度平方都是$2$，
 \[
-\bm b^\top\bm z=2,
+(\bm r^{(0)})^\top\bm z^{(0)}=2,
 \qquad
-\bm z^\top\bm L_G\bm z=3.
+(\bm p^{(0)})^\top\bm L_G\bm p^{(0)}=3,
 \]
-步长为$2/3$。更新后$\bm x^{(1)}=(\bm u+\bm v)/3$。残差为
+故步长$\alpha_0=2/3$，更新得$\bm x^{(1)}=(\bm u+\bm v)/3$，新残差为
 \[
-\bm b-\bm L_G\bm x^{(1)}
+\bm r^{(1)}=\bm b-\bm L_G\bm x^{(1)}
 =\frac{-\bm u+\bm v}{3}.
 \]
-这个残差还含两个方向，下一轮用它继续修正。图~\ref{fig:sparsification-preconditioner-step}把两张图的分工画了出来：四环给出修正方向，原图决定步长和检验残差。
+
+第二轮（$k=1$），先在四环上解$\bm M\bm z^{(1)}=\bm r^{(1)}$得预条件残差$\bm z^{(1)}=(-\bm u+\bm v)/6$，算出$(\bm r^{(1)})^\top\bm z^{(1)}=2/9$，从而组合系数$\beta_0=\frac{2/9}{2}=\frac19$。新共轭搜索方向为
+\[
+\bm p^{(1)}=\bm z^{(1)}+\beta_0\bm p^{(0)}
+=\frac{-\bm u+\bm v}{6}+\frac{\bm u+\bm v}{18}
+=\frac{-\bm u+2\bm v}{9},
+\]
+与$\bm z^{(1)}$不同且满足$(\bm p^{(0)})^\top\bm L_G\bm p^{(1)}=0$。再由原图算出$(\bm p^{(1)})^\top\bm L_G\bm p^{(1)}=8/27$、步长$\alpha_1=\frac{2/9}{8/27}=\frac34$，更新得
+\[
+\bm x^{(2)}=\bm x^{(1)}+\alpha_1\bm p^{(1)}
+=\frac{\bm u+\bm v}{3}+\frac{-\bm u+2\bm v}{12}
+=\frac14\bm u+\frac12\bm v,
+\]
+核对$\bm L_G\bm x^{(2)}=\bm u+\bm v=\bm b$，残差$\bm r^{(2)}=\bm 0$，两轮即得精确解（因为$\bm A$在$\operatorname{span}\{\bm u,\bm v\}$上只有两个不同特征值）。图~\ref{fig:sparsification-preconditioner-step}把两张图的分工画了出来：四环求解预条件残差，原图配合共轭方向计算步长与残差。
 
 \begin{BookInlineFigure}
   \centering
   \includegraphics{figures/03-graphs/04-matrices-and-spectra/tikz/sparsification-preconditioner-step/figure.pdf}
-  \caption{四点五边图的预条件迭代。（a）原图$\mathcal G$和删去对角边后的四环$\mathcal H$。（b）第一轮用$\mathcal H$的拉普拉斯求方向，用$\mathcal G$的拉普拉斯计算步长和残差。}
+  \caption{四点五边图的预条件共轭梯度迭代。（a）原图$\mathcal G$和删去对角边后的四环$\mathcal H$。（b）每轮先用$\mathcal H$的拉普拉斯求预条件残差$\bm z^{(k)}$，再合成共轭搜索方向$\bm p^{(k)}$并由原图$\mathcal G$计算步长与残差。}
   \label{fig:sparsification-preconditioner-step}
 \end{BookInlineFigure}
 

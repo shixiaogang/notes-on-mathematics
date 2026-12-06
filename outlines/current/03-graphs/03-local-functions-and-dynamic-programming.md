@@ -111,6 +111,6 @@
 - **14.5 计算代价分析**（[05-cost.tex](../../../tex/03-graphs/03-local-functions-and-dynamic-programming/05-tree-decomposition-dp/05-cost.tex)）：
   - **14.5.1 状态表的规模**：交代四类表格规模，对比异构状态乘积与$q^{w+1}$上界（图`fig:graph-dp-table-size`）。
   - **14.5.2 时间复杂度**：推导单遍向上求值（式`eq:graph-dp-upward-time`），概括配置恢复、保留集查询、两遍前后缀和消息、结构构建分摊及计数位宽与对数域稳定化。
-  - **14.5.3 存储复杂度**：分析流式内部枚举降阶、消息存活前沿（式`eq:graph-dp-frontier-space`、图`fig:graph-dp-message-frontier`）及回溯表常驻空间（式`eq:graph-dp-backtrack-space`）。
+  - **14.5.3 存储复杂度**：分析流式内部枚举降阶、消息存活前沿（式`eq:graph-dp-frontier-space`、图`fig:graph-dp-message-frontier`）及回溯表与条件查询（含$B_r\supsetneq R$时的根回溯表$b_r$）常驻空间（式`eq:graph-dp-backtrack-space`）。
   - **14.5.4 中间结果的保留策略**：按保留程度递减系统比较全部缓存、部分缓存（式`eq:graph-dp-local-recompute`、`eq:graph-dp-recompute-cost`与检查点分段重算）、用后释放与按需重算四种策略，并附对照表`tab:graph-dp-retention-strategies`。
 - **14.6 本章小结**（[06-summary.tex](../../../tex/03-graphs/03-local-functions-and-dynamic-programming/05-tree-decomposition-dp/06-summary.tex)）：收束第三部分并过渡至第四部分《图的矩阵与谱》。

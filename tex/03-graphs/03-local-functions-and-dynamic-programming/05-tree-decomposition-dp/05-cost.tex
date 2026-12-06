@@ -13,7 +13,7 @@
 |\mathcal X_U|=\prod_{i\in U}|\mathcal X_i|,
 \label{eq:graph-dp-subset-config-count}
 \end{equation}
-其中约定空集满足$|\mathcal X_\varnothing|=1$。计算中涉及四类表格：袋$u$的合并表$g_u$有$|\mathcal X_{B_u}|$项，接口消息$m_{u\to p}$与回溯表$b_u$各有$|\mathcal X_{S_u}|$项（回溯表每项存$|I_u|$个状态），保留集查询输出表$F_R$有$|\mathcal X_R|$项。
+其中约定空集满足$|\mathcal X_\varnothing|=1$。计算中涉及四类表格：袋$u$的合并表$g_u$有$|\mathcal X_{B_u}|$项，接口消息$m_{u\to p}$与回溯表$b_u$各有$|\mathcal X_{S_u}|$项（回溯表每项存$|I_u|$个状态），保留集查询输出表$F_R$有$|\mathcal X_R|$项（若还需恢复条件最优配置且$B_r\supsetneq R$，根回溯表$b_r$另有$|\mathcal X_R|$项、每项存$|B_r\setminus R|$个状态）。
 
 宽度为$w$时，袋表至多$q^{w+1}$项，无冗余团树的接口表至多$q^w$项；宽度处于指数位置（例如$q=10,w=10$时单袋达$10^{11}$项），故低树宽与适度的保留集规模是精确计算成立的关键。但$q^{w+1}$只是统一上界，异构状态空间中同宽结构的实际规模可能相差悬殊：图~\ref{fig:graph-dp-table-size}中两个大小均为$3$的袋（宽度同为$2$），分别有$2^3=8$项与$2\times2\times10=40$项。因此比较候选结构或执行贪心选序时，应直接按各袋实际乘积$\prod_{i\in B_u}|\mathcal X_i|$评估。
 
@@ -62,7 +62,11 @@ M_{\mathrm{frontier}}=\max_t\sum_{e\in\mathcal F_t}|\mathcal X_{S_e}|.
 M_{\mathrm{back}}=\sum_{u\neq r}|\mathcal X_{S_u}|\cdot|I_u|=O(n\,q^w).
 \label{eq:graph-dp-backtrack-space}
 \end{equation}
-保留集条件查询则还须容纳$|\mathcal X_R|$项输出表。
+对于保留集$R$的条件查询（在宽度为$w_R$的$\mathcal G_R$树分解上），若仅需输出条件表$F_R$，无需保存回溯表，峰值空间为消息存活前沿加$|\mathcal X_R|$项输出表；若还需恢复条件最优配置，则除输出表$F_R$与非根节点回溯表外，当$B_r\supsetneq R$时还须计入根回溯表$b_r$的$|\mathcal X_R|\cdot|B_r\setminus R|$个状态，回溯存储总量为
+\[
+\sum_{u\neq r}|\mathcal X_{S_u}|\cdot|I_u|+|\mathcal X_R|\cdot|B_r\setminus R|=O(n\,q^{w_R})
+\]
+（当$|B_r\setminus R|\geq 1$时必有$|R|\leq w_R$，故$|\mathcal X_R|\leq q^{w_R}$，而$B_r=R$时新增项为零）。
 
 \subsection{中间结果的保留策略}
 \label{sec:graph-dp-time-memory-tradeoff}
@@ -87,7 +91,7 @@ g_u(\bm x^\star_{S_u},\bm x_{I_u})=\Phi_u(\bm x^\star_{S_u},\bm x_{I_u})+\sum_{c
 T_{\mathrm{recomp}}=\sum_{u\neq r}|\mathcal X_{I_u}|\bigl(|A_u|+|\operatorname{ch}(u)|+1\bigr)=\sum_{u\neq r}\frac{|\mathcal X_{B_u}|}{|\mathcal X_{S_u}|}\bigl(|A_u|+|\operatorname{ch}(u)|+1\bigr).
 \label{eq:graph-dp-recompute-cost}
 \end{equation}
-对比式~\eqref{eq:graph-dp-upward-time}可见，每个袋的重算量都比向上求值缩小了$|\mathcal X_{S_u}|$倍：只要接口非空（$|\mathcal X_{S_u}|\geq2$），就有$T_{\mathrm{recomp}}\leq T_{\mathrm{up}}/2$；在接口较宽而内部变量较少的常见情形下（如$|\mathcal X_{S_u}|\approx q^w$且$|I_u|=1$），重算耗时仅为向上求值的$O(q^{-w})$，几乎不增加总体运行时间便省去了全部回溯表。
+对比式~\eqref{eq:graph-dp-upward-time}可见，每个袋的重算量都比向上求值缩小了$|\mathcal X_{S_u}|$倍：只要各非根接口均满足$|\mathcal X_{S_u}|\geq2$，就有$T_{\mathrm{recomp}}\leq T_{\mathrm{up}}/2$；在接口较宽而内部变量较少的常见情形下（如$|\mathcal X_{S_u}|\approx q^w$且$|I_u|=1$），重算耗时仅为向上求值的$O(q^{-w})$，几乎不增加总体运行时间便省去了全部回溯表。
 
 若袋数$N$极大，使全部向上消息的空间$M_{\mathrm{msg}}=O(Nq^w)$仍超出内存上限，还可进一步只缓存少量\emph{检查点消息}，恢复落入相邻检查点之间时仅重新计算该局部区段的向上消息：按步长$\sqrt{N}$设置检查点可将存储压至$O(\sqrt{N}\,q^w)$而时间仅乘以常数因子；改用树重心递归分治设置检查点，则可将存储压至$O(q^w\log N)$，时间乘以$O(\log N)$因子。
 
@@ -116,6 +120,6 @@ T_{\mathrm{recomp}}=\sum_{u\neq r}|\mathcal X_{I_u}|\bigl(|A_u|+|\operatorname{c
     按需重算 & 条件查询少数$m$个指定$\bm x_R$ & 每轮仅前沿消息（不建$F_R$表） & $m\,T_{\mathrm{up}}$（宽度$\leq w$） & $M_{\mathrm{frontier}}(\mathcal G)+O(w)$\\
     \bottomrule
   \end{tabular}
-  \caption{树分解计算中四种中间结果保留策略的时空对照（峰值存储均不含只读输入表）。其中$T_{\mathrm{up}}=O\bigl((|A|+N)q^{w+1}\bigr)$，$T_{\mathrm{recomp}}$由式~\eqref{eq:graph-dp-recompute-cost}给出（非空接口下不超过$T_{\mathrm{up}}/2$），$M_{\mathrm{frontier}}$与$M_{\mathrm{msg}}$分别为消息存活前沿与全部向上消息的规模。}
+  \caption{树分解计算中四种中间结果保留策略的时空对照（峰值存储均不含只读输入表）。其中$T_{\mathrm{up}}=O\bigl((|A|+N)q^{w+1}\bigr)$，$T_{\mathrm{recomp}}$由式~\eqref{eq:graph-dp-recompute-cost}给出（各非根接口满足$|\mathcal X_{S_u}|\geq2$时不超过$T_{\mathrm{up}}/2$），$M_{\mathrm{frontier}}$与$M_{\mathrm{msg}}$分别为消息存活前沿与全部向上消息的规模。}
   \label{tab:graph-dp-retention-strategies}
 \end{table}

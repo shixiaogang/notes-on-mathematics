@@ -5,16 +5,16 @@
 
 在交通路网规划、通信路由表预计算以及图直径与中心性分析中，常常需要同时求出图中任意两个顶点之间的最短距离与路线。
 
-第~\ref{sec:apsp-problem}小节先定义全源距离矩阵与前驱矩阵，说明为何把第~\ref{sec:single-source-shortest-paths}节的单源算法重复运行$n$次会在含负权弧的图上遇到复杂度瓶颈。随后展开两条经典路线：第~\ref{sec:floyd-warshall}小节的Floyd--Warshall算法按允许经过的中间顶点编号逐层递推；第~\ref{sec:johnson-algorithm}小节的Johnson算法引入顶点势函数对边权做裂项重赋权，借一次Bellman--Ford把负权弧化为非负约化权，再运行$n$次Dijkstra算法。第~\ref{sec:apsp-comparison}小节对各类全源方法作比较。
+第~\ref{sec:apsp-problem}小节先定义全源距离矩阵与前驱矩阵，并说明含负长度弧时简单重复单源算法为何遇到瓶颈。随后展开两条互补路线：第~\ref{sec:floyd-warshall}小节按可用中间顶点编号逐层递推，适合稠密图与矩阵计算；第~\ref{sec:johnson-algorithm}小节通过顶点势将弧长非负化后复用单源算法，适合稀疏图。第~\ref{sec:apsp-comparison}小节比较各类全源方法的适用条件与代价。
 
 \subsection{全源最短路问题}
 \label{sec:apsp-problem}
 
-设有限有向图$\mathcal G=(V,E)$的顶点集编号为$V=\{1,2,\ldots,n\}$，有向弧数为$a=|E|$，每条弧$u\to v$带有实数权值$w(u,v)\in\mathbb R$（即前文的$\ell_{u,v}$）。由定义~\ref{def:graph-opt-shortest-path}，全源最短路问题要求输出全部有序顶点对$(u,v)\in V\times V$的最短距离矩阵$\bm D=\bigl(d^*(u,v)\bigr)_{u,v\in V}\in(\mathbb R\cup\{\pm\infty\})^{n\times n}$与前驱矩阵$\bm\Pi=\bigl(\pi(u,v)\bigr)_{u,v\in V}$。其中$\pi(u,v)$记录从$u$到$v$某条最短路上$v$的直接前驱，当$u=v$或$v$从$u$不可达时置为空$\mathrm{NIL}$。
+设有限有向图$\mathcal G=(V,E)$的顶点集编号为$V=\{1,2,\ldots,n\}$，有向弧数为$a=|E|$，每条弧$u\to v$带有实数弧长$\ell_{u,v}\in\mathbb R$。由定义~\ref{def:graph-opt-shortest-path}，全源最短路问题要求输出全部有序顶点对$(u,v)\in V\times V$的最短距离矩阵$\bm D=\bigl(d^*(u,v)\bigr)_{u,v\in V}\in(\mathbb R\cup\{\pm\infty\})^{n\times n}$与前驱矩阵$\bm\Pi=\bigl(\pi(u,v)\bigr)_{u,v\in V}$。
 
-当图中不存在负环时，每个可达顶点对的距离$d^*(u,v)$都是有限实数，前驱矩阵$\bm\Pi$的第$u$行编码了一棵以$u$为根的最短路树：从终点$v$出发沿$v\gets\pi(u,v)$回溯至$u$，反转后即得一条从$u$到$v$的最短路。若图中存在负环，能经负环到达的顶点对距离为$-\infty$，算法通常直接检测并报告存在负环。
+当图中不存在负环时，每个可达顶点对的距离$d^*(u,v)$都是有限实数。对每个源点$u\in V$，在其可达部分一致地选定一棵以$u$为根的最短路树，并将$\pi(u,v)$定义为$v$在该树中的父顶点（当$u=v$或$v$从$u$不可达时置为空$\mathrm{NIL}$）。这样，$\bm\Pi$的第$u$行所对应的前驱弧不含环，从终点$v$出发沿$v\gets\pi(u,v)$回溯必在有限步内到达$u$，反转后即得一条从$u$到$v$的最短路。需要注意，当图中存在零权环时，若仅对每个终点$v$独立任取某条最短路的最后前驱，不同顶点的前驱可能拼成零权环；下文按严格改善条件更新前驱的Floyd--Warshall与Johnson算法会自动保证每行无环（参见第~\ref{sec:graph-opt-optimality}小节“路线恢复”）。若图中存在负环，能经负环到达的顶点对距离为$-\infty$，算法通常直接检测并报告存在负环。
 
-能否直接把全源最短路归结为$n$次独立的单源查询，取决于边权符号与图的稠密程度。当所有边权非负（$w(u,v)\geq0$）时，以每个顶点为源点各运行一次Dijkstra算法即可：采用二叉堆时共耗时$O(n(n+a)\log n)$，采用Fibonacci堆时为$O(na+n^2\log n)$。在$a=\Theta(n)$的稀疏图上，这一开销只比$n^2$个输出多一个对数因子；在$a=\Theta(n^2)$的稠密图上，用数组扫描版Dijkstra运行$n$次也只需$O(n^3)$时间。
+能否直接把全源最短路归结为$n$次独立的单源查询，取决于弧长符号与图的稠密程度。当所有弧长非负（$\ell_{u,v}\geq0$）时，以每个顶点为源点各运行一次Dijkstra算法即可：采用二叉堆时共耗时$O(n(n+a)\log n)$，采用Fibonacci堆时为$O(na+n^2\log n)$。在$a=\Theta(n)$的稀疏图上，这一开销只比$n^2$个输出多一个对数因子；在$a=\Theta(n^2)$的稠密图上，用数组扫描版Dijkstra运行$n$次也只需$O(n^3)$时间。
 
 真正的瓶颈出现在\emph{含负权弧}的有向图中。此时Dijkstra算法因过早锁定顶点而失效（图~\ref{fig:graph-opt-dijkstra-counterexample}）；若改用Bellman--Ford算法重复$n$次，总时间达到$O(n^2+n^2a)$，在$a=\Theta(n^2)$的稠密图上退化为$O(n^4)$。
 
@@ -30,14 +30,14 @@
 \paragraph{按弧数归纳的局限}
 在一般有向图上用动态规划求全源最短路，首先面临的问题是“按什么规模参数归纳”。第~\ref{sec:graph-opt-bellman-ford}小节的Bellman--Ford算法按路径包含的\emph{弧数}归纳：记$L^{(r)}(i,j)$为从$i$到$j$至多含$r$条弧的最短路长度，则每增加一条弧都需要枚举倒数第二个顶点$q\in\{1,\ldots,n\}$，计算
 \[
-  L^{(r)}(i,j) = \min\Bigl\{L^{(r-1)}(i,j),\ \min_{q:q\to j}\bigl\{L^{(r-1)}(i,q)+w(q,j)\bigr\}\Bigr\},
+  L^{(r)}(i,j) = \min\Bigl\{L^{(r-1)}(i,j),\ \min_{q:q\to j}\bigl\{L^{(r-1)}(i,q)+\ell_{q,j}\bigr\}\Bigr\},
 \]
 其中第一项保留使用更少弧的路线。
 
 这种每一步都要枚举一跳中转点的矩阵式更新需要$O(n^3)$时间。若一步步递推到$r=n-1$，总时间仍需$O(n^4)$；即便借用矩阵幂的倍增技巧（依次计算$r=1,2,4,8,\ldots$），也仍需$O(n^3\log n)$时间，未能消去对数因子。
 
 \paragraph{按中间顶点编号归纳}
-Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：它不再限制路径经过的边数，而是限制路径上\emph{允许经过的中间顶点的编号范围}。具体而言，将顶点编号固定为$V=\{1,2,\ldots,n\}$。对任意路径$P=(v_0,v_1,\ldots,v_\ell)$，除起点$v_0$和终点$v_\ell$以外的内部顶点$v_1,\ldots,v_{\ell-1}$统称为该路径的\term{中间顶点}（intermediate vertex）；单条弧$i\to j$没有中间顶点，其内部顶点集为空集$\varnothing$。
+Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：它不再限制路径经过的边数，而是限制路径上\emph{允许经过的中间顶点的编号范围}。具体而言，将顶点编号固定为$V=\{1,2,\ldots,n\}$。对任意路径$P=(v_0,v_1,\ldots,v_r)$，除起点$v_0$和终点$v_r$以外的内部顶点$v_1,\ldots,v_{r-1}$统称为该路径的\term{中间顶点}（intermediate vertex）；单条弧$i\to j$没有中间顶点，其内部顶点集为空集$\varnothing$。
 
 先假设图中没有负环。对于每个阶段$k\in\{0,1,\ldots,n\}$，定义状态$d^{(k)}(i,j)$为：从$i$到$j$且\emph{所有中间顶点都取自集合$\{1,2,\ldots,k\}$}的全部路径的最小权值之和（若不存在这样的路径则记为$+\infty$）。当$k=0$时，中间顶点集为空，路径至多只能走单条直达弧；当$k$一路推进到$n$时，全部顶点都允许充当中间顶点，$d^{(n)}(i,j)$就恰好是全图上的真实最短距离$d^*(i,j)$。
 
@@ -46,12 +46,12 @@ Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：�
 
 第一种情形是$P$不经过中间顶点$k$。此时$P$的中间顶点全部落在$\{1,\ldots,k-1\}$内，其最优长度就是上一阶段的$d^{(k-1)}(i,j)$。
 
-第二种情形是$P$经过了中间顶点$k$。由于不含负环时简单路径不会重复访问顶点，$k$在$P$内部只出现唯一一次，并以$k$为界将$P$切分为从$i$到$k$的前半段与从$k$到$j$的后半段。这两段子路径自身不再包含$k$作为内部顶点，它们的中间顶点完全落在$\{1,\ldots,k-1\}$中，且各自必然是该限制下的最短路径，长度分别为$d^{(k-1)}(i,k)$与$d^{(k-1)}(k,j)$。
+第二种情形是$P$经过了中间顶点$k$。由于简单路径不会重复访问顶点（无负环保证了最短行走可取为简单路径），$k$在$P$内部只出现唯一一次，并以$k$为界将$P$切分为从$i$到$k$的前半段与从$k$到$j$的后半段。这两段子路径自身不再包含$k$作为内部顶点，它们的中间顶点完全落在$\{1,\ldots,k-1\}$中，且各自必然是该限制下的最短路径，长度分别为$d^{(k-1)}(i,k)$与$d^{(k-1)}(k,j)$。
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=104.091mm]{figures/03-graphs/02-combinatorial-optimization/tikz/floyd-warshall-case-split/figure.pdf}
-  \caption{Floyd--Warshall算法在阶段$k$对从$i$到$j$最短简单路径的两种互斥情形划分。(a) 路径不经过新开放的中间顶点$k$，全部中间顶点落在$\{1,\ldots,k-1\}$内，长度为$d^{(k-1)}(i,j)$。(b) 无负环时简单路径至多经过$k$一次，以$k$为界切分为两段中间顶点均落在$\{1,\ldots,k-1\}$内的子路径，总长度为$d^{(k-1)}(i,k)+d^{(k-1)}(k,j)$。}
+  \caption{Floyd--Warshall算法在阶段$k$对从$i$到$j$最短简单路径的两种互斥情形划分。(a) 路径不经过新开放的中间顶点$k$，全部中间顶点落在$\{1,\ldots,k-1\}$内，长度为$d^{(k-1)}(i,j)$。(b) 最短简单路径经过$k$时，因简单路径不重复顶点，可在唯一出现的$k$处切分为两段中间顶点均落在$\{1,\ldots,k-1\}$内的子路径，总长度为$d^{(k-1)}(i,k)+d^{(k-1)}(k,j)$。}
   \label{fig:floyd-warshall-case-split}
 \end{figure}
 
@@ -61,7 +61,7 @@ Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：�
   \label{eq:floyd-warshall-recurrence}
 \end{equation}
 
-递推的初始边界$d^{(0)}(i,j)$由直接相连的边权给出：对角线$d^{(0)}(i,i)=0$；当$i\neq j$且存在弧$i\to j$时$d^{(0)}(i,j)=w(i,j)$，否则为$+\infty$。
+递推的初始边界$d^{(0)}(i,j)$由直接相连的弧长给出：对角线$d^{(0)}(i,i)=0$；当$i\neq j$且存在弧$i\to j$时$d^{(0)}(i,j)=\ell_{i,j}$，否则为$+\infty$。
 
 \subsubsection{算法实现}
 
@@ -70,11 +70,11 @@ Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：�
 \begin{algorithm}[Floyd--Warshall全源最短路算法]
 \label{alg:floyd-warshall}
 \begin{algorithmic}[1]
-\Require 有向加权图$\mathcal G=(V,E,w)$，$V=\{1,\ldots,n\}$
+\Require 有向加权图$\mathcal G=(V,E,\ell)$，$V=\{1,\ldots,n\}$
 \Ensure 距离矩阵$\bm D=(d(i,j))$与前驱矩阵$\bm\Pi=(\pi(i,j))$，或报告存在负环
 \ForAll{$i,j\in\{1,\ldots,n\}$}
   \If{$i=j$} $d(i,j)\gets 0$;\quad $\pi(i,j)\gets\mathrm{NIL}$
-  \ElsIf{$(i,j)\in E$} $d(i,j)\gets w(i,j)$;\quad $\pi(i,j)\gets i$
+  \ElsIf{$(i,j)\in E$} $d(i,j)\gets \ell_{i,j}$;\quad $\pi(i,j)\gets i$
   \Else\ $d(i,j)\gets +\infty$;\quad $\pi(i,j)\gets\mathrm{NIL}$
   \EndIf
 \EndFor
@@ -97,8 +97,8 @@ Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：�
 下面用一张含负权弧但无负环的四顶点有向图逐步演示算法~\ref{alg:floyd-warshall}的执行过程。设顶点集$V=\{1,2,3,4\}$，共有六条有向弧，其权值分别为：
 \[
   \begin{gathered}
-    w(1,2)=-2,\quad w(1,3)=5,\quad w(2,3)=3,\\
-    w(2,4)=2,\quad w(3,1)=4,\quad w(4,3)=-1.
+    \ell_{1,2}=-2,\quad \ell_{1,3}=5,\quad \ell_{2,3}=3,\\
+    \ell_{2,4}=2,\quad \ell_{3,1}=4,\quad \ell_{4,3}=-1.
   \end{gathered}
 \]
 图~\ref{fig:floyd-warshall-example}展示了该有向图的拓扑结构及算法在四个阶段中逐步解锁的最短路径，五个阶段的距离矩阵$\bm D^{(0)},\bm D^{(1)},\bm D^{(2)},\bm D^{(3)},\bm D^{(4)}$如下：
@@ -167,17 +167,17 @@ Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：�
 
 \begin{theorem}[Floyd--Warshall算法的正确性]
 \label{thm:floyd-warshall-correctness}
-设有限有向加权图$\mathcal G=(V,E,w)$不含负环。对每个$k\in\{0,1,\ldots,n\}$及任意$i,j\in V$，由式~\eqref{eq:floyd-warshall-recurrence}递推得到的$d^{(k)}(i,j)$恰好等于从$i$到$j$且中间顶点均属于$\{1,\ldots,k\}$的最短路长度；特别地，算法~\ref{alg:floyd-warshall}结束时的$d(i,j)=d^{(n)}(i,j)=d^*(i,j)$。若图中存在负环，算法结束时必存在某个顶点$i$满足$d(i,i)<0$。
+设有限有向加权图$\mathcal G=(V,E,\ell)$不含负环。对每个$k\in\{0,1,\ldots,n\}$及任意$i,j\in V$，由式~\eqref{eq:floyd-warshall-recurrence}递推得到的$d^{(k)}(i,j)$恰好等于从$i$到$j$且中间顶点均属于$\{1,\ldots,k\}$的最短路长度；特别地，算法~\ref{alg:floyd-warshall}结束时的$d(i,j)=d^{(n)}(i,j)=d^*(i,j)$。若图中存在负环，算法结束时必存在某个顶点$i$满足$d(i,i)<0$。
 \end{theorem}
 
 \begin{proof}
-先设图中不含负环，对$k$进行归纳。当$k=0$时，中间顶点集$\{1,\ldots,k\}$为空集，从$i$到$j$不经过任何中间顶点的路径只有零步路径（$i=j$，成本$0$）或单条直达弧$i\to j$（成本$w(i,j)$），这与初始值$d^{(0)}(i,j)$的定义完全一致。
+先设图中不含负环，对$k$进行归纳。当$k=0$时，中间顶点集$\{1,\ldots,k\}$为空集，从$i$到$j$不经过任何中间顶点的路径只有零步路径（$i=j$，成本$0$）或单条直达弧$i\to j$（成本$\ell_{i,j}$），这与初始值$d^{(0)}(i,j)$的定义完全一致。
 
 假设结论对$k-1$（$k\geq1$）成立，记$\mathcal P^{(k)}_{i,j}$为从$i$到$j$且中间顶点均属于$\{1,\ldots,k\}$的简单路径集合；由于不含负环，该限制下的最短行走可消去所有非负闭行走而化归为简单路径。一方面，$d^{(k-1)}(i,j)$对应一条中间顶点在$\{1,\ldots,k-1\}$内的路径，$d^{(k-1)}(i,k)+d^{(k-1)}(k,j)$对应将$i\leadsto k$与$k\leadsto j$两段中间顶点在$\{1,\ldots,k-1\}$内的路径在$k$处拼接所得的行走（其内部顶点属于$\{1,\ldots,k\}$），因此式~\eqref{eq:floyd-warshall-recurrence}右端两项都是合法的候选成本，故$d^{(k)}(i,j)$不小于真实最优值。
 
 另一方面，任取一条达到该限制下最小成本的简单路径$P\in\mathcal P^{(k)}_{i,j}$。若$k$不是$P$的中间顶点，则$P\in\mathcal P^{(k-1)}_{i,j}$，由归纳假设其成本等于$d^{(k-1)}(i,j)$；若$k$是$P$的中间顶点，因$P$是简单路径，$k$在$P$内部仅出现一次，将$P$在$k$处切分为$P_1\in\mathcal P^{(k-1)}_{i,k}$与$P_2\in\mathcal P^{(k-1)}_{k,j}$，由归纳假设有
 \[
-  w(P)=w(P_1)+w(P_2)\geq d^{(k-1)}(i,k)+d^{(k-1)}(k,j).
+  \ell(P)=\ell(P_1)+\ell(P_2)\geq d^{(k-1)}(i,k)+d^{(k-1)}(k,j).
 \]
 综合两方面，式~\eqref{eq:floyd-warshall-recurrence}在阶段$k$精确成立；取$k=n$即得$d^{(n)}(i,j)=d^*(i,j)$。
 
@@ -191,7 +191,7 @@ Floyd--Warshall算法的关键设计在于更换动态规划的归纳维度：�
 
 最后，即使存在负环，按最大内部顶点拆分一条简单路径并归纳，仍可证明当其内部顶点均已开放时，距离标签不大于这条路径的成本，且就地更新只会进一步降低标签。若图中存在简单负环$C$，取$C$上编号最大的顶点记为$k^*$，取$C$上另一顶点$i^*$。因为$C$从$i^*$经$k^*$回到$i^*$时除$k^*$外其余顶点编号均小于$k^*$，在阶段$k^*-1$结束时已有
 \[
-  d^{(k^*-1)}(i^*,k^*)+d^{(k^*-1)}(k^*,i^*)\leq w(C)<0,
+  d^{(k^*-1)}(i^*,k^*)+d^{(k^*-1)}(k^*,i^*)\leq \ell(C)<0,
 \]
 从而在第$k^*$轮更新后$d(i^*,i^*)<0$；此后标签只降不升，算法结束时必检测到$d(i^*,i^*)<0$。
 \end{proof}
@@ -214,11 +214,11 @@ Floyd--Warshall算法允许负权弧并能通过负对角项检测负环，实�
 \subsubsection{问题与思路}
 
 \paragraph{全局平移的局限}
-当图是弧数$a\ll n^2$的稀疏图（如$a=O(n)$的道路网）且含有负权弧时，Floyd--Warshall算法的$\Theta(n^3)$时间上界偏高。若能对每条弧的权值$w(u,v)$做一次变换，生成一组全新的\emph{非负}弧权$\tilde w(u,v)\geq0$，并且保持任意两点间的最短路径不变，就能对每个源点运行Dijkstra算法，把时间降到$O(na+n^2\log n)$。
+当图是弧数$a\ll n^2$的稀疏图（如$a=O(n)$的道路网）且含有负权弧时，Floyd--Warshall算法的$\Theta(n^3)$时间上界偏高。若能对每条弧的弧长$\ell_{u,v}$做一次变换，生成一组全新的\emph{非负}弧长$\tilde\ell_{u,v}\geq0$，并且保持任意两点间的最短路径不变，就能对每个源点运行Dijkstra算法，把时间降到$O(na+n^2\log n)$。
 
-一种直接的尝试是对边权做“全局平移”：找出全图最负的边权$-C$（其中$C>0$），把每一条弧的权值统一加上常数$C$，令$w'(u,v)=w(u,v)+C\geq0$。然而，这种平移会\emph{改变最短路径本身}：一条包含$k$条弧的路径$P$在新权值下的总长度变成
+一种直接的尝试是对弧长做“全局平移”：找出全图最负的弧长$-C$（其中$C>0$），把每一条弧的弧长统一加上常数$C$，令$\ell'_{u,v}=\ell_{u,v}+C\geq0$。然而，这种平移会\emph{改变最短路径本身}：一条包含$k$条弧的路径$P$在新弧长下的总长度变成
 \[
-  w'(P) = w(P) + kC,
+  \ell'(P) = \ell(P) + kC,
 \]
 经过的弧数$k$越多，被额外追加的惩罚$kC$就越大。
 
@@ -227,36 +227,36 @@ Floyd--Warshall算法允许负权弧并能通过负对角项检测负环，实�
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=100.111mm]{figures/03-graphs/02-combinatorial-optimization/tikz/johnson-naive-shift/figure.pdf}
-  \caption{全局加常数平移改变最短路径的反例。(a) 原权$w$下，三弧路线$s\to a\to b\to t$总权为$2+2-3=1$，短于直达弧$s\to t$（权$2$）。(b) 为消去$-3$而将所有弧统一加上$C=3$后，三弧路线被附加$3C=9$、总权变为$10$，直达弧总权变为$5$，最短路径被反转。}
+  \caption{全局加常数平移改变最短路径的反例。(a) 原弧长$\ell$下，三弧路线$s\to a\to b\to t$总权为$2+2-3=1$，短于直达弧$s\to t$（权$2$）。(b) 为消去$-3$而将所有弧统一加上$C=3$后，三弧路线被附加$3C=9$、总权变为$10$，直达弧总权变为$5$，最短路径被反转。}
   \label{fig:johnson-naive-shift}
 \end{figure}
 
 \paragraph{势函数裂项相消}
 朴素平移之所以失败，是因为附加量$kC$取决于路径的内部边数$k$。要想让连接同一对起点$s$和终点$t$的所有路径在变换后增加完全相同的常数（与路径内部经过多少条弧无关），每条弧的改变量就必须在路径拼接时“首尾相消”。这正是引入\term{顶点势}（vertex potential，亦称势函数）的核心动机：为每个顶点$v\in V$赋予一个实数势$h(v)\in\mathbb R$，并将每条弧$(u,v)\in E$的\term{约化权}（reduced weight）定义为
 \begin{equation}
-  \tilde w(u,v) = w(u,v) + h(u) - h(v).
+  \tilde\ell_{u,v} = \ell_{u,v} + h(u) - h(v).
   \label{eq:johnson-reduced-weight}
 \end{equation}
 
 考察任意一条从起点$s=v_0$到终点$t=v_k$的路径$P=(v_0,v_1,\ldots,v_k)$。将路径上各段弧的约化权相加，所有内部顶点$v_1,\ldots,v_{k-1}$的势函数一负一正恰好裂项相消（telescoping sum）：
 \begin{equation}
   \begin{aligned}
-    \tilde w(P) &= \sum_{r=1}^{k}\tilde w(v_{r-1},v_r)
-    = \sum_{r=1}^{k}\bigl(w(v_{r-1},v_r) + h(v_{r-1}) - h(v_r)\bigr) \\
-    &= \sum_{r=1}^{k}w(v_{r-1},v_r) + h(v_0) - h(v_k)
-    = w(P) + h(s) - h(t).
+    \tilde\ell(P) &= \sum_{r=1}^{k}\tilde\ell_{v_{r-1},v_r}
+    = \sum_{r=1}^{k}\bigl(\ell_{v_{r-1},v_r} + h(v_{r-1}) - h(v_r)\bigr) \\
+    &= \sum_{r=1}^{k}\ell_{v_{r-1},v_r} + h(v_0) - h(v_k)
+    = \ell(P) + h(s) - h(t).
   \end{aligned}
   \label{eq:johnson-telescoping}
 \end{equation}
 
-式~\eqref{eq:johnson-telescoping}表明：当固定起点$s$和终点$t$时，不管路径$P$中途经过多少条弧，它的新成本$\tilde w(P)$与原成本$w(P)$总只相差一个仅依赖于端点$s,t$的常数$h(s)-h(t)$。因此，对于任意两条$s$--$t$路径$P_1,P_2$，有$\tilde w(P_1)\leq\tilde w(P_2)$当且仅当$w(P_1)\leq w(P_2)$，新权值$\tilde w$保持了所有顶点对之间的最短路径集合。
+式~\eqref{eq:johnson-telescoping}表明：当固定起点$s$和终点$t$时，不管路径$P$中途经过多少条弧，它的新成本$\tilde\ell(P)$与原成本$\ell(P)$总只相差一个仅依赖于端点$s,t$的常数$h(s)-h(t)$。因此，对于任意两条$s$--$t$路径$P_1,P_2$，有$\tilde\ell(P_1)\leq\tilde\ell(P_2)$当且仅当$\ell(P_1)\leq\ell(P_2)$，新弧长$\tilde\ell$保持了所有顶点对之间的最短路径集合。
 
-进一步地，对任意闭行走（或有向环）$C$，因其起点与终点相同（$s=t$），首尾势差$h(s)-h(s)=0$也一并抵消，得到$\tilde w(C)=w(C)$，即势函数重赋权保持每个有向环的总权值不变。
+进一步地，对任意闭行走（或有向环）$C$，因其起点与终点相同（$s=t$），首尾势差$h(s)-h(s)=0$也一并抵消，得到$\tilde\ell(C)=\ell(C)$，即势函数重赋权保持每个有向环的总权值不变。
 
 \paragraph{非负势函数的构造}
-接下来的问题是：怎样选取顶点势$h:V\to\mathbb R$，使全图每条弧$(u,v)\in E$的约化权都满足非负条件$\tilde w(u,v)\geq0$？将式~\eqref{eq:johnson-reduced-weight}改写为不等式，我们需要对每条弧$(u,v)\in E$同时满足
+接下来的问题是：怎样选取顶点势$h:V\to\mathbb R$，使全图每条弧$(u,v)\in E$的约化权都满足非负条件$\tilde\ell_{u,v}\geq0$？将式~\eqref{eq:johnson-reduced-weight}改写为不等式，我们需要对每条弧$(u,v)\in E$同时满足
 \begin{equation}
-  h(v) \leq h(u) + w(u,v).
+  h(v) \leq h(u) + \ell_{u,v}.
   \label{eq:johnson-triangle-ineq}
 \end{equation}
 
@@ -271,25 +271,25 @@ Floyd--Warshall算法允许负权弧并能通过负对角项检测负环，实�
   h(v) = d^*_{\mathcal G'}(s_0,v)\in\mathbb R,\qquad\forall v\in V,
   \label{eq:johnson-potential-choice}
 \end{equation}
-由最短路距离的三角不等式立即保证对一切$(u,v)\in E$都有$h(v)\leq h(u)+w(u,v)$，从而$\tilde w(u,v)=w(u,v)+h(u)-h(v)\geq0$恒成立。这就是1977年由Donald B. Johnson提出的\term{Johnson算法}（Johnson's algorithm）。
+由最短路距离的三角不等式立即保证对一切$(u,v)\in E$都有$h(v)\leq h(u)+\ell_{u,v}$，从而$\tilde\ell_{u,v}=\ell_{u,v}+h(u)-h(v)\geq0$恒成立。这就是1977年由Donald B. Johnson提出的\term{Johnson算法}（Johnson's algorithm）。
 
 \subsubsection{算法实现}
 
-Johnson算法组合了单源Bellman--Ford预处理与$n$次非负权Dijkstra求解（算法~\ref{alg:johnson-apsp}）。由于约化权$\tilde w$不改变任意两点间的最短路径结构，每次Dijkstra返回的单源前驱$p(\cdot)$可直接写入前驱矩阵对应行而无需变换，仅距离需按$d(u,v)=\tilde d(v)-h(u)+h(v)$还原。
+Johnson算法组合了单源Bellman--Ford预处理与$n$次非负权Dijkstra求解（算法~\ref{alg:johnson-apsp}）。由于约化权$\tilde\ell$不改变任意两点间的最短路径结构，每次Dijkstra返回的单源前驱$p(\cdot)$可直接写入前驱矩阵对应行而无需变换，仅距离需按$d(u,v)=\tilde d(v)-h(u)+h(v)$还原。
 
 \begin{algorithm}[Johnson全源最短路算法]
 \label{alg:johnson-apsp}
 \begin{algorithmic}[1]
-\Require 有向加权图$\mathcal G=(V,E,w)$
+\Require 有向加权图$\mathcal G=(V,E,\ell)$
 \Ensure 距离矩阵$\bm D=(d(u,v))$与前驱矩阵$\bm\Pi=(\pi(u,v))$，或报告存在负环
-\State $V'\gets V\cup\{s_0\}$;\quad $E'\gets E\cup\{(s_0,v):v\in V\}$;\quad $\forall v\in V,\ w(s_0,v)\gets 0$
-\State 在$(V',E',w)$上以$s_0$为源点运行Bellman--Ford算法（算法~\ref{alg:graph-opt-bellman-ford}）得$h(\cdot)$
+\State $V'\gets V\cup\{s_0\}$;\quad $E'\gets E\cup\{(s_0,v):v\in V\}$;\quad $\forall v\in V,\ \ell_{s_0,v}\gets 0$
+\State 在$(V',E',\ell)$上以$s_0$为源点运行Bellman--Ford算法（算法~\ref{alg:graph-opt-bellman-ford}）得$h(\cdot)$
 \If{$\exists v\in V,\ h(v)=-\infty$} \Return 存在负环 \EndIf
 \ForAll{$(u,v)\in E$}
-  \State $\tilde w(u,v)\gets w(u,v)+h(u)-h(v)$
+  \State $\tilde\ell_{u,v}\gets \ell_{u,v}+h(u)-h(v)$
 \EndFor
 \ForAll{$u\in V$}
-  \State 在$(V,E,\tilde w)$上以$u$为源点运行Dijkstra算法（算法~\ref{alg:graph-opt-dijkstra}）得$(\tilde d,p)$
+  \State 在$(V,E,\tilde\ell)$上以$u$为源点运行Dijkstra算法（算法~\ref{alg:graph-opt-dijkstra}）得$(\tilde d,p)$
   \ForAll{$v\in V$}
     \State $\pi(u,v)\gets p(v)$
     \State $d(u,v)\gets \begin{cases}+\infty,&\tilde d(v)=+\infty,\\ \tilde d(v)-h(u)+h(v),&\text{否则}\end{cases}$
@@ -307,17 +307,17 @@ Johnson算法组合了单源Bellman--Ford预处理与$n$次非负权Dijkstra求�
   \bigl(h(1),\,h(2),\,h(3),\,h(4)\bigr) = (0,\,-2,\,-1,\,0).
 \]
 
-第二步，按式~\eqref{eq:johnson-reduced-weight}逐条计算六条弧的约化权$\tilde w(u,v)=w(u,v)+h(u)-h(v)$（图~\ref{fig:johnson-reweighting}b）：
+第二步，按式~\eqref{eq:johnson-reduced-weight}逐条计算六条弧的约化权$\tilde\ell_{u,v}=\ell_{u,v}+h(u)-h(v)$（图~\ref{fig:johnson-reweighting}b）：
 \[
   \begin{aligned}
-    \tilde w(1,2) &= -2 + 0 - (-2) = 0, &\qquad \tilde w(1,3) &= 5 + 0 - (-1) = 6, \\
-    \tilde w(2,3) &= 3 + (-2) - (-1) = 2, &\qquad \tilde w(2,4) &= 2 + (-2) - 0 = 0, \\
-    \tilde w(3,1) &= 4 + (-1) - 0 = 3, &\qquad \tilde w(4,3) &= -1 + 0 - (-1) = 0.
+    \tilde\ell_{1,2} &= -2 + 0 - (-2) = 0, &\qquad \tilde\ell_{1,3} &= 5 + 0 - (-1) = 6, \\
+    \tilde\ell_{2,3} &= 3 + (-2) - (-1) = 2, &\qquad \tilde\ell_{2,4} &= 2 + (-2) - 0 = 0, \\
+    \tilde\ell_{3,1} &= 4 + (-1) - 0 = 3, &\qquad \tilde\ell_{4,3} &= -1 + 0 - (-1) = 0.
   \end{aligned}
 \]
 可以看到，原本为负的弧$1\to 2$（权$-2$）和$4\to 3$（权$-1$），连同位于从$s_0$出发的最短路树上的弧$2\to 4$，在重赋权后约化权全部变为$0$（对应势不等式取等），其余三条弧的约化权分别为$6,2,3$，全图所有弧权均已非负。
 
-第三步，在非负权图$(V,E,\tilde w)$上从每个顶点$u\in\{1,2,3,4\}$分别运行Dijkstra算法。以$u=1$为源点，沿零权路径$1\to 2\to 4\to 3$得到约化距离$\tilde d^*(1,\cdot)=(0,0,0,0)$，代入$d^*(1,v)=\tilde d^*(1,v)-h(1)+h(v)$即还原出第$1$行$(0,-2,-1,0)$。
+第三步，在非负权图$(V,E,\tilde\ell)$上从每个顶点$u\in\{1,2,3,4\}$分别运行Dijkstra算法。以$u=1$为源点，沿零权路径$1\to 2\to 4\to 3$得到约化距离$\tilde d^*(1,\cdot)=(0,0,0,0)$，代入$d^*(1,v)=\tilde d^*(1,v)-h(1)+h(v)$即还原出第$1$行$(0,-2,-1,0)$。
 
 以$u=2$为源点，沿$2\to 4\to 3$得$\tilde d^*(2,4)=\tilde d^*(2,3)=0$，再经$3\to 1$得$\tilde d^*(2,1)=3$，即$\tilde d^*(2,\cdot)=(3,0,0,0)$；减去$h(2)=-2$并加上各终点势$h(v)$，还原得第$2$行$(5,0,1,2)$。同理以$u=3,4$为源点分别算出$\tilde d^*(3,\cdot)=(3,3,0,3)$与$\tilde d^*(4,\cdot)=(3,3,0,0)$，还原得第$3$行$(4,2,0,4)$与第$4$行$(3,1,-1,0)$。
 
@@ -326,7 +326,7 @@ Johnson算法组合了单源Bellman--Ford预处理与$n$次非负权Dijkstra求�
 \begin{BookInlineFigure}
   \centering
   \includegraphics[width=112.843mm]{figures/03-graphs/02-combinatorial-optimization/tikz/johnson-reweighting/figure.pdf}
-  \caption{Johnson算法在四顶点含负边有向图上的势函数重赋权过程。(a) 添置超级源点$s_0$（黄色）并向各点连零权虚线弧，运行一次Bellman--Ford得到顶点势$(h(1),h(2),h(3),h(4))=(0,-2,-1,0)$。(b) 按$\tilde w(u,v)=w(u,v)+h(u)-h(v)$重赋权后，原最短路树上的弧（绿色粗弧）约化权变为$0$，其余弧约化权为正数$6,2,3$，全图不含负权弧。}
+  \caption{Johnson算法在四顶点含负边有向图上的势函数重赋权过程。(a) 添置超级源点$s_0$（黄色）并向各点连零权虚线弧，运行一次Bellman--Ford得到顶点势$(h(1),h(2),h(3),h(4))=(0,-2,-1,0)$。(b) 按$\tilde\ell_{u,v}=\ell_{u,v}+h(u)-h(v)$重赋权后，原最短路树上的弧（绿色粗弧）约化权变为$0$，其余弧约化权为正数$6,2,3$，全图不含负权弧。}
   \label{fig:johnson-reweighting}
 \end{BookInlineFigure}
 
@@ -337,21 +337,21 @@ Johnson算法组合了单源Bellman--Ford预处理与$n$次非负权Dijkstra求�
 
 \begin{theorem}[Johnson重赋权的非负性与最优路径保持]
 \label{thm:johnson-correctness}
-设有限有向加权图$\mathcal G=(V,E,w)$。
+设有限有向加权图$\mathcal G=(V,E,\ell)$。
 \begin{enumerate}
-  \item 对任意给定的势函数$h:V\to\mathbb R$，由$\tilde w(u,v)=w(u,v)+h(u)-h(v)$定义的约化权保持所有顶点对之间的最短路径不变：一条$s$--$t$路径$P$在原权$w$下是最短路，当且仅当$P$在约化权$\tilde w$下是最短路；且有向环$C$满足$\tilde w(C)=w(C)$。
-  \item 原图$\mathcal G$不含负环当且仅当扩展图$\mathcal G'$从超级源点$s_0$出发不含可达负环。此时取$h(v)=d^*_{\mathcal G'}(s_0,v)$均有限，且对每条弧$(u,v)\in E$均有$\tilde w(u,v)\geq0$，算法~\ref{alg:johnson-apsp}正确输出全源最短距离矩阵$\bm D$与前驱矩阵$\bm\Pi$。
+  \item 对任意给定的势函数$h:V\to\mathbb R$，由$\tilde\ell_{u,v}=\ell_{u,v}+h(u)-h(v)$定义的约化权保持所有顶点对之间的最短路径不变：一条$s$--$t$路径$P$在原弧长$\ell$下是最短路，当且仅当$P$在约化权$\tilde\ell$下是最短路；且有向环$C$满足$\tilde\ell(C)=\ell(C)$。
+  \item 原图$\mathcal G$不含负环当且仅当扩展图$\mathcal G'$从超级源点$s_0$出发不含可达负环。此时取$h(v)=d^*_{\mathcal G'}(s_0,v)$均有限，且对每条弧$(u,v)\in E$均有$\tilde\ell_{u,v}\geq0$，算法~\ref{alg:johnson-apsp}正确输出全源最短距离矩阵$\bm D$与前驱矩阵$\bm\Pi$。
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-第1条由裂项恒等式~\eqref{eq:johnson-telescoping}直接给出：对固定端点$s,t$，任意$s$--$t$行走$W$满足$\tilde w(W)=w(W)+h(s)-h(t)$，两边对$W\in\mathcal W_{s,t}$取下确界即得$\tilde d^*(s,t)=d^*(s,t)+h(s)-h(t)$，且取到下确界的路径完全一致。闭行走满足$s=t$，故$\tilde w(C)=w(C)$。
+第1条由裂项恒等式~\eqref{eq:johnson-telescoping}直接给出：对固定端点$s,t$，任意$s$--$t$行走$W$满足$\tilde\ell(W)=\ell(W)+h(s)-h(t)$，两边对$W\in\mathcal W_{s,t}$取下确界即得$\tilde d^*(s,t)=d^*(s,t)+h(s)-h(t)$，且取到下确界的路径完全一致。闭行走满足$s=t$，故$\tilde\ell(C)=\ell(C)$。
 
 下证第2条。因为$s_0$在$\mathcal G'$中入度为$0$，$\mathcal G'$中的任何有向环都不可能包含$s_0$，故$\mathcal G'$的有向环集合与$\mathcal G$完全相同；又因$s_0$有直达弧通向$V$中每个顶点，$\mathcal G$中任何负环在$\mathcal G'$中都从$s_0$可达。当无负环时，由于存在零权弧$s_0\to v$，有$-\infty<d^*_{\mathcal G'}(s_0,v)\leq0$，故$h(v)$必为有限实数。
 
-对任意弧$(u,v)\in E$，从$s_0$到$u$的最短路接上弧$u\to v$构成一条从$s_0$到$v$、成本为$h(u)+w(u,v)$的行走。由最短距离的下界性质得$h(v)\leq h(u)+w(u,v)$，移项即知$\tilde w(u,v)=w(u,v)+h(u)-h(v)\geq0$。
+对任意弧$(u,v)\in E$，从$s_0$到$u$的最短路接上弧$u\to v$构成一条从$s_0$到$v$、成本为$h(u)+\ell_{u,v}$的行走。由最短距离的下界性质得$h(v)\leq h(u)+\ell_{u,v}$，移项即知$\tilde\ell_{u,v}=\ell_{u,v}+h(u)-h(v)\geq0$。
 
-既然$\tilde w\geq0$，第三步中每次调用Dijkstra算法都能正确求出$\tilde d^*(u,v)$（定理~\ref{thm:graph-opt-dijkstra}），再经$d^*(u,v)=\tilde d^*(u,v)-h(u)+h(v)$还原即得原图的精确距离。
+既然$\tilde\ell\geq0$，第三步中每次调用Dijkstra算法都能正确求出$\tilde d^*(u,v)$（定理~\ref{thm:graph-opt-dijkstra}），再经$d^*(u,v)=\tilde d^*(u,v)-h(u)+h(v)$还原即得原图的精确距离。
 \end{proof}
 
 \paragraph{复杂度}
@@ -378,7 +378,7 @@ Johnson算法适用于含负权弧的稀疏有向图，能够在预处理阶段�
     \toprule
     方法 & 允许负权弧 & 负环检测 & 时间复杂度 & 典型适用场景 \\
     \midrule
-    $n$次Dijkstra & 否（要求$w\geq0$） & 不适用 & $O(na+n^2\log n)^*$ & 非负权稀疏图 \\
+    $n$次Dijkstra & 否（要求$\ell\geq0$） & 不适用 & $O(na+n^2\log n)^*$ & 非负权稀疏图 \\
     $n$次Bellman--Ford & 是 & 支持 & $O(n^2+n^2a)$ & 仅作基准对照 \\
     Floyd--Warshall & 是 & 对角线$d(i,i)<0$ & $\Theta(n^3)$ & 稠密图、矩阵/小规模图 \\
     Johnson算法 & 是 & Bellman--Ford检测 & $O(na+n^2\log n)^*$ & 含负权弧的稀疏图 \\

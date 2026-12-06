@@ -8,7 +8,7 @@
 2. 第16章由一步连接转到各长度的行走计数，再用特征值恢复边数、三角形数并研究其他谱信息。
 3. 第17章在四点图上把端点差加权并汇总，用无沿边变化解释连通分量。第18章计算注入电流怎样分到各支路。第19章比较组间连接少且两侧保有一定规模的切法。
 4. 第20章说明删边并重分配权重后，什么时候仍能近似保留沿边变化。第21章把每步选择邻居的规则换成位置概率和平均等待时间。
-5. 说明本部分通常讨论有限无向无自环图，边权非负并沿正权边判断连通性。
+5. 说明本部分通常讨论有限无向无自环图：第15章未加权关联矩阵、环空间与割空间按结构图$(V,E)$的组合连通性计数；后续带权算子中边权非负并沿正权支撑$\mathcal G_+=(V,E_+)$判断连通性。
 6. 约定$n$为顶点数、$m$为边数。在共同四点五边算例和各章实际使用处说明顶点数、加权度与函数长度。
 
 ## 第15章 关联矩阵
@@ -91,12 +91,10 @@
 
 本小节完整推导$\ker\bm B^\top$的基与维数$c$，再由秩零度定理证明关联矩阵的秩以及割空间、环空间的维数公式。
 
-1. 由$\bm B^\top\bm f=\bm 0\iff$每条边两端读数相等$f(u)=f(v)$，沿分量内任意路径$i=w_0,w_1,\ldots,w_s=j$逐边传递，证明同一连通分量内所有顶点读数必取同一常数。
-2. 设顶点集划分为$c$个连通分量$V=V_1\cup\cdots\cup V_c$；因不同分量之间没有任何边相连，每条边的两个端点必落在同一分量$V_k$内，两端差为$\alpha_k-\alpha_k=0$，故$c$个分量上的常数$\alpha_1,\ldots,\alpha_c$互不约束、可完全独立选取（含孤立顶点分量）。
-3. 定义第$k$个连通分量的指示向量$\bm 1_{V_k}\in\mathbb R^V$，逐坐标验证$\bm f\in\ker\bm B^\top\iff\bm f=\sum_{k=1}^c\alpha_k\bm 1_{V_k}$（式`eq:incidence-ker-bt-expansion`），证明$\{\bm 1_{V_1},\ldots,\bm 1_{V_c}\}$张成$\ker\bm B^\top$。
-4. 令$\sum_{k=1}^c\alpha_k\bm 1_{V_k}=\bm 0$，在每个非空分量$V_k$中任取一点$v\in V_k$读取第$v$个坐标即得$\alpha_k=0$，证得$\{\bm 1_{V_1},\ldots,\bm 1_{V_c}\}$线性无关，$\dim\ker\bm B^\top=c$。
-5. 以含两个连通分量$V_1=\{1,2,3\}$与$V_2=\{4,5\}$的五点图及图`fig:incidence-component-constants`核对$\bm 1_{V_1},\bm 1_{V_2}$及其线性组合。
-6. 陈述并证明定理`thm:incidence-cycle-cut-dimensions`（式`eq:incidence-rank-components`、`eq:incidence-cycle-cut-dimensions`）：分别对$\bm B^\top$与$\bm B$应用秩零度定理，得出$\operatorname{rank}\bm B=n-c$、$\dim\mathcal D(\mathcal G)=n-c$与$\dim\mathcal C(\mathcal G)=m-n+c$，并核对四点五边图与森林特例。
+1. 由$\bm B^\top\bm f=\bm 0\iff$每条边两端读数相等$f(u)=f(v)$，沿结构图$(V,E)$的连通分量内路径传递证得$\bm f$在各分量$V_1,\ldots,V_c$上为常数，反过来各分量赋独立常数也满足$\bm B^\top\bm f=\bm 0$。
+2. 定义各分量指示向量$\bm 1_{V_k}$，写出$\bm f=\sum_{k=1}^c\alpha_k\bm 1_{V_k}$（式`eq:incidence-ker-bt-expansion`）；由各分量非空且两两不交立得$\{\bm 1_{V_1},\ldots,\bm 1_{V_c}\}$线性无关，从而$\dim\ker\bm B^\top=c$。
+3. 以含两个连通分量$V_1=\{1,2,3\}$与$V_2=\{4,5\}$的五点图及图`fig:incidence-component-constants`核对$\bm 1_{V_1},\bm 1_{V_2}$及其线性组合。
+4. 陈述并证明定理`thm:incidence-cycle-cut-dimensions`（式`eq:incidence-rank-components`、`eq:incidence-cycle-cut-dimensions`）：分别对$\bm B^\top$与$\bm B$应用秩零度定理，得出$\operatorname{rank}\bm B=n-c$、$\dim\mathcal D(\mathcal G)=n-c$与$\dim\mathcal C(\mathcal G)=m-n+c$，并核对四点五边图与森林特例。
 
 #### 15.2.4 基本环基
 
@@ -349,48 +347,48 @@
 
 正文：[05-spectrum-as-invariant.tex](../../../tex/03-graphs/04-matrices-and-spectra/02-adjacency-matrix/05-spectrum-as-invariant.tex)
 
-本节定义等价划分、商矩阵与商谱，证明从统一初色出发的颜色细化稳定划分是最粗的等价划分（公平划分），并建立商矩阵实谱性、交织恒等式与商谱精确嵌入完整邻接谱的定理体系。
+本节定义等价划分、商矩阵与商谱，证明从统一初色出发的颜色细化稳定划分是最粗的等价划分，并建立商矩阵实谱性、交织恒等式与商谱精确嵌入完整邻接谱的定理体系。
 
 #### 16.5.1 商矩阵
 
 1. 在四点五边图上对$C_1=\{1,3\}$赋$a$、对$C_2=\{2,4\}$赋$b$（图`fig:adjacency-quotient-block-values`），验证$\bm A$作用后同块顶点保持相同输出$a+2b$与$2a$，可由$2\times 2$小矩阵$\bm Q=\bigl[\begin{smallmatrix}1&2\\2&0\end{smallmatrix}\bigr]$描述。
-2. 给出等价划分、商矩阵$\bm Q=(q_{i,j})$与商谱$\operatorname{spec}(\bm Q)$的定义`def:adjacency-equitable-partition`，算出四点五边图的商谱为$\{(1\pm\sqrt{17})/2\}$。
+2. 给出等价划分（亦称公平划分）、商矩阵$\bm Q=(q_{i,j})$与商谱$\operatorname{spec}(\bm Q)$的定义`def:adjacency-equitable-partition`，算出四点五边图的商谱为$\{(1\pm\sqrt{17})/2\}$。
 
-#### 16.5.2 公平划分
+#### 16.5.2 颜色细化与等价划分
 
-1. 从顶点着色视角给出公平划分的定义`def:fair-partition`（色类$C_i$中任意顶点在$C_j$中的邻居数恒为常数$b_{i,j}$），说明公平划分与等价划分条件完全一致，重点在于它可由颜色细化算法自动生成。
+1. 说明一般图可有多个等价划分，引出从统一初色出发用颜色细化自动构造最粗等价划分的问题。
 
 ##### 16.5.2.1 颜色细化的稳定划分
 
 1. 阐述从统一初色出发的颜色细化迭代过程，结合图`fig:adjacency-color-refinement-steps`演示四点五边图经两轮迭代稳定于$\{\{1,3\},\{2,4\}\}$，并对比$C_6$始终保持单一色类。
-2. 陈述并证明定理`thm:stable-is-equitable`：颜色细化达到稳定时，同色类顶点在下一轮不被拆开意味着它们对每个色类的邻居计数均相等，故稳定划分必为公平划分。
+2. 陈述并证明定理`thm:stable-is-equitable`：颜色细化达到稳定时，同色类顶点在下一轮不被拆开意味着它们对每个色类的邻居计数均相等，故稳定划分必为等价划分。
 
 ##### 16.5.2.2 最粗等价划分
 
 1. 给出划分细化偏序关系的定义`def:partition-refinement`（$\mathcal P$的每块完整包含于$\mathcal P'$的某块中），以四点集划分例子说明细化与非细化的区别。
-2. 陈述并证明定理`thm:color-refinement-coarsest`（从统一初色出发得到的公平划分$\mathcal P_{\mathrm{stable}}$是最粗的等价划分）：对细化轮数$t$归纳，利用当前色类是任意等价划分$\mathcal P$若干块的并集，证明同一$\mathcal P$块中的顶点对任意当前色类的邻居总数恒相等、永不分裂，故$\mathcal P$必为$\mathcal P_{\mathrm{stable}}$的细化；最后说明如何在两图不交并上同步运行颜色细化比较商矩阵。
+2. 陈述并证明定理`thm:color-refinement-coarsest`（从统一初色出发得到的稳定划分$\mathcal P_{\mathrm{stable}}$是最粗的等价划分）：对细化轮数$t$归纳，利用当前色类是任意等价划分$\mathcal P$若干块的并集，证明同一$\mathcal P$块中的顶点对任意当前色类的邻居总数恒相等、永不分裂，故$\mathcal P$必为$\mathcal P_{\mathrm{stable}}$的细化；最后说明如何在两图不交并上同步运行颜色细化比较商矩阵。
 
-#### 16.5.3 公平划分的性质
+#### 16.5.3 商谱的性质
 
 本小节通过三个形式化定理严格建立商矩阵的实谱性质、块常值不变子空间交织关系以及商谱嵌入与剩余谱的正交分解。
 
 ##### 16.5.3.1 商矩阵的实谱
 
 1. 说明从统一初色出发得到的稳定划分作为最粗等价划分唯一确定，其商矩阵$\bm Q$在块置换下唯一；以三点路径$P_3$的$\bm Q=\bigl[\begin{smallmatrix}0&1\\2&0\end{smallmatrix}\bigr]$说明商矩阵一般不对称。
-2. 陈述并证明商矩阵的实谱性质定理`thm:quotient-matrix-real-spectrum`：通过从$C_i$与$C_j$两侧双向计数跨块边数证得$|C_i|b_{i,j}=|C_j|b_{j,i}$即$\bm D_C\bm Q=\bm Q^\top\bm D_C$（式`eq:adjacency-quotient-symmetry`），进而证明$\widetilde{\bm Q}=\bm D_C^{1/2}\bm Q\bm D_C^{-1/2}$是实对称矩阵，故$\bm Q$在$\mathbb R$上可对角化且特征值全为实数。
+2. 陈述并证明商矩阵的实谱性质定理`thm:quotient-matrix-real-spectrum`：通过从$C_i$与$C_j$两侧双向计数跨块边数证得$|C_i|q_{i,j}=|C_j|q_{j,i}$即$\bm D_C\bm Q=\bm Q^\top\bm D_C$（式`eq:adjacency-quotient-symmetry`），进而证明$\widetilde{\bm Q}=\bm D_C^{1/2}\bm Q\bm D_C^{-1/2}$是实对称矩阵，故$\bm Q$在$\mathbb R$上可对角化且特征值全为实数。
 
 ##### 16.5.3.2 商谱嵌入
 
 1. 定义$n\times k$块指示矩阵$\bm S$（$\bm S^\top\bm S=\bm D_C$）、$k$维块常值子空间$\mathcal W=\operatorname{col}(\bm S)$以及$n-k$维块内零和正交补空间$\mathcal W^\perp=\ker(\bm S^\top)$。
-2. 陈述并证明商矩阵的交织恒等式定理`thm:quotient-intertwining`：逐项比对$(\bm A\bm S)_{u,j}=|N(u)\cap C_j|$与$(\bm S\bm Q)_{u,j}=b_{i,j}$证明公平划分充要条件为$\bm A\bm S=\bm S\bm Q$（式`eq:adjacency-quotient-intertwining`），并由此证明$\mathcal W$与$\mathcal W^\perp$均为$\bm A$的不变子空间。
+2. 陈述并证明商矩阵的交织恒等式定理`thm:quotient-intertwining`：逐项比对$(\bm A\bm S)_{u,j}=|N(u)\cap C_j|$与$(\bm S\bm Q)_{u,j}=q_{i,j}$证明等价划分充要条件为$\bm A\bm S=\bm S\bm Q$（式`eq:adjacency-quotient-intertwining`），并由此证明$\mathcal W$与$\mathcal W^\perp$均为$\bm A$的不变子空间。
 3. 陈述并证明商谱嵌入定理`thm:quotient-spectrum-inclusion`：若$\bm Q\bm y=\lambda\bm y$则$\bm A(\bm S\bm y)=\lambda(\bm S\bm y)$；完整邻接谱按重数分解为商谱$\operatorname{spec}(\bm Q)$与$\mathcal W^\perp$上的剩余谱$\operatorname{spec}(\bm A|_{\mathcal W^\perp})$之并；且由Perron非负特征向量在$\mathcal W$上的非零正交投影证明最大特征值$\lambda_1(\bm A)\in\operatorname{spec}(\bm Q)$。
 4. 在四点五边图上完整算出$\mathcal W$中的商谱$\{(1\pm\sqrt{17})/2\}$与$\mathcal W^\perp$中两个反对称基向量$\bm z_1=(1,0,-1,0)^\top$（特征值$-1$）、$\bm z_2=(0,1,0,-1)^\top$（$\bm A\bm z_2=\bm 0$，特征值$0$）对应的剩余谱。
 
 ##### 16.5.3.3 商谱的局限
 
-1. 从正交直和分解$\mathbb R^n=\mathcal W\oplus\mathcal W^\perp$剖析商谱为何丢失信息：商矩阵$\bm Q=(b_{i,j})$仅记录色类之间与色类内部的平均连接次数，完全决定块常值子空间$\mathcal W$上的商谱（含$\lambda_1(\bm A)$），但任何保持各点对各色类邻居数$b_{i,j}$不变的块内重连都只改变零和正交补空间$\mathcal W^\perp$上的作用与剩余谱$\operatorname{spec}(\bm A|_{\mathcal W^\perp})$。
-2. 以图`fig:adjacency-c6-vs-2c3-quotient`对比六点环$C_6$与两个不交三角形$2C_3=C_3\sqcup C_3$：两图均为$6$顶点$2$正则图，公平划分均退化为单一色类$C_1=V$、商矩阵同为$\bm Q=(2)$、商谱同为$\{2\}$，但在$5$维零和子空间$\mathcal W^\perp=\bm 1^\perp$上的剩余谱分别为$\{1,1,-1,-1,-2\}$与$\{2,-1,-1,-1,-1\}$（后者在$\bm x_{\mathrm{diff}}=(1,1,1,-1,-1,-1)^\top\in\mathcal W^\perp$上给出第二个特征值$2$），完整邻接谱能立刻区分两图而商谱不能。
-3. 结合$C_6$与$2C_3$（颜色细化无法区分、完整谱通过$\mathcal W^\perp$区分）以及五顶点同谱对$K_{1,4}$与$C_4\sqcup K_1$（完整谱相同、颜色细化第一轮按度划分即区分），说明颜色细化（公平划分）与完整邻接谱是两种互不蕴含的图同构必要条件，而商谱则是两者共同捕获的块间宏观谱信息。
+1. 从正交直和分解$\mathbb R^n=\mathcal W\oplus\mathcal W^\perp$剖析商谱为何丢失信息：商矩阵$\bm Q=(q_{i,j})$仅记录色类之间与色类内部的平均连接次数，完全决定块常值子空间$\mathcal W$上的商谱（含$\lambda_1(\bm A)$），但任何保持各点对各色类邻居数$q_{i,j}$不变的块内重连都只改变零和正交补空间$\mathcal W^\perp$上的作用与剩余谱$\operatorname{spec}(\bm A|_{\mathcal W^\perp})$。
+2. 以图`fig:adjacency-c6-vs-2c3-quotient`对比六点环$C_6$与两个不交三角形$2C_3=C_3\sqcup C_3$：两图均为$6$顶点$2$正则图，最粗等价划分均退化为单一色类$C_1=V$、商矩阵同为$\bm Q=(2)$、商谱同为$\{2\}$，但在$5$维零和子空间$\mathcal W^\perp=\bm 1^\perp$上的剩余谱分别为$\{1,1,-1,-1,-2\}$与$\{2,-1,-1,-1,-1\}$（后者在$\bm x_{\mathrm{diff}}=(1,1,1,-1,-1,-1)^\top\in\mathcal W^\perp$上给出第二个特征值$2$），完整邻接谱能立刻区分两图而商谱不能。
+3. 结合$C_6$与$2C_3$（颜色细化无法区分、完整谱通过$\mathcal W^\perp$区分）以及五顶点同谱对$K_{1,4}$与$C_4\sqcup K_1$（完整谱相同、颜色细化第一轮按度划分即区分），说明颜色细化（最粗等价划分）与完整邻接谱是两种互不蕴含的图同构必要条件，而商谱则是两者共同捕获的块间宏观谱信息。
 
 ### 16.6 本章小结
 
@@ -398,7 +396,7 @@
 
 1. 回顾矩阵幂行走计数定理与闭行走迹、谱矩公式，以及完全图、完全二部图、环、路径、笛卡儿积图与正则补图的显式谱。
 2. 总结非负加权邻接谱的Perron定理、度上下界、子图单调性与二部图谱对称判别，以及边数、三角形数、直径、色数和独立数的谱刻画。
-3. 总结同谱图反例（$K_{1,4}$与$C_4\sqcup K_1$）与公平划分商谱分解（$\mathbb R^n=\mathcal W\oplus\mathcal W^\perp$，$C_6$与$2C_3$对比），引出下一章能由零空间直接揭示连通分量的拉普拉斯矩阵。
+3. 总结同谱图反例（$K_{1,4}$与$C_4\sqcup K_1$）与等价划分商谱分解（$\mathbb R^n=\mathcal W\oplus\mathcal W^\perp$，$C_6$与$2C_3$对比），引出下一章能由零空间直接揭示连通分量的拉普拉斯矩阵。
 
 ## 第17章 拉普拉斯矩阵
 
@@ -467,7 +465,7 @@
 #### 17.3.2 零特征值
 
 1. 陈述并证明定理`thm:graph-laplacian-components`（式`eq:graph-laplacian-kernel-components`）：由$\bm x^\top\bm L\bm x=0\iff$每条正权边两端相等，沿正权路径传递证得$\ker\bm L=\operatorname{span}\{\bm 1_{V_1},\ldots,\bm 1_{V_c}\}$、$\operatorname{rank}\bm L=n-c$，且零特征值重数等于正权支撑连通分量个数$c$（图连通当且仅当$\lambda_2>0$）。
-2. 在两条不交边與四点五边图上核对零空间维数，并指出连通图在$\bm 1^\perp$上严格正定。
+2. 在两条不交边与四点五边图上核对零空间维数，并指出连通图在$\bm 1^\perp$上严格正定。
 
 #### 17.3.3 特征值的上下界
 
@@ -564,7 +562,7 @@
 
 ##### paragraph：应用场景
 
-1. 说明$\mathcal L$适合对称谱分解与谱划分（第19章）、谱稀疏化（第20章），$\bm L_{\mathrm{rw}}=\bm I-\bm P$适合局部邻域平均与马尔可夫链随机游走演化（第21章），并在正度$d$正则图下统一为$\bm L/d$。
+1. 说明$\mathcal L$适合对称谱分解、谱划分（第19章）与随机游走对称化收敛分析（第21章），第20章谱稀疏化直接比较组合拉普拉斯$\bm L$，$\bm L_{\mathrm{rw}}=\bm I-\bm P$适合局部邻域平均与马尔可夫链随机游走演化（第21章），并在正度$d$正则图下统一为$\bm L/d$。
 
 #### 17.5.5 归一化拉普拉斯谱的性质
 
@@ -577,7 +575,7 @@
 
 1. 回顾组合拉普拉斯$\bm L=\bm D-\bm W=\bm B\bm C\bm B^\top$及其二次型$\bm x^\top\bm L\bm x$的定义、半正定等性质、平滑度与割边代价含义以及在图分割与去噪中的应用。
 2. 总结拉普拉斯谱的迹恒等式、零特征值与连通分量的对应、度数上下界、加边单调性、典型图族显式谱，以及矩阵树定理、生成树谱计数公式与Cayley公式。
-3. 总结区分连续时间扩散与离散逐步转移后引入的度加权内积、对称归一化拉普拉斯$\mathcal L$与随机游走拉普拉斯$\bm L_{\mathrm{rw}}$的对比及归一化谱在$[0,2]$上的性质，并预告后续三章的应用。
+3. 总结区分连续时间扩散与离散逐步转移后引入的度加权内积、对称归一化拉普拉斯$\mathcal L$与随机游走拉普拉斯$\bm L_{\mathrm{rw}}$的对比及归一化谱在$[0,2]$上的性质，并预告后续四章的应用。
 
 ## 第18章 电网络
 
@@ -860,7 +858,7 @@
 
 #### 20.1.2 谱近似的定义
 
-1. 从连续实值向量应用场景、边端差值平方放大效应以及算子预条件需求三个层面阐明为何使用谱近似而非割近似，给出谱近似$(1-\varepsilon)\bm L_G\preceq\bm L_H\preceq(1+\varepsilon)\bm L_G$的定义`def:graph-spectral-approximation`，并通过三顶点反例`ex:graph-cut-not-spectral`证明$\varepsilon$割近似不必是相同误差参数下的$\varepsilon$谱近似。
+1. 从连续实值向量应用场景、边端差值平方放大效应以及算子预条件需求三个层面阐明为何使用谱近似而非割近似，给出谱近似$(1-\varepsilon)\bm L_G\preceq\bm L_H\preceq(1+\varepsilon)\bm L_G$的定义`def:graph-spectral-approximation`，并通过三顶点反例`ex:graph-cut-not-spectral`证明$\varepsilon$割近似不必是相同误差参数下的$\varepsilon$谱近似，再以$n$元环删边缩放为例说明大图上能量失真可达$\Omega(n)$倍。
 
 #### 20.1.3 谱近似的性质
 
@@ -902,7 +900,7 @@
 
 正文：[04-sparse-preconditioning.tex](../../../tex/03-graphs/04-matrices-and-spectra/06-graph-sparsification/04-sparse-preconditioning.tex)
 
-1. 以$\varepsilon$谱近似图的拉普拉斯矩阵$\bm M=\bm L_H$作为预条件子，证明预条件算子条件数满足$\kappa_2(\bm A)\leq\frac{1+\varepsilon}{1-\varepsilon}$及预条件共轭梯度法的收敛率（定理`prop:graph-sparse-preconditioner`），并在四点五边图上用四元环预条件演示一轮迭代。
+1. 以$\varepsilon$谱近似图的拉普拉斯矩阵$\bm M=\bm L_H$作为预条件子，证明预条件算子条件数满足$\kappa_2(\bm A)\leq\frac{1+\varepsilon}{1-\varepsilon}$及预条件共轭梯度法的收敛率（定理`prop:graph-sparse-preconditioner`），区分预条件残差$\bm z^{(k)}$与共轭搜索方向$\bm p^{(k)}$，并在四点五边图上用四元环预条件演示两轮PCG迭代收敛至精确解。
 
 ### 20.4 本章小结
 
@@ -950,7 +948,7 @@
 
 #### 21.2.3 收敛速度
 
-1. 证明$\pi^{-1}$-范数与总变差距离的几何衰减界（定理`prop:graph-walk-tv-bound`），明确混合时间的最坏初态定义、误差范围、向上取整及对最小平稳概率的依赖，并引入惰性游走$\bm Q=(\bm I+\bm P)/2$消除负特征值振荡，使收敛率由谱隙$\gamma=\mu_2/2$决定。
+1. 证明$\pi^{-1}$-范数与总变差距离的几何衰减界（定理`prop:graph-walk-tv-bound`），明确混合时间的最坏初态定义、上界（式`eq:graph-walk-mixing-time-bound`）与松弛时间下界（式`eq:graph-walk-mixing-time-lower`），并引入惰性游走$\bm Q=(\bm I+\bm P)/2$消除负特征值振荡，使收敛率由谱隙$\gamma=\mu_2/2$决定。
 
 #### 21.2.4 典型图的收敛速度
 
